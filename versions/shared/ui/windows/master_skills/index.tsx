@@ -23,7 +23,7 @@ import { useUiStageScale } from '@/controllers/interface/components/ui_stage';
 import { TEXT_COLOR } from '@/controllers/interface/components/mu_text';
 import { MuWindows } from '@/controllers/interface/windowManager';
 
-/** The Majestic line opens the Majestic stat tree (majestic_stats). */
+/** The Majestic line opens the Majestic stat tree (majestic_stats); the link beside it, the skill tree (majestic_tree). */
 const MAJESTIC_LINK_COLOR = 'rgb(140, 255, 140)';
 import {
   BACK_SPRITE,
@@ -457,6 +457,21 @@ export const MasterSkillsWindow = observer(() => {
             }
           >
             {t('master.majestic', { level: skills.majesticLevel, points: skills.majesticPoints })}
+          </Text>
+        )}
+        {skills.majesticActive && (
+          <Text
+            x={EXP_PERCENT_X}
+            y={HEADER_Y + MAJESTIC_LINE_DY}
+            color={MAJESTIC_LINK_COLOR}
+            onClick={() =>
+              runInAction(() => {
+                MuWindows.setOpen('master_skills', false);
+                MuWindows.setOpen('majestic_tree', true);
+              })
+            }
+          >
+            {t('majesticTree.open')}
           </Text>
         )}
         {next !== 0 && (

@@ -22801,6 +22801,57 @@ export class MajesticStatusPacket {
     }
 }
 }
+export class MajesticTreePacket {
+  buffer!: DataView;
+  static readonly Name = `MajesticTree`;
+  static readonly HeaderType = `C2HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC2;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `Our OpenMU plugin: when the character enters the world and after points are spent on the Majestic skill tree (C1 06 E7 12 section id).`;
+  static readonly CausedReaction = `The client shows the points on each node of the Majestic skill tree.`;
+  static readonly Length = undefined;
+  static readonly LengthSize = 2;
+  static readonly DataOffset = 3;
+  static readonly Code = 0xE7;
+  static readonly SubCode = 0x13;
+
+  static getRequiredSize(dataSize:number){
+    return MajesticTreePacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, MajesticTreePacket.HeaderCode);
+    b.setUint8(MajesticTreePacket.DataOffset, MajesticTreePacket.Code);
+  b.setUint8(MajesticTreePacket.DataOffset + 1, MajesticTreePacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = MajesticTreePacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint16(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number): MajesticTreePacket {
+    const p = new MajesticTreePacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get Count(){
+    return this.buffer.getUint16(5, true);
+  }
+  set Count(value: number){
+    this.buffer.setUint16(5, value, true);
+  }
+}
 export enum KanturuStateInfoStateTypeEnum {
     None = 0,
 Standby = 1,
@@ -24259,6 +24310,7 @@ export const ServerToClientPackets = [
   MarketplaceEscrowResultPacket,
   LoginTokenAnswerPacket,
   MajesticStatusPacket,
+  MajesticTreePacket,
   KanturuStateInfoPacket,
   KanturuEnterResultPacket,
   KanturuStateChangePacket,

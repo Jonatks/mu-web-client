@@ -24,6 +24,8 @@ import {
 import { majesticActive, majesticLevel, majesticPoints, majesticStatPoints } from './majesticLevel';
 export { majesticStatNodes, majesticStatCap, majesticStatValue, type MajesticStatNode } from './majesticStatTree';
 export { spendMajesticStat } from './majesticStatSpend';
+export { majesticTreeNodes, majesticTreeValue, MAJESTIC_TREE_NAMES, type MajesticTreeNode } from './majesticSkillTree';
+export { majesticTreePoints, majesticTreeCost, majesticTreeOpen, spendMajesticTree } from './majesticTree';
 import {
   ensureMasterTreeData,
   learnMasterSkill,

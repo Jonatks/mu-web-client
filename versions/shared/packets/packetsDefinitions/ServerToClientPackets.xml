@@ -12844,6 +12844,23 @@
       </Fields>
     </Packet>
     <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>E7</Code>
+      <SubCode>13</SubCode>
+      <Name>MajesticTree</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>Our OpenMU plugin: when the character enters the world and after points are spent on the Majestic skill tree (C1 06 E7 12 section id).</SentWhen>
+      <CausedReaction>The client shows the points on each node of the Majestic skill tree.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>5</Index>
+          <Type>ShortLittleEndian</Type>
+          <Name>Count</Name>
+          <Description>How many nodes follow from byte 7, three bytes each: section, id and points.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
       <HeaderType>C1HeaderWithSubCode</HeaderType>
       <Code>D1</Code>
       <SubCode>00</SubCode>

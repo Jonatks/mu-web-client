@@ -15,4 +15,8 @@ public interface IMajesticViewPlugIn : IViewPlugIn
     /// <param name="progress">The progress.</param>
     /// <param name="levelUp">Whether it just went up a level.</param>
     ValueTask SendMajesticAsync(MajesticProgress progress, bool levelUp);
+
+    /// <summary>Sends the points on the skill tree.</summary>
+    /// <param name="progress">The progress.</param>
+    ValueTask SendMajesticTreeAsync(MajesticProgress progress);
 }

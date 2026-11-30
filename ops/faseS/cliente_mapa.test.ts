@@ -14,7 +14,7 @@ describe('cliente_mapa', () => {
   it('adds one Move row after the counted ones, once', () => {
     const file = new Uint8Array(4 + 84 + 10); // one empty row and 10 trailing bytes the count does not reach
     new DataView(file.buffer).setInt32(0, 1, true);
-    const out = addMoveRow(file, { index: 91, name: 'Acheron', level: 300, zen: 50000, gate: 417 })!;
+    const out = addMoveRow(file, { index: 91, name: 'Acheron', level: 300, zen: 50000, gate: 417 }) ?? new Uint8Array();
     expect(new DataView(out.buffer).getInt32(0, true)).toBe(2);
     expect(out.length).toBe(file.length + 84);
     expect(moveRow(out, 1)).toEqual({ index: 91, name: 'Acheron', zen: 50000, gate: 417 });

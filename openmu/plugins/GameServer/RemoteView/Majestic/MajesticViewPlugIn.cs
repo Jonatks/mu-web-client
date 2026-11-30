@@ -16,7 +16,7 @@ using MUnique.OpenMU.PlugIns;
 /// <summary>
 /// <c>MajesticStatus</c> (C1 E7 10): level and points (little endian), experience and experience of the next level
 /// (big endian, as OpenMU's master experience), the experience the current level began at, and whether it just went up
-/// a level.
+/// a level. <c>MajesticTree</c> (C2 E7 13): count (little endian), then section, id and points of each node with points.
 /// </summary>
 [PlugIn]
 [Display(Name = "Majestic Status", Description = "Tells the web client the Majestic level, points and experience.")]
@@ -25,6 +25,7 @@ public class MajesticViewPlugIn : IMajesticViewPlugIn
 {
     private const byte SubCode = 0x10;
     private const int Size = 41;
+    private const byte TreeSubCode = 0x13;
 
     private static readonly PropertyInfo ConnectionProperty =
         typeof(RemotePlayer).GetProperty("Connection", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
@@ -64,6 +65,38 @@ public class MajesticViewPlugIn : IMajesticViewPlugIn
             }
 
             return Size;
+        }
+
+        await connection.SendAsync(Write).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask SendMajesticTreeAsync(MajesticProgress progress)
+    {
+        if (ConnectionProperty.GetValue(this._player) is not IConnection connection)
+        {
+            return;
+        }
+
+        var nodes = progress.TreePoints.Where(p => p.Value > 0).ToArray();
+        var size = 7 + (nodes.Length * 3);
+
+        int Write()
+        {
+            var span = connection.Output.GetSpan(size)[..size];
+            span[0] = 0xC2;
+            BinaryPrimitives.WriteUInt16BigEndian(span[1..], (ushort)size);
+            span[3] = MarketplaceGroupHandler.GroupKey;
+            span[4] = TreeSubCode;
+            BinaryPrimitives.WriteUInt16LittleEndian(span[5..], (ushort)nodes.Length);
+            for (var i = 0; i < nodes.Length; i++)
+            {
+                span[7 + (i * 3)] = (byte)(nodes[i].Key >> 8);
+                span[8 + (i * 3)] = (byte)nodes[i].Key;
+                span[9 + (i * 3)] = (byte)Math.Min(nodes[i].Value, byte.MaxValue);
+            }
+
+            return size;
         }
 
         await connection.SendAsync(Write).ConfigureAwait(false);

@@ -93,6 +93,7 @@ public class MajesticExperiencePlugIn : IPlayerGainedExperiencePlugIn, IPlayerSt
                 {
                     MajesticStats.Apply(player, progress);
                     await player.InvokeViewPlugInAsync<IMajesticViewPlugIn>(p => p.SendMajesticAsync(progress, false)).ConfigureAwait(false);
+                    await player.InvokeViewPlugInAsync<IMajesticViewPlugIn>(p => p.SendMajesticTreeAsync(progress)).ConfigureAwait(false);
                 }
             }
             else if ((currentState == PlayerState.CharacterSelection || currentState == PlayerState.Authenticated || currentState == PlayerState.Disconnected)

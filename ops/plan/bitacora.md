@@ -144,6 +144,20 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   efectos de S6 (`s19Burst`).
 - Saruri: 400 puntos de maestria puestos a mano (copia en `mu_plugins.character_bak_20261120`).
 
+### Fase 2e: arbol de habilidades Majestic (30-11-2026)
+- Decision del usuario: ventana y puntos primero, efectos por tandas (simples: dano, alcance, objetivos, enfriamiento;
+  despues congelar, sangrado y veneno).
+- Datos: `Skill/SkillTreeMajestic.xml` (clases 0 a 6, 1335 nodos) y `FormulaData.xml` tipo 3. `ops/fase2/gen_majestic_tree.py`
+  escribe `MajesticSkillTree.cs` y `majesticSkillTree.ts` iguales; cada formula va como tabla de valores por punto.
+- Reglas (iguales en `MajesticSkills.cs` y `majesticTree.ts`): el primer punto cuesta `ReqPoints` (el nodo empieza ahi:
+  "DMG Count +1" es 15 de 15 con formula 15/p), los siguientes 1 hasta `MaxPoints`; un nodo al que otros enlazan abre
+  cuando uno de ellos tiene `ActiveNextPoints`; el punto de rama (grupo 3) deja elegir uno de sus dos rango 3; los
+  padres del arbol piden sus puntos (-1: alguno) y los del personaje la habilidad aprendida (maestria: su nivel).
+- Puntos en `mu_plugins.majestic.tree_points` (pares clave, puntos; clave = seccion * 256 + id), del mismo fondo que el
+  arbol de estadisticas. Paquetes: C1 06 E7 12 seccion id (gastar) y `MajesticTree` C2 E7 13 (al entrar y al gastar).
+- Ventana `majestic_tree` con el arte de `SkillTree4th.ozg` (piezas `st4_*` de `export_skin.py`) e iconos de
+  `Interface/4th_Skill_Icon.OZJ`. Se abre desde el arbol de maestria y el menu de comandos del celular.
+
 ### Fase 2c: arbol de estadisticas Majestic (20-11-2026)
 - Datos: `Skill/SkillTreeMajesticStat.xml` (8 nodos por clase: seccion 0 defensa, 1 ataque) y `FormulaData.xml` tipo 3
   (formula por puntos; la 1 hasta `EndPoint1`=30, la 2 de 31 a 40). `PointCondition` es el nivel Majestic que abre cada
@@ -302,6 +316,9 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
 | La mezcla toma la pieza Bloodangel normal | en el S19 toma la pieza sellada (13/351 en adelante, "Sealed Blood Angel ...") y da la pieza con set y opcion de vida (+4 a +16, OptKeepType 24); con "(Hero) Bloodangel Spirit" (14/399) sale +11 | fase 0b: agregar las piezas selladas y la opcion de vida al azar |
 | Opcion bonus de pieza al nivel maximo | el drop la elige al azar | decidir con el usuario |
 | A que estadistica va cada nodo Majestic | el S19 lo resuelve en su binario; "4th Stat" con formula fija 8 | `STAT` en `gen_majestic_stat.py`: seccion 0 a vitalidad, seccion 1 a la estadistica principal (DL: comando), 8 por punto; alas de nivel 4 a defensa y dano generales (S6 no tiene alas 4). Confirmar con un cliente S19 |
+| Iconos y posiciones del arbol Majestic | el S19 los saca de su binario y su ActionScript | icono = numero - 1000 en `4th_Skill_Icon` (si la celda esta vacia, el de la seccion); filas armadas por los datos (`majestic_tree/layout.ts`). Confirmar con un cliente S19 |
+| Efectos del arbol Majestic | OpenMU no tiene las mecanicas de cuarta clase | los nodos guardan puntos y se ven; los efectos llegan por tandas (fase 2e) |
+| Seccion extra (Poison Storm, Frozen Slayer, Bloodying Hit) siempre abierta | el XML no le pone requisito | confirmar si el S19 pide algo (nivel Majestic o mision) |
 | Aspecto de las habilidades de cuarta clase | el S19 las dibuja en su ejecutable | hechas a ojo con efectos de S6; revisar con video del S19 |
 | Iconos de las habilidades de cuarta clase | el S19 los asigna en su ejecutable | elegidos a ojo en `skillCasting.ts`; confirmar con un cliente S19 |
 | Iconos de guantes y algunas armaduras aproximados | el visor no da el angulo del original | Fase G: render del cliente con su camara de inventario |

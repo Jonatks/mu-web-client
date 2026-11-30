@@ -21,6 +21,12 @@ PIECES = {
     'hud_orb_frame_l': ('main', 295), 'hud_orb_frame_r': ('main', 300), 'hud_orb_glass': ('main', 289),
     'hud_bar_l': ('main', 301), 'hud_bar_r': ('main', 294), 'hud_slots_qwe': ('main', 299), 'hud_slot_r': ('main', 298),
     'hud_slots_mid': ('main', 297), 'hud_slots_skill': ('main', 296),
+    # The Majestic skill tree (SkillTree4th.ozg): plate, section tabs, node frames by state, links, the + button.
+    'st4_back': ('SkillTree4th', 102), 'st4_tab_on': ('SkillTree4th', 61), 'st4_tab_off': ('SkillTree4th', 62),
+    'st4_frame_open': ('SkillTree4th', 64), 'st4_frame_upgrade': ('SkillTree4th', 65), 'st4_frame_learned': ('SkillTree4th', 66),
+    'st4_frame_rank1': ('SkillTree4th', 68), 'st4_frame_closed': ('SkillTree4th', 69), 'st4_line_on': ('SkillTree4th', 19),
+    'st4_line_off': ('SkillTree4th', 20), 'st4_plus': ('SkillTree4th', 80), 'st4_plus_hover': ('SkillTree4th', 79),
+    'st4_plus_off': ('SkillTree4th', 77), 'st4_lock': ('SkillTree4th', 74), 'st4_select': ('SkillTree4th', 76),
 }
 for name, (frame, cid) in PIECES.items():
     Image.open(f'{src}/{frame}/{cid}.png').save(f'{out}/{name}.png', optimize=True)
@@ -82,4 +88,10 @@ for name, w, h in (('newui_btn_empty', 108, 29), ('newui_btn_empty_small', 64, 2
     for k, i in enumerate((62, 64, 63)):
         sheet.alpha_composite(Image.open(f'{src}/CharacterInfoFrame/{i}.png').convert('RGBA').resize((w * 2, h * 2), Image.LANCZOS), (0, k * h * 2))
     sheet.save(f'{out}/btn_{name}.png', optimize=True)
+# The Majestic tree icons (Interface/4th_Skill_Icon.OZJ and its grey copy: JPEG after a 24-byte head, 25 per row).
+s19i = sys.argv[4] if len(sys.argv) > 4 else ''
+if s19i:
+    import io
+    for name, f in (('st4_icons', '4th_Skill_Icon.OZJ'), ('st4_icons_off', '4th_Skill_Non_Icon.OZJ')):
+        Image.open(io.BytesIO(open(f'{s19i}/{f}', 'rb').read()[24:])).save(f'{out}/{name}.png', optimize=True)
 print('ok', len(PIECES) + 2 + len(BUTTONS), 'piezas')

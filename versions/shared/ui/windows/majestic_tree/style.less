@@ -1,0 +1,108 @@
+@import (reference) '@/controllers/interface/components/mu_text/style.less';
+// The Majestic skill tree: the S19 plate (st4_back) with tabs, node frames and the info strip; art from ui-s19.
+.majestic-tree {
+  position: absolute;
+  // Anchored at the bottom right: the chrome scales from that corner, so on a phone it fills the height.
+  right: 0;
+  bottom: 0;
+  pointer-events: auto;
+  user-select: none;
+  overflow: hidden;
+  background-color: rgba(20, 18, 16, 0.95);
+  background-size: 100% 100%;
+  font-size: 11px;
+
+  .mt-text {
+    position: absolute;
+    white-space: nowrap;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .mt-center {
+    transform: translateX(-50%);
+  }
+
+  .mt-close {
+    position: absolute;
+    right: 14px;
+    top: 26px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    background-size: 100% 100%;
+  }
+
+  .mt-tab {
+    position: absolute;
+    cursor: pointer;
+    background-size: 100% 100%;
+    overflow: hidden;
+
+    .mt-tab-text {
+      position: absolute;
+      left: 6px;
+      right: 4px;
+      top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .mt-line {
+    position: absolute;
+    height: 3px;
+    background-size: 100% 100%;
+  }
+
+  .mt-node {
+    position: absolute;
+    cursor: pointer;
+    background-size: 100% 100%;
+
+    &.chosen {
+      outline: 1px solid rgb(255, 204, 26);
+    }
+
+    // The 20x28 icon in the card (2..35 x 2..45 of the 54x47 frame).
+    .mt-icon {
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 20px;
+      height: 28px;
+      background-size: 512px 512px;
+    }
+
+    // The level box (35..53 x 32..44 of the frame).
+    .mt-level {
+      position: absolute;
+      left: 24px;
+      width: 13px;
+      top: 21px;
+      text-align: center;
+      font-size: 9px;
+    }
+  }
+
+  .mt-info {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(160, 120, 60, 0.5);
+
+    .mt-plus {
+      position: absolute;
+      right: 12px;
+      top: 30px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      background-size: 100% 100%;
+
+      &.off {
+        cursor: default;
+        opacity: 0.6;
+      }
+    }
+  }
+}

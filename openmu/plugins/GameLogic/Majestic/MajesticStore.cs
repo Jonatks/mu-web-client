@@ -22,6 +22,7 @@ public sealed class MajesticStore
             points integer NOT NULL DEFAULT 0,
             updated_at timestamptz NOT NULL DEFAULT now());
         ALTER TABLE mu_plugins.majestic ADD COLUMN IF NOT EXISTS stat_points integer[] NOT NULL DEFAULT '{}';
+        ALTER TABLE mu_plugins.majestic ADD COLUMN IF NOT EXISTS tree_points integer[] NOT NULL DEFAULT '{}';
         """;
 
     private readonly object _sync = new();
@@ -60,7 +61,7 @@ public sealed class MajesticStore
     {
         await this.EnsureCreatedAsync().ConfigureAwait(false);
         await using var connection = await this.OpenAsync().ConfigureAwait(false);
-        await using var command = new NpgsqlCommand("SELECT level, experience, points, stat_points FROM mu_plugins.majestic WHERE character_id = @id", connection);
+        await using var command = new NpgsqlCommand("SELECT level, experience, points, stat_points, tree_points FROM mu_plugins.majestic WHERE character_id = @id", connection);
         command.Parameters.AddWithValue("id", characterId);
         await using var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
         var progress = new MajesticProgress(characterId);
@@ -71,6 +72,11 @@ public sealed class MajesticStore
             progress.Points = reader.GetInt32(2);
             var stats = reader.GetFieldValue<int[]>(3);
             Array.Copy(stats, progress.StatPoints, Math.Min(stats.Length, progress.StatPoints.Length));
+            var tree = reader.GetFieldValue<int[]>(4);
+            for (var i = 0; i + 1 < tree.Length; i += 2)
+            {
+                progress.TreePoints[tree[i]] = tree[i + 1];
+            }
         }
 
         return progress;
@@ -83,8 +89,8 @@ public sealed class MajesticStore
         await using var connection = await this.OpenAsync().ConfigureAwait(false);
         await using var command = new NpgsqlCommand(
             """
-            INSERT INTO mu_plugins.majestic (character_id, level, experience, points, stat_points) VALUES (@id, @level, @exp, @points, @stats)
-            ON CONFLICT (character_id) DO UPDATE SET level = @level, experience = @exp, points = @points, stat_points = @stats, updated_at = now()
+            INSERT INTO mu_plugins.majestic (character_id, level, experience, points, stat_points, tree_points) VALUES (@id, @level, @exp, @points, @stats, @tree)
+            ON CONFLICT (character_id) DO UPDATE SET level = @level, experience = @exp, points = @points, stat_points = @stats, tree_points = @tree, updated_at = now()
             """,
             connection);
         command.Parameters.AddWithValue("id", progress.CharacterId);
@@ -92,6 +98,7 @@ public sealed class MajesticStore
         command.Parameters.AddWithValue("exp", progress.Experience);
         command.Parameters.AddWithValue("points", progress.Points);
         command.Parameters.AddWithValue("stats", progress.StatPoints);
+        command.Parameters.AddWithValue("tree", progress.TreePoints.SelectMany(p => new[] { p.Key, p.Value }).ToArray());
         await command.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
 

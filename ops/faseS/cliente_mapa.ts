@@ -83,7 +83,7 @@ if (import.meta.main) {
   };
   if (move || moves) {
     for (const p of walk(join(data, 'Local')).filter(p => /^movereq(_[a-z]+)?\.bmd$/i.test(p.split('/').pop() ?? ''))) {
-      const bytes = moves ? writeMoveList(moves) : addMoveRow(new Uint8Array(readFileSync(p)), move!);
+      const bytes = moves ? writeMoveList(moves) : move && addMoveRow(new Uint8Array(readFileSync(p)), move);
       if (bytes) save(p, bytes);
       else process.stdout.write(`ya esta ${p}\n`);
     }

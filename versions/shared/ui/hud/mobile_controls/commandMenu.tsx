@@ -26,6 +26,7 @@ const TILES: readonly Tile[] = [
   { icon: 'master', label: 'mobile.cmd.master', run: () => toggleMasterSkillsWindow(true), shown: () => skills.inMasterProgression },
   // Ours: the Season 19 Majestic stat tree, once the hero levels in Majestic.
   { icon: 'master', label: 'mobile.cmd.majestic', run: open('majestic_stats'), shown: () => skills.majesticActive },
+  { icon: 'master', label: 'majesticTree.open', run: open('majestic_tree'), shown: () => skills.majesticActive },
   { icon: 'friends', label: 'mobile.cmd.friends', run: () => Messenger.toggleWindow() },
   { icon: 'party', label: 'mobile.cmd.party', run: open('party') },
   { icon: 'guild', label: 'mobile.cmd.guild', run: () => (Social.guildWindowEnabled = true) },
