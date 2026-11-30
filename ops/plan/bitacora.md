@@ -173,6 +173,10 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   durabilidad 255 en el cuerno), asi que lo que se equipa va de a 1 (`tienda/fenrir_s19.sql`; antes el uso pedia 255
   cuernos y fallaba por inventario lleno). Los de Destroy, Protect e Illusion se venden con el plugin `FenrirDelivery`:
   su opcion sale de `ItemExl` del `CashShopProduct.xml` (1, 2 y 4, los mismos numeros de opcion de OpenMU).
+- Mascotas de periodo (Demon, Spirit of Guardian, Pet Panda, Pet Skeleton): decision del usuario "vence y no se
+  comercia". Parche 0007 del fork (`ItemHooks.IsPeriodItem`) y plugin `CashShopPeriodItems`: van al inventario, su fin
+  queda en `mu_plugins.cash_period_items` y cada minuto se quitan las vencidas del inventario y del baul cerrado de los
+  jugadores en linea. No pierden durabilidad. Falta que el cliente muestre el tiempo que les queda.
 - Fuera por ahora: los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
   de AG/SD (su valor no se explica), y el Talisman of Ascension III (dura por usos que el S19 no detalla).
 

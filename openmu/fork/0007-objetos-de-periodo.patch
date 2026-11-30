@@ -1,0 +1,68 @@
+diff --git a/src/GameLogic/ItemHooks.cs b/src/GameLogic/ItemHooks.cs
+new file mode 100644
+index 0000000..324d666
+--- /dev/null
++++ b/src/GameLogic/ItemHooks.cs
+@@ -0,0 +1,17 @@
++﻿// <copyright file="ItemHooks.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++/// <summary>
++/// Hooks a plugin fills to change the rules of single items (the period items of the Season 19 in-game shop of mu-web-client).
++/// </summary>
++public static class ItemHooks
++{
++    /// <summary>
++    /// Gets or sets the check of an item that expires: it can't be traded, sold to an npc or in a personal store, and
++    /// as a pet it doesn't lose durability ("Pets purchased from the Cash Item Shop do not lose HP").
++    /// </summary>
++    public static Func<Item, bool>? IsPeriodItem { get; set; }
++}
+diff --git a/src/GameLogic/Player.cs b/src/GameLogic/Player.cs
+index cfe9404..bd0459e 100644
+--- a/src/GameLogic/Player.cs
++++ b/src/GameLogic/Player.cs
+@@ -2340,7 +2340,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
+ 
+     private async ValueTask DecreasePetDurabilityAsync(Item pet, float damage)
+     {
+-        if (pet.Durability == 0 || pet.Definition is null || this.Attributes is not { } attributes)
++        if (pet.Durability == 0 || pet.Definition is null || this.Attributes is not { } attributes || ItemHooks.IsPeriodItem?.Invoke(pet) == true)
+         {
+             return;
+         }
+diff --git a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+index e248bc4..cdb7616 100644
+--- a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
++++ b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+@@ -139,11 +139,12 @@ public class MoveItemAction
+             return null;
+         }
+ 
++        var period = ItemHooks.IsPeriodItem?.Invoke(item) == true;
+         return toStorage switch
+         {
+-            Storages.Trade when !definition.IsTradable => nameof(PlayerMessage.ItemCannotBeTraded),
++            Storages.Trade when !definition.IsTradable || period => nameof(PlayerMessage.ItemCannotBeTraded),
+             Storages.Vault when !definition.IsStorable => nameof(PlayerMessage.ItemCannotBeStored),
+-            Storages.PersonalStore when !definition.IsPersonalStoreSellable => nameof(PlayerMessage.ItemCannotBeSoldInPersonalStore),
++            Storages.PersonalStore when !definition.IsPersonalStoreSellable || period => nameof(PlayerMessage.ItemCannotBeSoldInPersonalStore),
+             _ => null,
+         };
+     }
+diff --git a/src/GameLogic/PlayerActions/Items/SellItemToNpcAction.cs b/src/GameLogic/PlayerActions/Items/SellItemToNpcAction.cs
+index 85db709..b19a719 100644
+--- a/src/GameLogic/PlayerActions/Items/SellItemToNpcAction.cs
++++ b/src/GameLogic/PlayerActions/Items/SellItemToNpcAction.cs
+@@ -47,7 +47,7 @@ public class SellItemToNpcAction
+             return false;
+         }
+ 
+-        if (item.Definition is { IsSellableToNpc: false })
++        if (item.Definition is { IsSellableToNpc: false } || ItemHooks.IsPeriodItem?.Invoke(item) == true)
+         {
+             player.Logger.LogWarning(
+                 "Player {0} tried to sell {1} to an npc, which its item definition doesn't allow. The client item data may differ from the server.",

@@ -64,8 +64,9 @@ for seq, name, price, sale, gift, bundle, rows in lines:
     if any(r[-1] for r in rows):
         sql.append(f'update config."CashShopPackage" set "IsForSale" = false where "PackageSequence" = {seq};')
 # No se vende lo que OpenMU no puede entregar: sin objeto, o con vencimiento salvo los sellos y pergaminos que entrega el
-# plugin CashShopBuffs (los de periodo de gen_cash_items.py).
-PERIOD = '(13, 62), (13, 180), (13, 181), (14, 72), (14, 73), (14, 74), (14, 75), (14, 76), (14, 77), (14, 140), (13, 44), (13, 63)'
+# plugin CashShopBuffs (los de periodo de gen_cash_items.py) y las mascotas de CashShopPeriodItems.
+PERIOD = ('(13, 62), (13, 180), (13, 181), (14, 72), (14, 73), (14, 74), (14, 75), (14, 76), (14, 77), (14, 140), (13, 44), (13, 63),'
+          ' (13, 64), (13, 65), (13, 80), (13, 123)')
 sql.append('update config."CashShopPackage" p set "IsForSale" = false where exists (select 1 from config."CashShopProduct" r '
            'left join config."ItemDefinition" d on d."Id" = r."ItemDefinitionId" where r."CashShopPackageId" = p."Id" and (d."Id" is null '
            f'or (r."Duration" > interval \'0\' and (d."Group", d."Number") not in ({PERIOD}))));')
