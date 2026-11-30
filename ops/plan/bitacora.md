@@ -157,6 +157,16 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   (`NewUIInGameShop.h`) salvo el almacen, que el S19 subio al lugar del banner y se midio en la placa. El boton del
   marco abre la tienda cuando el servidor manda la version del script; si no, el mercado nuestro.
 - El generador de paquetes no leia `Double`: ahora si (little endian), para las monedas de D2 01.
+- Objetos de buff (`ops/faseS/gen_cash_items.py`, `s19/server/tienda/cash_items_s19.sql`): sus efectos salen de
+  `Data/BuffTemplate.xml` del servidor S19 (numero del buff = numero del efecto en OpenMU y en el cliente: 35 a 39 y 78
+  a 80 coinciden), con un PowerUp por efecto. Se venden los que tienen equivalente claro en OpenMU: Seal of Healing,
+  Seal of Ascension II y su Master, los 6 pergaminos de Quickness, Defense, Wrath, Wizardry, Health y Mana, el Scroll of
+  Healing y el Bless of Light (Greater). Los de periodo los aplica el plugin `CashShopBuffs` al usarlos desde el almacen
+  (el original confirma con `CMsgBoxIGSUseBuffConfirm`) y quedan en `mu_plugins.cash_buffs` para seguir tras salir; el
+  mismo buff activo rechaza el uso y el objeto queda en el almacen. El Bless of Light va al inventario y se consume.
+- Fuera por ahora: los que suben el drop (efecto 7: OpenMU no tiene ese atributo; Seal of Wealth y de Divinity y el
+  Master de Wealth), los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
+  de AG/SD (su valor no se explica), y el Talisman of Ascension III (dura por usos que el S19 no detalla).
 
 ### Fase 2e: arbol de habilidades Majestic (30-11-2026)
 - Decision del usuario: ventana y puntos primero, efectos por tandas (simples: dano, alcance, objetivos, enfriamiento;
