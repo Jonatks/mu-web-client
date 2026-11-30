@@ -5,12 +5,13 @@ imagen oficial; aqui solo hay parches chicos sobre la version exacta que corre l
 
 ```
 BASE                    commit de MUnique/OpenMU de la imagen de la VM (0.10.1, 766da9a, publicada el 01-11-2026)
-VERSION                 nombre de nuestra version (0.10.1-mu6); subirlo al cambiar un parche
+VERSION                 nombre de nuestra version (0.10.1-mu7); subirlo al cambiar un parche
 0001-droplevel-short.patch   ItemDefinition.DropLevel y MaximumDropLevel de byte a short
 0002-mapinitializer-antes-de-tareas.patch   GameContext da PlugInManager al MapInitializer antes de sus tareas
 0003-login-nuevo-cierra-el-anterior.patch   un login nuevo de la misma cuenta desconecta la sesion vieja
 0004-ganchos-de-habilidad.patch   SkillHooks: dano y golpes extra por personaje que llena un plugin
 0005-alcance-objetivos-salpicadura.patch   SkillHooks: objetivos extra, radio del area y salpicadura
+0006-factor-de-caida.patch   DropHooks: factor de caida de objetos por jugador
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -46,3 +47,9 @@ y golpes extra en los ataques de area y dirigidos. Vacios, OpenMU queda igual.
 Tres ganchos mas en `SkillHooks` para el arbol Majestic: objetivos extra en las habilidades de area con tope de golpes
 (`MaximumNumberOfHitsPerAttack`), radio extra donde el area busca objetivos (`GetTargetsInRange`) y una salpicadura
 alrededor del objetivo de un golpe directo (a 1 casilla, "1 Tile" segun la guia de Webzen; el plugin no la usa hasta saber su dano).
+
+## 0006: factor de caida de objetos por jugador
+Los sellos del S19 (Seal of Wealth, Seal of Divinity) suben la caida de objetos ("Increases Item Drop Rate to 150%",
+efecto 7 de BuffTemplate). OpenMU no tiene ese atributo ni un punto de plugin en `DefaultDropGenerator`. `DropHooks`
+agrega un factor por jugador que multiplica la probabilidad de los grupos de objetos (no la del dinero); el plugin
+CashShopBuffs lo llena con el atributo "Item Drop Rate". Vacio, OpenMU queda igual.

@@ -15,6 +15,8 @@ attrs = lambda s: dict(re.findall(r'(\w+)="([^"]*)"', s))
 
 # Codigo de efecto del S19 -> (atributo de OpenMU, factor). Leidos de las descripciones de BuffTemplate ("EXP gain
 # increase 100%", "Automatic Life recovery at 5%", "Attack speed increase +15"...).
+# Item Drop Rate: no existe en OpenMU; lo crea este SQL y lo lee el plugin CashShopBuffs (gancho DropHooks del fork, 0006).
+DROP = '5c0e7a3d-41b8-4f6e-9a2c-d7e18b05f36a'
 EXP, MASTER_EXP = '1ad454d4-bef9-416e-bc49-82a5b0277fc7', 'e367a231-c8a4-4f92-b553-c665f98db1fc'
 EFFECTS = {
     1: ('da08473f-df5b-444d-8651-9edb65797922', 1),     # Attack Speed Any
@@ -22,6 +24,7 @@ EFFECTS = {
     4: ('a6c39a5c-295f-415e-a314-5e9f9a748d27', 1),     # Maximum Health
     5: ('17cb8826-0677-4c93-a0c9-c0e3d2da7d73', 1),     # Maximum Mana
     6: (EXP, 0.01),                                     # Experience Rate: +100 % = +1
+    7: (DROP, 0.01),                                    # Item Drop Rate: "to 150%" (50) = +0.5
     14: ('dd1e13e4-bffd-45b5-9b91-9080710324b2', 1),    # Physical Base Damage
     15: ('7f4f3646-33a6-40ac-8da6-29a0a0f46016', 1),    # Wizardry Base Damage
     17: ('60868001-6a67-408c-bfdb-320670a9a682', 1),    # Curse Base Damage
@@ -31,7 +34,8 @@ EFFECTS = {
 # (grupo, numero) -> (numero del buff, "period" o "consume").
 ITEMS = {(13, 62): (87, 'period'), (13, 180): (193, 'period'), (13, 181): (194, 'period'), (14, 72): (44, 'period'),
          (14, 73): (45, 'period'), (14, 74): (46, 'period'), (14, 75): (47, 'period'), (14, 76): (48, 'period'),
-         (14, 77): (49, 'period'), (14, 140): (121, 'period'), (14, 224): (195, 'consume')}
+         (14, 77): (49, 'period'), (14, 140): (121, 'period'), (14, 224): (195, 'consume'),
+         (13, 44): (30, 'period'), (13, 63): (88, 'period')}
 
 buffs = {int(b['ID']): b for b in map(attrs, re.findall(r'<Buff ([^>]+)/>', rd('BuffTemplate.xml')))}
 items = {}
@@ -43,7 +47,10 @@ stacks = {(int(v['ItemCat']), int(v['ItemIndex'])): int(v['MaxStack']) for v in 
 q = lambda s: "'" + s.replace("'", "''") + "'"
 b = lambda s: 'true' if s == '1' else 'false'
 
-sql = ['-- Objetos de buff de la In-Game Shop del S19 (ops/faseS/gen_cash_items.py); deshacer con cash_items_s19_undo.sql.', 'begin;']
+sql = ['-- Objetos de buff de la In-Game Shop del S19 (ops/faseS/gen_cash_items.py); deshacer con cash_items_s19_undo.sql.', 'begin;',
+       f'insert into config."AttributeDefinition" ("Id", "GameConfigurationId", "Designation", "Description") select {q(DROP)}, c."Id", '
+       f"'Item Drop Rate', 'Season 19 item drop rate increase (fork DropHooks)' from config.\"GameConfiguration\" c "
+       f'where not exists (select 1 from config."AttributeDefinition" where "Id" = {q(DROP)});']
 undo = ['-- Deshace cash_items_s19.sql (antes, deshacer y volver a aplicar cashshop_s19.sql sin estos objetos).', 'begin;']
 for (g, n), (number, use) in ITEMS.items():
     buff, it = buffs[number], items[(g, n)]
@@ -70,6 +77,7 @@ from config."GameConfiguration" c where not exists (select 1 from config."ItemDe
     undo.append(f'delete from config."PowerUpDefinition" where "MagicEffectDefinitionId" = (select "Id" from config."MagicEffectDefinition" where "Number" = {number});')
     undo.append(f'delete from config."MagicEffectDefinition" where "Number" = {number};')
 sql.append('commit;')
+undo.append(f'delete from config."AttributeDefinition" where "Id" = {q(DROP)};')
 undo.append('commit;')
 open(f'{out}/cash_items_s19.sql', 'w').write('\n'.join(sql) + '\n')
 open(f'{out}/cash_items_s19_undo.sql', 'w').write('\n'.join(undo) + '\n')

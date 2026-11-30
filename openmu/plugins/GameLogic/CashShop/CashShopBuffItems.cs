@@ -139,3 +139,29 @@ public class ScrollOfHealingDeliveryPlugIn : CashShopBuffDeliveryPlugIn
     /// <inheritdoc />
     protected override short Effect => 121;
 }
+
+/// <summary>Uses the Seal of Wealth (13/44): Season 19 buff 30.</summary>
+[PlugIn]
+[Display(Name = "Cash Shop: Seal of Wealth", Description = "Starts the Seal of Wealth buff for the bought period.")]
+[Guid("2ac5e1fa-5c6e-5910-9875-d16567b2971e")]
+public class SealOfWealthDeliveryPlugIn : CashShopBuffDeliveryPlugIn
+{
+    /// <inheritdoc />
+    public override ItemIdentifier Key => new(44, 13);
+
+    /// <inheritdoc />
+    protected override short Effect => 30;
+}
+
+/// <summary>Uses the Seal of Divinity (13/63): Season 19 buff 88.</summary>
+[PlugIn]
+[Display(Name = "Cash Shop: Seal of Divinity", Description = "Starts the Seal of Divinity buff for the bought period.")]
+[Guid("36ff3661-7434-5e69-b5f4-4d89ac05b255")]
+public class SealOfDivinityDeliveryPlugIn : CashShopBuffDeliveryPlugIn
+{
+    /// <inheritdoc />
+    public override ItemIdentifier Key => new(63, 13);
+
+    /// <inheritdoc />
+    protected override short Effect => 88;
+}

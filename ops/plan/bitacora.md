@@ -164,8 +164,12 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   Healing y el Bless of Light (Greater). Los de periodo los aplica el plugin `CashShopBuffs` al usarlos desde el almacen
   (el original confirma con `CMsgBoxIGSUseBuffConfirm`) y quedan en `mu_plugins.cash_buffs` para seguir tras salir; el
   mismo buff activo rechaza el uso y el objeto queda en el almacen. El Bless of Light va al inventario y se consume.
-- Fuera por ahora: los que suben el drop (efecto 7: OpenMU no tiene ese atributo; Seal of Wealth y de Divinity y el
-  Master de Wealth), los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
+- Drop (efecto 7, "Increases Item Drop Rate to 150%" en el buff 119): parche 0006 del fork (`DropHooks`, factor sobre
+  la probabilidad de los grupos de objetos, no del dinero) y atributo nuevo "Item Drop Rate" que crea
+  `cash_items_s19.sql`. A la venta Seal of Wealth (13/44, buff 30 = `SealWealth` de OpenMU) y Seal of Divinity (13/63,
+  buff 88); en una base ya cargada va `tienda/sellos_s19.sql`. Queda fuera el Master Seal of Wealth (13/94): no se
+  sabe si su EXP es la de maestro.
+- Fuera por ahora: los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
   de AG/SD (su valor no se explica), y el Talisman of Ascension III (dura por usos que el S19 no detalla).
 
 ### Fase 2e: arbol de habilidades Majestic (30-11-2026)

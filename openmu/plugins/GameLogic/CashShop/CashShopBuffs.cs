@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.CashShop;
 
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -76,6 +77,12 @@ public abstract class CashShopBuffDeliveryPlugIn : ICashShopProductDeliveryPlugI
 [Guid("7d1e3b52-9a40-4c86-b2f1-6e0c5a8d4f17")]
 public class CashShopBuffsPlugIn : IPlayerStateChangedPlugIn
 {
+    /// <summary>The "Item Drop Rate" of the Season 19 buffs (effect 7, "Increases Item Drop Rate to 150%" adds 0.5), made by gen_cash_items.py.</summary>
+    public static readonly AttributeDefinition ItemDropRate = new(new Guid("5c0e7a3d-41b8-4f6e-9a2c-d7e18b05f36a"), "Item Drop Rate", "Season 19 item drop rate increase (fork DropHooks).");
+
+    /// <summary>Initializes a new instance of the <see cref="CashShopBuffsPlugIn"/> class; it fills the drop hook of the fork.</summary>
+    public CashShopBuffsPlugIn() => DropHooks.ItemDropFactor = p => 1.0 + (p.Attributes?[ItemDropRate] ?? 0);
+
     /// <inheritdoc />
     public async ValueTask PlayerStateChangedAsync(Player player, State previousState, State currentState)
     {

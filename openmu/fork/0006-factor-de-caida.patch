@@ -1,0 +1,83 @@
+diff --git a/src/GameLogic/DefaultDropGenerator.cs b/src/GameLogic/DefaultDropGenerator.cs
+index db537b6..3269a5e 100644
+--- a/src/GameLogic/DefaultDropGenerator.cs
++++ b/src/GameLogic/DefaultDropGenerator.cs
+@@ -87,7 +87,7 @@ public class DefaultDropGenerator : IDropGenerator
+         }
+ 
+         uint money = 0;
+-        var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience);
++        var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience, DropHooks.ItemDropFactor?.Invoke(player) ?? 1.0);
+         if (moneyResult > 0)
+         {
+             money = moneyResult;
+@@ -273,7 +273,7 @@ public class DefaultDropGenerator : IDropGenerator
+         return itemDefinition.MaximumDropLevel is not { } maxDropLevel || monsterLevel <= maxDropLevel;
+     }
+ 
+-    private (IList<Item>? Items, uint Money) GenerateDrops(MonsterDefinition monster, int gainedExperience)
++    private (IList<Item>? Items, uint Money) GenerateDrops(MonsterDefinition monster, int gainedExperience, double itemFactor)
+     {
+         uint money = 0;
+         List<Item>? droppedItems = null;
+@@ -308,12 +308,12 @@ public class DefaultDropGenerator : IDropGenerator
+             double totalChance = 0;
+             foreach (var group in this._chanceDropGroups)
+             {
+-                totalChance += group.Chance;
++                totalChance += Weight(group, itemFactor);
+             }
+ 
+             for (int i = 0; i < remainingDrops; i++)
+             {
+-                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance);
++                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance, itemFactor);
+                 if (group is null)
+                 {
+                     continue;
+@@ -564,7 +564,11 @@ public class DefaultDropGenerator : IDropGenerator
+         };
+     }
+ 
+-    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance)
++    /// <summary>The chance of a group with the player's item drop factor (<see cref="DropHooks"/>); money keeps its chance.</summary>
++    private static double Weight(DropItemGroup group, double itemFactor) =>
++        group.ItemType == SpecialItemType.Money ? group.Chance : group.Chance * itemFactor;
++
++    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance, double itemFactor = 1.0)
+     {
+         var remainingThreshold = this._randomizer.NextDouble();
+         if (totalChance > 1.0)
+@@ -574,9 +578,10 @@ public class DefaultDropGenerator : IDropGenerator
+ 
+         foreach (var group in groups)
+         {
+-            if (remainingThreshold > group.Chance)
++            var chance = Weight(group, itemFactor);
++            if (remainingThreshold > chance)
+             {
+-                remainingThreshold -= group.Chance;
++                remainingThreshold -= chance;
+             }
+             else
+             {
+diff --git a/src/GameLogic/DropHooks.cs b/src/GameLogic/DropHooks.cs
+new file mode 100644
+index 0000000..052a917
+--- /dev/null
++++ b/src/GameLogic/DropHooks.cs
+@@ -0,0 +1,14 @@
++﻿// <copyright file="DropHooks.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++/// <summary>
++/// Hooks a plugin fills to change the drops per player (the Season 19 "Item Drop Rate" buffs of mu-web-client).
++/// </summary>
++public static class DropHooks
++{
++    /// <summary>Gets or sets the factor of the item drop chances of a player's kills (1: unchanged); money is not changed.</summary>
++    public static Func<Player, double>? ItemDropFactor { get; set; }
++}
