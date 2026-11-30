@@ -2,7 +2,7 @@ import { defineModule } from '../module';
 import { installNet } from './net';
 import { installMasterLevel } from './masterLevel';
 import { installMajesticLevel } from './majesticLevel';
-import { installMajesticTree } from './majesticTree';
+import { installMajesticTree } from './majesticPoints';
 import { installMasterTree } from './masterTree';
 
 export default defineModule({

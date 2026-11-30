@@ -1,24 +1,18 @@
 /**
- * The hero's points on the Majestic skill tree (our plugin's `MajesticTree`, C2 E7 13) and the S19 rules to spend them,
+ * The S19 rules to spend points on the Majestic skill tree (the points: majesticPoints.ts),
  * the same as the plugin's MajesticSkills.cs: the first point costs `req`, each next one 1, up to `max`; a node other
  * nodes link to opens once one of them has `next` points; a branch choice closes once its sibling has points.
  */
-import { observable, runInAction } from 'mobx';
-import { EventBus } from '../../core/eventBus';
 import { Session } from '../session';
 import { HeroSkills } from './state';
 import { masterSkillLevel } from './masterTree';
-import { majesticTreeKey, type MajesticTreeNode } from './majesticSkillTree';
-
-const points = observable.map<number, number>();
-
-export const majesticTreePoints = (section: number, id: number): number => points.get(majesticTreeKey(section, id)) ?? 0;
+import type { MajesticTreeNode } from './majesticSkillTree';
+import { majesticTreePoints, type PointsOf } from './majesticPoints';
 
 /** What the next point on a node costs; 0 when it is full or takes no points. */
 export const majesticTreeCost = (node: MajesticTreeNode, have: number): number =>
   node.max <= 0 || have >= node.max ? 0 : have === 0 ? Math.max(1, node.req) : 1;
 
-type PointsOf = (section: number, id: number) => number;
 type HasSkill = (skill: number, level: number) => boolean;
 
 /** Whether a node is open (see the file comment). */
@@ -45,19 +39,3 @@ export function spendMajesticTree(section: number, id: number): void {
   Session.sendToGS(new DataView(new Uint8Array([0xc1, 6, 0xe7, 0x12, section, id]).buffer));
 }
 
-/** Reads a `MajesticTree`: count at 5, then section, id and points from 7. */
-export function applyMajesticTree(raw: DataView): void {
-  const count = raw.byteLength >= 7 ? raw.getUint16(5, true) : 0;
-  runInAction(() => {
-    points.clear();
-    for (let i = 0; i < count && 9 + i * 3 < raw.byteLength; i++) {
-      points.set(majesticTreeKey(raw.getUint8(7 + i * 3), raw.getUint8(8 + i * 3)), raw.getUint8(9 + i * 3));
-    }
-  });
-}
-
-/** Registers the listener; the skills module installs it (module.ts). */
-export function installMajesticTree(): void {
-  EventBus.on('MajesticTree', packet => applyMajesticTree(packet));
-  EventBus.on('CharacterInformation', () => runInAction(() => points.clear()));
-}

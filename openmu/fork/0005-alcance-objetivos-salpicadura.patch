@@ -1,0 +1,84 @@
+diff --git a/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs b/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
+index 09c71e1..f678b85 100644
+--- a/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
++++ b/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
+@@ -195,7 +195,7 @@ public class AreaSkillAttackAction
+         var skill = skillEntry.Skill!;
+         IAttackable? extraTarget = null;
+         var attackCount = 0;
+-        var maxAttacks = areaSkillSettings.MaximumNumberOfHitsPerAttack == 0 ? int.MaxValue : areaSkillSettings.MaximumNumberOfHitsPerAttack;
++        var maxAttacks = areaSkillSettings.MaximumNumberOfHitsPerAttack == 0 ? int.MaxValue : areaSkillSettings.MaximumNumberOfHitsPerAttack + Math.Max(0, SkillHooks.ExtraTargets?.Invoke(player, skill) ?? 0);
+         var minAttacks = areaSkillSettings.MinimumNumberOfHitsPerAttack == 0 ? maxAttacks : areaSkillSettings.MinimumNumberOfHitsPerAttack;
+         var currentDelay = TimeSpan.Zero;
+ 
+diff --git a/src/GameLogic/PlayerActions/Skills/AreaSkillTargetSelector.cs b/src/GameLogic/PlayerActions/Skills/AreaSkillTargetSelector.cs
+index 50dea96..4dded76 100644
+--- a/src/GameLogic/PlayerActions/Skills/AreaSkillTargetSelector.cs
++++ b/src/GameLogic/PlayerActions/Skills/AreaSkillTargetSelector.cs
+@@ -1,4 +1,4 @@
+-// <copyright file="AreaSkillTargetSelector.cs" company="MUnique">
++﻿// <copyright file="AreaSkillTargetSelector.cs" company="MUnique">
+ // Licensed under the MIT License. See LICENSE file in the project root for full license information.
+ // </copyright>
+ 
+@@ -192,6 +192,7 @@ public static class AreaSkillTargetSelector
+     private static IEnumerable<IAttackable> GetTargetsInRange(Player player, Point targetAreaCenter, Skill skill, byte rotation)
+     {
+         var (queryCenter, queryRange) = GetQueryCenterAndRange(player.Position, targetAreaCenter, skill);
++        queryRange += Math.Max(0, SkillHooks.ExtraAreaRange?.Invoke(player, skill) ?? 0);
+ 
+         IEnumerable<IAttackable> targetsInRange = player.CurrentMap?
+                     .GetAttackablesInRange(queryCenter, queryRange)
+diff --git a/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs b/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
+index 74eb924..6c386c6 100644
+--- a/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
++++ b/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
+@@ -274,6 +274,16 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
+                         await target.AttackByAsync(player, skillEntry, isCombo, 1, hit == hits).ConfigureAwait(false);
+                     }
+ 
++                    if (SkillHooks.Splash?.Invoke(player, skill) is double splash && splash > 0 && target.CurrentMap is { } map)
++                    {
++                        var around = AreaSkillTargetSelector.WhereAttackableByDefault(map.GetAttackablesInRange(target.Position, SkillHooks.SplashRange), player, skill)
++                            .Where(a => a != target).Take(SkillHooks.SplashTargets).ToList();
++                        foreach (var other in around)
++                        {
++                            await other.AttackByAsync(player, skillEntry, false, splash).ConfigureAwait(false);
++                        }
++                    }
++
+                     if (hitInfo is { SkillEntry.Skill: not null } && skillEntry != hitInfo.Value.SkillEntry)
+                     {
+                         // The hit generated a different skill (e.g. ice) than the one originally casted.
+diff --git a/src/GameLogic/SkillHooks.cs b/src/GameLogic/SkillHooks.cs
+index ce5ee94..6e2f4e8 100644
+--- a/src/GameLogic/SkillHooks.cs
++++ b/src/GameLogic/SkillHooks.cs
+@@ -1,4 +1,4 @@
+-// <copyright file="SkillHooks.cs" company="MUnique">
++﻿// <copyright file="SkillHooks.cs" company="MUnique">
+ // Licensed under the MIT License. See LICENSE file in the project root for full license information.
+ // </copyright>
+ 
+@@ -17,6 +17,21 @@ public static class SkillHooks
+     /// <summary>Gets or sets the extra hits per target of a player's skill.</summary>
+     public static Func<Player, Skill, int>? ExtraHits { get; set; }
+ 
++    /// <summary>Gets or sets the extra targets of a player's area skill that has a maximum of hits per attack.</summary>
++    public static Func<Player, Skill, int>? ExtraTargets { get; set; }
++
++    /// <summary>Gets or sets the extra radius in which a player's area skill finds its targets.</summary>
++    public static Func<Player, Skill, int>? ExtraAreaRange { get; set; }
++
++    /// <summary>Gets or sets the damage factor of the splash around the target of a player's direct hit (0: none).</summary>
++    public static Func<Player, Skill, double>? Splash { get; set; }
++
++    /// <summary>How far from the target the splash reaches.</summary>
++    public const int SplashRange = 2;
++
++    /// <summary>How many the splash hits at most.</summary>
++    public const int SplashTargets = 3;
++
+     /// <summary>The hits per target of a player's skill: its own and the extra ones.</summary>
+     /// <param name="player">The player.</param>
+     /// <param name="skill">The skill.</param>

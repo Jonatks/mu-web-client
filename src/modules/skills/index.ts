@@ -25,7 +25,8 @@ import { majesticActive, majesticLevel, majesticPoints, majesticStatPoints } fro
 export { majesticStatNodes, majesticStatCap, majesticStatValue, type MajesticStatNode } from './majesticStatTree';
 export { spendMajesticStat } from './majesticStatSpend';
 export { majesticTreeNodes, majesticTreeValue, MAJESTIC_TREE_NAMES, type MajesticTreeNode } from './majesticSkillTree';
-export { majesticTreePoints, majesticTreeCost, majesticTreeOpen, spendMajesticTree } from './majesticTree';
+export { majesticTreeCost, majesticTreeOpen, spendMajesticTree } from './majesticTree';
+export { majesticTreePoints, majesticClientBonus } from './majesticPoints';
 import {
   ensureMasterTreeData,
   learnMasterSkill,

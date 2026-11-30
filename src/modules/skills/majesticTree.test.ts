@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../session', () => ({ Session: { sendToGS: vi.fn() } }));
 const { majesticTreeNodes } = await import('./majesticSkillTree');
-const { majesticTreeCost, majesticTreeOpen, applyMajesticTree, majesticTreePoints } = await import('./majesticTree');
+const { majesticTreeCost, majesticTreeOpen } = await import('./majesticTree');
+const { applyMajesticTree, majesticTreePoints, majesticBonusOf } = await import('./majesticPoints');
 
 // Dark Wizard, section 0 (Meteor Strike): 0 opens it, 1 follows 0 at 10 points, 11 and 31 are the branch choice.
 const dw = majesticTreeNodes(0);
@@ -42,5 +43,18 @@ describe('Majestic skill tree rules', () => {
     const raw = new DataView(new Uint8Array([0xc2, 0, 10, 0xe7, 0x13, 1, 0, 0, 1, 15]).buffer);
     applyMajesticTree(raw);
     expect(majesticTreePoints(0, 1)).toBe(15);
+  });
+});
+
+describe('Majestic client bonuses', () => {
+  it('adds cast distance and takes the cooldown off only with the node full', async () => {
+    const at = (s: number, id: number, points: number) => (ns: number, nid: number) => (ns === s && nid === id ? points : 0);
+    // Dark Knight, Blow section (master skill 339): "Increase Range" is node 4.
+    const dk = majesticTreeNodes(1);
+    expect(majesticBonusOf(339, dk, at(0, 4, 10)).range).toBe(1);
+    expect(majesticBonusOf(339, dk, at(0, 4, 9)).range).toBe(0);
+    // Dark Wizard, Meteor Storm section (725): "Remove Cooldown Time" is node 3; Meteor Strike (724) keeps its delay.
+    expect(majesticBonusOf(725, dw, at(2, 3, 10)).noCooldown).toBe(true);
+    expect(majesticBonusOf(724, dw, at(2, 3, 10)).noCooldown).toBe(false);
   });
 });

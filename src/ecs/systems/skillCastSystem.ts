@@ -43,7 +43,7 @@ import { isWingItem } from '../../controllers/actors/wings';
 import type { AttackPose } from '../../controllers/actors/weaponClass';
 import { mountKind } from '@/controllers/pets';
 import { clipCastSound, heroCastSound, playCombat, playSkill } from '../../controllers/sound/combat';
-import { skills, HeroSkills } from '../../modules/skills';
+import { skills, HeroSkills, majesticClientBonus } from '../../modules/skills';
 import { combat } from '../../controllers/combat';
 
 import { CONSECUTIVE_ATTACK_KEY } from '../../controllers/combat/skillMovement';
@@ -92,6 +92,9 @@ function isPlayer(e: Entity): boolean {
 /** The right button is down, or the touch cast button is held (`World.touchCastHeld`). */
 const castHeld = (world: { rightPointerPressed: boolean; touchCastHeld: boolean }) =>
   world.rightPointerPressed || world.touchCastHeld;
+
+/** The skill's Distance plus the Majestic tree's "Increase Range" of its section (S19). */
+const castDistance = (def: SkillDefinition): number => def.distance + majesticClientBonus(def.num).range;
 
 export const SkillCastSystem: ISystemFactory = world => {
   let cooldown = 0;
@@ -582,7 +585,7 @@ export const SkillCastSystem: ISystemFactory = world => {
       // dropped by the pointer system, so aim at whoever stands nearest the
       // cursor's ground point inside the skill's reach instead.
       if (req.forced && !area && !target && req.point && !isSelfCastable(def)) {
-        target = nearestAttackable(req.point.x, req.point.y, def.distance > 0 ? def.distance : DEFAULT_RANGE);
+        target = nearestAttackable(req.point.x, req.point.y, def.distance > 0 ? castDistance(def) : DEFAULT_RANGE);
       }
       // `SendRequestMagic(Skill, HeroKey)` with the selection ignored: Swell
       // Life, the elf summons, Infinity Arrow, Berserker and the Rage
@@ -630,7 +633,7 @@ export const SkillCastSystem: ISystemFactory = world => {
       const dx = ~~tx - heroPos.x;
       const dz = ~~ty - heroPos.z;
       const dist = Math.sqrt(dx * dx + dz * dz);
-      const range = def.distance > 0 ? def.distance + 0.5 : DEFAULT_RANGE;
+      const range = def.distance > 0 ? castDistance(def) + 0.5 : DEFAULT_RANGE;
 
       // Force cast (Ctrl) fires in place like the original's force attack -
       // it never walks the hero into range first.

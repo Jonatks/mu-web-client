@@ -5,11 +5,12 @@ imagen oficial; aqui solo hay parches chicos sobre la version exacta que corre l
 
 ```
 BASE                    commit de MUnique/OpenMU de la imagen de la VM (0.10.1, 766da9a, publicada el 01-11-2026)
-VERSION                 nombre de nuestra version (0.10.1-mu4); subirlo al cambiar un parche
+VERSION                 nombre de nuestra version (0.10.1-mu5); subirlo al cambiar un parche
 0001-droplevel-short.patch   ItemDefinition.DropLevel y MaximumDropLevel de byte a short
 0002-mapinitializer-antes-de-tareas.patch   GameContext da PlugInManager al MapInitializer antes de sus tareas
 0003-login-nuevo-cierra-el-anterior.patch   un login nuevo de la misma cuenta desconecta la sesion vieja
 0004-ganchos-de-habilidad.patch   SkillHooks: dano y golpes extra por personaje que llena un plugin
+0005-alcance-objetivos-salpicadura.patch   SkillHooks: objetivos extra, radio del area y salpicadura
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -40,3 +41,8 @@ El arbol Majestic del S19 sube una habilidad para un personaje (dano, golpes por
 habilidad (`GetDamage`) y los golpes (`NumberOfHitsPerAttack`) solo con la definicion compartida, sin punto de plugin.
 `SkillHooks` agrega dos delegados que el plugin Majestic llena (`MajesticEffects`): dano extra sobre el de la habilidad
 y golpes extra en los ataques de area y dirigidos. Vacios, OpenMU queda igual.
+
+## 0005: objetivos, radio y salpicadura por personaje
+Tres ganchos mas en `SkillHooks` para el arbol Majestic: objetivos extra en las habilidades de area con tope de golpes
+(`MaximumNumberOfHitsPerAttack`), radio extra donde el area busca objetivos (`GetTargetsInRange`) y una salpicadura
+alrededor del objetivo de un golpe directo (hasta 3 a 2 casillas, con el factor de dano que diga el plugin).

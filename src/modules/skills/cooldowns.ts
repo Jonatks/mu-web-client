@@ -5,6 +5,7 @@ import { observable, runInAction } from 'mobx';
 import type { ENUM_WORLD } from '../../core/types';
 import type { SkillLayer } from './layer';
 import { SKILL_DELAY_MS } from '@/controllers/combat';
+import { majesticClientBonus } from './majesticPoints';
 
 // ---- 1. tuning -------------------------------------------------------------
 
@@ -71,7 +72,8 @@ export function skillCooldown(num: number): SkillCooldown | null {
  */
 export function startSkillCooldown(num: number): boolean {
   const total = skillDelaySeconds(num);
-  if (total <= 0) return true;
+  // The Majestic tree's "Remove Cooldown Time" (S19) takes the delay off its section's skill.
+  if (total <= 0 || majesticClientBonus(num).noCooldown) return true;
   if (skillCooldownRemaining(num) > 0) return false;
   remainingOf.set(num, total);
   runInAction(() => skillCooldowns.set(num, total));

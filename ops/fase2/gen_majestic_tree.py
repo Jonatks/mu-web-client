@@ -11,8 +11,9 @@ tree = read('Skill/SkillTreeMajestic.xml')
 formulas = dict(re.findall(r'<Data Type="3" ID="(\d+)" Formula="([^"]+)"', read('FormulaData.xml')))
 names = dict(re.findall(r'<Skill ID="(\d+)" Name="([^"]+)"', read('Skill/SkillList.xml')))
 
-# Lo que hace cada nodo en el servidor (tanda 1 de efectos, ver bitacora fase 2e): 1 dano fijo de la habilidad de la
-# seccion, 2 dano en % de ese dano, 3 golpes extra (el numero del nombre); 0 todavia sin efecto.
+# Lo que hace cada nodo (tandas de efectos, ver bitacora fase 2e): 1 dano fijo de la habilidad de la seccion, 2 dano en %
+# de ese dano, 3 golpes extra (el numero del nombre), 4 objetivos extra, 5 radio del area, 6 distancia para lanzarla (en el
+# cliente), 7 salpicadura, 8 sin enfriamiento (en el cliente); 0 todavia sin efecto. 3 a 8 cuentan con el nodo completo.
 def kind(name, rank):
     if rank == 1 and re.search(r'(Enhancement|Strengthening|Strengthener) Skill$', name) and not re.search(r'Heal|Bless|Increase|Defense', name):
         return 1
@@ -20,7 +21,8 @@ def kind(name, rank):
         return 1
     if name in ('Increase Additional DMG Rate', 'Weapon DMG Increase', 'Weapon Magic DMG Increase', 'Increase Weapon Curse'):
         return 2
-    return 3 if re.fullmatch(r'DMG Count \+\d', name) else 0
+    other = {'Increase Target': 4, 'Increase Skill Range': 5, 'Increase Range': 6, 'Add Splash DMG': 7, 'Remove Cooldown Time': 8}
+    return 3 if re.fullmatch(r'DMG Count \+\d', name) else other.get(name, 0)
 
 def value(fid, p):
     return round(float(eval(formulas[str(fid)].replace('%d', str(p)).replace('^', '**'))), 3)
@@ -101,7 +103,8 @@ public static class MajesticSkillTree
     /// One node: group 0 active, 1 upgrade, 2 extra, 3 the branch point; rank 1 opens the section, rank 3 is the branch
     /// choice. The first point costs <c>Req</c> (the node starts there), each next one 1, up to <c>Max</c>; the nodes in
     /// <c>Links</c> open once this one has <c>Next</c> points. <c>Kind</c>: 1 flat damage of the section's skill, 2 its
-    /// damage in percent, 3 extra hits; 0 no effect yet.
+    /// damage in percent, 3 extra hits, 4 extra targets, 5 area radius, 6 cast distance (client), 7 splash, 8 no cooldown
+    /// (client); 0 no effect yet.
     /// </summary>
     public sealed record Node(int Section, int Id, int Group, int Skill, int Rank, int Formula, int[] Links, int Req, int Max, int Next, Parent[] Parents, int Kind)
     {{
@@ -135,7 +138,8 @@ export interface MajesticTreeNode {{
   next: number;
   /** [skill, points] pairs; -1 points: learned. */
   parents: number[][];
-  /** What the server does with it: 1 flat damage of the section's skill, 2 its damage in percent, 3 extra hits; 0 nothing yet. */
+  /** What it does: 1 flat damage of the section's skill, 2 its damage in %, 3 extra hits, 4 targets, 5 area radius, 6 cast
+   * distance, 7 splash, 8 no cooldown; 0 nothing yet. 3 to 8 count once the node is full. */
   k: number;
 }}
 
