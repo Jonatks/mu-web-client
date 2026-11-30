@@ -26,6 +26,7 @@ import {
   NPC_SPRITE,
   Sprite,
   TERRAIN_SIZE,
+  tileAtMapPoint,
   useHeroTile,
   useMapDrag,
   useMapRotation,
@@ -182,6 +183,20 @@ const CloseButton = ({ onClick }: { onClick: () => void }) => {
  * hovered marker start clean every time; the zoom lives outside, across
  * opens.
  */
+/** Walks the hero to a tile the way a ground click does (`tryMove`), if the tile can be stood on. */
+function walkHeroTo(tile: MapPoint): void {
+  const world = Ecs.world;
+  const hero = world?.playerEntity;
+  if (!world || !hero?.playerMoveTo || !world.isWalkable(tile.x, tile.y)) return;
+  hero.playerMoveTo.point.x = tile.x + 0.5;
+  hero.playerMoveTo.point.y = tile.y + 0.5;
+  hero.playerMoveTo.handled = false;
+  hero.playerMoveTo.sendToServer = true;
+  world.attackTarget = null;
+  world.pickupTarget = null;
+  world.talkTarget = null;
+}
+
 const SheetView = ({
   minimap,
   map,
@@ -202,9 +217,15 @@ const SheetView = ({
   const scale = useUiStageScale();
   const mapSize = ZOOM_LEVELS[zoom];
   const rotation = useMapRotation(true);
-  const { dragging, handlers } = useMapDrag(mapSize, scale, rotation, setPan);
-
   const center: MapPoint = { x: hero.x + pan.v, y: hero.y + pan.u };
+  // A tap walks the hero there (the Season 19 map); a drag still pans.
+  const { dragging, handlers } = useMapDrag(mapSize, scale, rotation, setPan, e => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - rect.left) / scale - CENTER_X;
+    const dy = (e.clientY - rect.top) / scale - CENTER_Y;
+    walkHeroTo(tileAtMapPoint(dx, dy, center, mapSize, rotation));
+  });
+
   const tx = (center.y / TERRAIN_SIZE) * mapSize;
   const ty = (center.x / TERRAIN_SIZE) * mapSize;
   // The hero sits off the centre by the pan, upright as the original draws it.

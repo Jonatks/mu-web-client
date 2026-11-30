@@ -269,6 +269,26 @@ export const NO_PAN: MapPan = { u: 0, v: 0 };
 export const isPanned = (pan: MapPan): boolean => pan.u !== 0 || pan.v !== 0;
 
 /**
+ * The tile under a point of the open map, in stage pixels from the map's centre (`dx`, `dy`): undo the turn,
+ * then the art's U runs along tile Y and V along tile X (`tx`/`ty` in sheet.tsx). The Season 19 map (NaviMap)
+ * walks the hero to the tile tapped; the Season 6 one did not take clicks.
+ */
+export function tileAtMapPoint(dx: number, dy: number, center: MapPoint, mapSize: number, rotation: number): MapPoint {
+  const rad = (rotation * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const u = cos * dx + sin * dy;
+  const v = -sin * dx + cos * dy;
+  return {
+    x: Math.floor(center.x + (v / mapSize) * TERRAIN_SIZE),
+    y: Math.floor(center.y + (u / mapSize) * TERRAIN_SIZE),
+  };
+}
+
+/** Screen pixels a press may move and still count as a tap on the map rather than a drag. */
+const TAP_SLOP = 6;
+
+/**
  * A pointer moved `sx, sy` screen pixels with the picture in hand: undo the
  * view's CSS scale, then the map's turn, and the tile under the fixed centre
  * went the other way.
@@ -294,7 +314,8 @@ export function useMapDrag(
   mapSize: number,
   scale: number,
   rotation: number,
-  setPan: React.Dispatch<React.SetStateAction<MapPan>>
+  setPan: React.Dispatch<React.SetStateAction<MapPan>>,
+  onTap?: (e: React.PointerEvent<HTMLDivElement>) => void
 ): {
   dragging: boolean;
   handlers: Pick<
@@ -303,12 +324,14 @@ export function useMapDrag(
   >;
 } {
   const [dragging, setDragging] = useState(false);
-  const held = useRef<{ id: number; x: number; y: number } | null>(null);
+  const held = useRef<{ id: number; x: number; y: number; sx: number; sy: number; moved: number } | null>(null);
 
   const end = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (held.current?.id !== e.pointerId) return;
+    const h = held.current;
+    if (h?.id !== e.pointerId) return;
     held.current = null;
     setDragging(false);
+    if (e.type === 'pointerup' && h.moved < TAP_SLOP) onTap?.(e);
   };
 
   return {
@@ -317,12 +340,15 @@ export function useMapDrag(
       onPointerDown: e => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        held.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0 };
         setDragging(true);
       },
       onPointerMove: e => {
         const h = held.current;
         if (!h || h.id !== e.pointerId) return;
+        h.moved = Math.max(h.moved, Math.hypot(e.clientX - h.sx, e.clientY - h.sy));
+        // Inside the slop it may still be a tap: the map holds still until it is a drag.
+        if (h.moved < TAP_SLOP) return;
         const d = dragToPan(e.clientX - h.x, e.clientY - h.y, mapSize, scale, rotation);
         h.x = e.clientX;
         h.y = e.clientY;
