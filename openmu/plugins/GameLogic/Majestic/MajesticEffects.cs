@@ -5,26 +5,24 @@
 namespace MUnique.OpenMU.GameLogic.Majestic;
 
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic.Attributes;
 
 /// <summary>
-/// What the Majestic skill tree does in combat (mu-web-client ops/plan/bitacora.md, fase 2e): each section raises its own
-/// skill (the rank 1 node's parent, or a master skill that replaces it) with flat damage (kind 1), damage in percent of
-/// the skill's (2), extra hits (3), extra targets (4), a wider area (5) and a splash around a direct hit (7). Kinds 6 and
-/// 8 (cast distance, no cooldown) are the client's. Fills OpenMU's <see cref="SkillHooks"/> (fork patches 0004, 0005).
+/// What the Majestic skill tree does in combat (mu-web-client ops/plan/bitacora.md, fase 2e, after Webzen's guide "4th
+/// Class Skill Tree - Skill Enhance Tree"): each section raises its own skill (the rank 1 node's parent, or a master
+/// skill that replaces it) with flat damage (kind 1), a share of the weapon's damage (2), of its staff rise (10) or book
+/// rise (11), extra hits (3), a chance of one more hit (9), extra targets (4) and a wider area (5). Kinds 6 and 8 (cast
+/// distance, no cooldown) are the client's. Fills OpenMU's <see cref="SkillHooks"/> (fork patches 0004, 0005).
 /// </summary>
 public static class MajesticEffects
 {
-    /// <summary>The share of the skill's damage the splash deals (provisional: the S19 value is in its binary).</summary>
-    private const double SplashFactor = 0.5;
-
-    /// <summary>Sets OpenMU's hooks once.</summary>
+    /// <summary>Sets OpenMU's hooks once. The splash hook stays empty until its damage is known.</summary>
     public static void Install()
     {
         SkillHooks.ExtraDamage ??= ExtraDamage;
         SkillHooks.ExtraHits ??= ExtraHits;
         SkillHooks.ExtraTargets ??= (player, skill) => Find(player, skill)?.Targets ?? 0;
         SkillHooks.ExtraAreaRange ??= (player, skill) => Find(player, skill)?.Area ?? 0;
-        SkillHooks.Splash ??= (player, skill) => Find(player, skill)?.Splash == true ? SplashFactor : 0;
     }
 
     /// <summary>Works out the bonuses of each section from the points on the tree.</summary>
@@ -53,21 +51,40 @@ public static class MajesticEffects
             bonus = node.Kind switch
             {
                 1 => bonus with { Flat = bonus.Flat + value },
-                2 => bonus with { Percent = bonus.Percent + value },
+                2 => bonus with { Weapon = bonus.Weapon + value },
+                10 => bonus with { Staff = bonus.Staff + value },
+                11 => bonus with { Book = bonus.Book + value },
+                9 => bonus with { HitChance = bonus.HitChance + value },
                 3 when full => bonus with { Hits = bonus.Hits + step },
                 4 when full => bonus with { Targets = bonus.Targets + step },
                 5 when full => bonus with { Area = bonus.Area + step },
-                7 when full => bonus with { Splash = true },
                 _ => bonus,
             };
             progress.Bonuses[skill] = bonus;
         }
     }
 
-    private static int ExtraDamage(Player player, Skill skill, int damage) =>
-        Find(player, skill) is { } bonus ? (int)(bonus.Flat + (damage * bonus.Percent / 100f)) : 0;
+    /// <summary>
+    /// Flat damage, plus the weapon's average damage times its share, plus the skill's damage times the staff (book) rise
+    /// times its share: the rise is what OpenMU multiplies wizardry (curse) by, so raising it by a share adds that much.
+    /// </summary>
+    private static int ExtraDamage(Player player, Skill skill, int damage)
+    {
+        if (Find(player, skill) is not { } bonus || player.Attributes is not { } stats)
+        {
+            return 0;
+        }
 
-    private static int ExtraHits(Player player, Skill skill) => Find(player, skill)?.Hits ?? 0;
+        var weapon = (stats[Stats.MinimumPhysBaseDmgByWeapon] + stats[Stats.MaximumPhysBaseDmgByWeapon]) / 2f;
+        return (int)(bonus.Flat + (weapon * bonus.Weapon / 100f)
+            + (damage * stats[Stats.StaffRise] / 100f * bonus.Staff / 100f)
+            + (damage * stats[Stats.BookRise] / 100f * bonus.Book / 100f));
+    }
+
+    /// <summary>The extra hits, and one more with the "Additional Damage Rate" chance.</summary>
+    private static int ExtraHits(Player player, Skill skill) => Find(player, skill) is { } bonus
+        ? bonus.Hits + (bonus.HitChance > 0 && Random.Shared.NextDouble() * 100 < bonus.HitChance ? 1 : 0)
+        : 0;
 
     /// <summary>The bonus of the section of a skill: the skill itself or one it replaces (master skills).</summary>
     private static Bonus? Find(Player player, Skill skill)
@@ -89,5 +106,5 @@ public static class MajesticEffects
     }
 
     /// <summary>What a section adds to its skill.</summary>
-    public readonly record struct Bonus(float Flat, float Percent, int Hits, int Targets, int Area, bool Splash);
+    public readonly record struct Bonus(float Flat, float Weapon, float Staff, float Book, float HitChance, int Hits, int Targets, int Area);
 }

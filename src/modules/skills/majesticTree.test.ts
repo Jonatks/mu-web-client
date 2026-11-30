@@ -49,10 +49,12 @@ describe('Majestic skill tree rules', () => {
 describe('Majestic client bonuses', () => {
   it('adds cast distance and takes the cooldown off only with the node full', async () => {
     const at = (s: number, id: number, points: number) => (ns: number, nid: number) => (ns === s && nid === id ? points : 0);
-    // Dark Knight, Blow section (master skill 339): "Increase Range" is node 4.
+    // Dark Knight, Blow section (master skill 339): "Increase Skill Range" (cast distance) is node 3; node 4,
+    // "Increase Range", is the area and the server's.
     const dk = majesticTreeNodes(1);
-    expect(majesticBonusOf(339, dk, at(0, 4, 10)).range).toBe(1);
-    expect(majesticBonusOf(339, dk, at(0, 4, 9)).range).toBe(0);
+    expect(majesticBonusOf(339, dk, at(0, 3, 10)).range).toBe(1);
+    expect(majesticBonusOf(339, dk, at(0, 3, 9)).range).toBe(0);
+    expect(majesticBonusOf(339, dk, at(0, 4, 10)).range).toBe(0);
     // Dark Wizard, Meteor Storm section (725): "Remove Cooldown Time" is node 3; Meteor Strike (724) keeps its delay.
     expect(majesticBonusOf(725, dw, at(2, 3, 10)).noCooldown).toBe(true);
     expect(majesticBonusOf(724, dw, at(2, 3, 10)).noCooldown).toBe(false);

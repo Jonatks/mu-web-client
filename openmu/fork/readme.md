@@ -5,7 +5,7 @@ imagen oficial; aqui solo hay parches chicos sobre la version exacta que corre l
 
 ```
 BASE                    commit de MUnique/OpenMU de la imagen de la VM (0.10.1, 766da9a, publicada el 01-11-2026)
-VERSION                 nombre de nuestra version (0.10.1-mu5); subirlo al cambiar un parche
+VERSION                 nombre de nuestra version (0.10.1-mu6); subirlo al cambiar un parche
 0001-droplevel-short.patch   ItemDefinition.DropLevel y MaximumDropLevel de byte a short
 0002-mapinitializer-antes-de-tareas.patch   GameContext da PlugInManager al MapInitializer antes de sus tareas
 0003-login-nuevo-cierra-el-anterior.patch   un login nuevo de la misma cuenta desconecta la sesion vieja
@@ -45,4 +45,4 @@ y golpes extra en los ataques de area y dirigidos. Vacios, OpenMU queda igual.
 ## 0005: objetivos, radio y salpicadura por personaje
 Tres ganchos mas en `SkillHooks` para el arbol Majestic: objetivos extra en las habilidades de area con tope de golpes
 (`MaximumNumberOfHitsPerAttack`), radio extra donde el area busca objetivos (`GetTargetsInRange`) y una salpicadura
-alrededor del objetivo de un golpe directo (hasta 3 a 2 casillas, con el factor de dano que diga el plugin).
+alrededor del objetivo de un golpe directo (a 1 casilla, "1 Tile" segun la guia de Webzen; el plugin no la usa hasta saber su dano).

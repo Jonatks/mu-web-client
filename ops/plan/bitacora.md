@@ -155,13 +155,18 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   padres del arbol piden sus puntos (-1: alguno) y los del personaje la habilidad aprendida (maestria: su nivel).
 - Puntos en `mu_plugins.majestic.tree_points` (pares clave, puntos; clave = seccion * 256 + id), del mismo fondo que el
   arbol de estadisticas. Paquetes: C1 06 E7 12 seccion id (gastar) y `MajesticTree` C2 E7 13 (al entrar y al gastar).
-- Efectos, tanda 1 (`MajesticEffects`, parche 0004 `SkillHooks`): cada seccion sube su habilidad (el padre del nodo de
-  rango 1, o una de maestria que lo reemplaza): "X Enhancement Skill" e "Increase Skill DMG" dano fijo; "Additional DMG
-  Rate" y "Weapon (Magic) DMG / Curse" dano en % del de la habilidad; "DMG Count +N" golpes extra al completarlo. El
-  resto muestra en la ventana que aun no tiene efecto.
-- Tanda 2 (parche 0005): "Increase Target" +1 objetivo en las de area con tope, "Increase Skill Range" +1 de radio del
-  area, "Add Splash DMG" golpea hasta 3 alrededor del objetivo directo a la mitad del dano, todos al completar el nodo. En
-  el cliente: "Increase Range" +1 a la distancia para lanzar y "Remove Cooldown Time" quita el retraso de la habilidad.
+- Efectos (`MajesticEffects`, parches 0004 y 0005 `SkillHooks`), segun la guia oficial de Webzen "4th Class Skill
+  Tree - Skill Enhance Tree" (muonline.webzen.com/en/gameinfo/guide/detail/112) y los textos del cliente S19
+  (`Local/skilltooltiptext.bmd`, XOR FC CF AB desde el byte 4): "Skill Damage Increase" dano final de la habilidad;
+  "Damage Count" golpes extra; "Additional Damage Rate" es probabilidad de 1 golpe mas ("Chance to cause one more
+  additional damage"), no %; "Weapon Damage/MP Increase (%)" % del dano y del poder magico del arma; "Increase Attack
+  Range" (XML "Increase Range") agranda el area; "Increase Skill Range" deja lanzarla mas lejos (cliente); "Increase
+  Target" sube el maximo de objetivos de un ataque de area en la cantidad de mejoras (ej. base 5); "Remove Cooldown
+  Time" quita el enfriamiento (cliente); "Additional Splash Damage" golpea alrededor a "1 Tile" pero la guia no da su
+  dano ni cuantos: queda sin efecto hasta saberlo.
+- El servidor S19 (`GameServer.exe` de DV-Team) y el `main.exe` estan protegidos con WinLicense: no se leen. Lo que el
+  servidor S19 deja en texto: `Data/Scripts/Skills/MasterSkillCalc_4th.lua` (dano de cada habilidad "Enhancement" de
+  rango 1, ej. Fire Blood x2 con 6 % de sangrar 10 s) y `RegularSkillCalc.lua`.
 - Ventana `majestic_tree` con el arte de `SkillTree4th.ozg` (piezas `st4_*` de `export_skin.py`) e iconos de
   `Interface/4th_Skill_Icon.OZJ`. Se abre desde el arbol de maestria y el menu de comandos del celular.
 
@@ -324,7 +329,7 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
 | Opcion bonus de pieza al nivel maximo | el drop la elige al azar | decidir con el usuario |
 | A que estadistica va cada nodo Majestic | el S19 lo resuelve en su binario; "4th Stat" con formula fija 8 | `STAT` en `gen_majestic_stat.py`: seccion 0 a vitalidad, seccion 1 a la estadistica principal (DL: comando), 8 por punto; alas de nivel 4 a defensa y dano generales (S6 no tiene alas 4). Confirmar con un cliente S19 |
 | Iconos y posiciones del arbol Majestic | el S19 los saca de su binario y su ActionScript | icono = numero - 1000 en `4th_Skill_Icon` (si la celda esta vacia, el de la seccion); filas armadas por los datos (`majestic_tree/layout.ts`). Confirmar con un cliente S19 |
-| Efectos del arbol Majestic | OpenMU no tiene las mecanicas de cuarta clase | tandas 1 y 2; "Weapon DMG" se toma como % del dano de la habilidad, no del arma; la salpicadura hace 50 % a 3 objetivos (el S19 lo tiene en su binario). Faltan velocidad de ataque y los debuffs (congelar, sangrado, veneno) |
+| Efectos del arbol Majestic | OpenMU no tiene las mecanicas de cuarta clase | segun la guia de Webzen (fase 2e). Sin efecto aun: salpicadura (falta su dano y objetivos), velocidad de ataque, debuffs; el nodo de rango 1 se toma como dano fijo de la habilidad, falta pasar a las formulas de `MasterSkillCalc_4th.lua` |
 | Seccion extra (Poison Storm, Frozen Slayer, Bloodying Hit) siempre abierta | el XML no le pone requisito | confirmar si el S19 pide algo (nivel Majestic o mision) |
 | Aspecto de las habilidades de cuarta clase | el S19 las dibuja en su ejecutable | hechas a ojo con efectos de S6; revisar con video del S19 |
 | Iconos de las habilidades de cuarta clase | el S19 los asigna en su ejecutable | elegidos a ojo en `skillCasting.ts`; confirmar con un cliente S19 |

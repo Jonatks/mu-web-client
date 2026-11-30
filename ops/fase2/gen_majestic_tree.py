@@ -11,17 +11,19 @@ tree = read('Skill/SkillTreeMajestic.xml')
 formulas = dict(re.findall(r'<Data Type="3" ID="(\d+)" Formula="([^"]+)"', read('FormulaData.xml')))
 names = dict(re.findall(r'<Skill ID="(\d+)" Name="([^"]+)"', read('Skill/SkillList.xml')))
 
-# Lo que hace cada nodo (tandas de efectos, ver bitacora fase 2e): 1 dano fijo de la habilidad de la seccion, 2 dano en %
-# de ese dano, 3 golpes extra (el numero del nombre), 4 objetivos extra, 5 radio del area, 6 distancia para lanzarla (en el
-# cliente), 7 salpicadura, 8 sin enfriamiento (en el cliente); 0 todavia sin efecto. 3 a 8 cuentan con el nodo completo.
+# Lo que hace cada nodo (bitacora fase 2e; fuente: guia oficial de Webzen "4th Class Skill Tree - Skill Enhance Tree" y
+# los textos del cliente S19, skilltooltiptext.bmd): 1 dano fijo de la habilidad de la seccion ("Skill Damage Increase"),
+# 2 % del dano del arma, 3 golpes extra ("Damage Count"), 4 objetivos extra de un ataque de area ("Increase Target"),
+# 5 area mas grande ("Increase Attack Range", en el XML "Increase Range"), 6 distancia para lanzarla ("Increase Skill
+# Range", en el cliente), 8 sin enfriamiento (en el cliente), 9 probabilidad en % de 1 golpe mas ("Additional Damage
+# Rate"), 10 % del poder magico del arma (staff rise), 11 % del de maldicion (book rise); 0 todavia sin efecto (la
+# salpicadura espera su dano: la guia solo dice "1 Tile"). 3 a 8 cuentan con el nodo completo.
 def kind(name, rank):
     if rank == 1 and re.search(r'(Enhancement|Strengthening|Strengthener) Skill$', name) and not re.search(r'Heal|Bless|Increase|Defense', name):
         return 1
-    if name == 'Increase Skill DMG':
-        return 1
-    if name in ('Increase Additional DMG Rate', 'Weapon DMG Increase', 'Weapon Magic DMG Increase', 'Increase Weapon Curse'):
-        return 2
-    other = {'Increase Target': 4, 'Increase Skill Range': 5, 'Increase Range': 6, 'Add Splash DMG': 7, 'Remove Cooldown Time': 8}
+    other = {'Increase Skill DMG': 1, 'Weapon DMG Increase': 2, 'Increase Target': 4, 'Increase Range': 5,
+             'Increase Skill Range': 6, 'Remove Cooldown Time': 8, 'Increase Additional DMG Rate': 9,
+             'Weapon Magic DMG Increase': 10, 'Increase Weapon Curse': 11}
     return 3 if re.fullmatch(r'DMG Count \+\d', name) else other.get(name, 0)
 
 def value(fid, p):
@@ -102,9 +104,9 @@ public static class MajesticSkillTree
     /// <summary>
     /// One node: group 0 active, 1 upgrade, 2 extra, 3 the branch point; rank 1 opens the section, rank 3 is the branch
     /// choice. The first point costs <c>Req</c> (the node starts there), each next one 1, up to <c>Max</c>; the nodes in
-    /// <c>Links</c> open once this one has <c>Next</c> points. <c>Kind</c>: 1 flat damage of the section's skill, 2 its
-    /// damage in percent, 3 extra hits, 4 extra targets, 5 area radius, 6 cast distance (client), 7 splash, 8 no cooldown
-    /// (client); 0 no effect yet.
+    /// <c>Links</c> open once this one has <c>Next</c> points. <c>Kind</c>: 1 flat damage of the section's skill, 2 % of
+    /// the weapon's damage, 3 extra hits, 4 extra targets, 5 area radius, 6 cast distance (client), 8 no cooldown (client),
+    /// 9 chance in % of one more hit, 10 % of the staff rise, 11 % of the book rise; 0 no effect yet.
     /// </summary>
     public sealed record Node(int Section, int Id, int Group, int Skill, int Rank, int Formula, int[] Links, int Req, int Max, int Next, Parent[] Parents, int Kind)
     {{
@@ -138,8 +140,9 @@ export interface MajesticTreeNode {{
   next: number;
   /** [skill, points] pairs; -1 points: learned. */
   parents: number[][];
-  /** What it does: 1 flat damage of the section's skill, 2 its damage in %, 3 extra hits, 4 targets, 5 area radius, 6 cast
-   * distance, 7 splash, 8 no cooldown; 0 nothing yet. 3 to 8 count once the node is full. */
+  /** What it does: 1 flat damage of the section's skill, 2 % of the weapon's damage, 3 extra hits, 4 targets, 5 area radius,
+   * 6 cast distance, 8 no cooldown, 9 chance in % of one more hit, 10 % of staff rise, 11 % of book rise; 0 nothing yet.
+   * 3 to 8 count once the node is full. */
   k: number;
 }}
 

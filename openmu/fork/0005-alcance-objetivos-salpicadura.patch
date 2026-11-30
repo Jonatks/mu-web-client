@@ -51,7 +51,7 @@ index 74eb924..6c386c6 100644
                      {
                          // The hit generated a different skill (e.g. ice) than the one originally casted.
 diff --git a/src/GameLogic/SkillHooks.cs b/src/GameLogic/SkillHooks.cs
-index ce5ee94..6e2f4e8 100644
+index ce5ee94..39e13b5 100644
 --- a/src/GameLogic/SkillHooks.cs
 +++ b/src/GameLogic/SkillHooks.cs
 @@ -1,4 +1,4 @@
@@ -73,10 +73,10 @@ index ce5ee94..6e2f4e8 100644
 +    /// <summary>Gets or sets the damage factor of the splash around the target of a player's direct hit (0: none).</summary>
 +    public static Func<Player, Skill, double>? Splash { get; set; }
 +
-+    /// <summary>How far from the target the splash reaches.</summary>
-+    public const int SplashRange = 2;
++    /// <summary>How far from the target the splash reaches: "1 Tile" (Webzen's 4th skill tree guide).</summary>
++    public const int SplashRange = 1;
 +
-+    /// <summary>How many the splash hits at most.</summary>
++    /// <summary>How many the splash hits at most (not in the guide; the plugin leaves the hook empty until known).</summary>
 +    public const int SplashTargets = 3;
 +
      /// <summary>The hits per target of a player's skill: its own and the extra ones.</summary>
