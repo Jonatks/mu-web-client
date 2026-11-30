@@ -1,0 +1,91 @@
+@import (reference) '@/controllers/interface/components/mu_text/style.less';
+// The in-game shop on the S19 plate (igs_back, 640x429); positions are the original's.
+.in-game-shop {
+  position: absolute;
+  // Anchored at the bottom right: the chrome scales from that corner, so on a phone it fits the height.
+  right: 0;
+  bottom: 0;
+  pointer-events: auto;
+  user-select: none;
+  background-color: rgba(20, 20, 20, 0.95);
+  background-size: 100% 100%;
+  font-size: 11px;
+
+  .igs-text {
+    position: absolute;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .igs-center {
+    text-align: center;
+  }
+
+  .igs-right {
+    text-align: right;
+  }
+
+  .igs-btn {
+    position: absolute;
+    cursor: pointer;
+    background-size: 100% 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.off {
+      cursor: default;
+      opacity: 0.6;
+    }
+
+    .igs-btn-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 94%;
+    }
+  }
+
+  .igs-item {
+    position: absolute;
+    cursor: pointer;
+  }
+
+  .igs-row {
+    position: absolute;
+    cursor: pointer;
+    overflow: hidden;
+
+    &.picked {
+      background: rgba(255, 204, 26, 0.25);
+    }
+
+    .igs-row-text {
+      white-space: nowrap;
+    }
+  }
+
+  .igs-buy {
+    position: absolute;
+    left: 120px;
+    top: 110px;
+    width: 260px;
+    height: 190px;
+    background: rgba(10, 10, 10, 0.95);
+    border: 1px solid rgba(160, 130, 70, 0.8);
+
+    .igs-option {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      height: 16px;
+      cursor: pointer;
+
+      &.picked {
+        background: rgba(255, 204, 26, 0.25);
+      }
+    }
+  }
+}

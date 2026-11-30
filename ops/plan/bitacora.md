@@ -144,6 +144,20 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   efectos de S6 (`s19Burst`).
 - Saruri: 400 puntos de maestria puestos a mano (copia en `mu_plugins.character_bak_20261120`).
 
+### Fase 2f: In-Game Shop del S19 (30-11-2026)
+- El servidor ya es la tienda de OpenMU (grupo D2, su docs/CashShop.md): catalogo en la base, monedas, almacen, compra,
+  regalo y uso. El cliente S19 la pide con su script `Data/InGameShopScript/000.0000.000/` (73 paquetes, 128
+  productos), igual al `Data/CashShop/*.xml` del servidor S19; el banner es `583.2014.001`.
+- `ops/faseS/gen_cashshop.py` escribe `s19/server/tienda/cashshop_s19.sql` (y su deshacer, con respaldo en
+  `mu_plugins.cashshop_*_bak`): cambia el catalogo S6 (205 paquetes) por el del S19 y la version del script a 0.0.0.
+  Se venden solo los paquetes que OpenMU puede entregar: los 5 Jewels y el Horn of Fenrir. El resto (60 objetos que
+  OpenMU no define, 66 productos con vencimiento y los Fenrir con opciones) se ve pero no se vende.
+- Cliente: modulo `cash_shop` (lee el script, CP949; el paquete S19 tiene 25 campos, sin CashType: se compra con WCoin
+  (C), 508) y ventana `in_game_shop` sobre la placa del S19 (640x429, el tamano del original): posiciones del original
+  (`NewUIInGameShop.h`) salvo el almacen, que el S19 subio al lugar del banner y se midio en la placa. El boton del
+  marco abre la tienda cuando el servidor manda la version del script; si no, el mercado nuestro.
+- El generador de paquetes no leia `Double`: ahora si (little endian), para las monedas de D2 01.
+
 ### Fase 2e: arbol de habilidades Majestic (30-11-2026)
 - Decision del usuario: ventana y puntos primero, efectos por tandas (simples: dano, alcance, objetivos, enfriamiento;
   despues congelar, sangrado y veneno).

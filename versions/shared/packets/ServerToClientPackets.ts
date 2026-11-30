@@ -24018,6 +24018,758 @@ export class GensInfoPacket {
     this.buffer.setUint32(20, value, true);
   }
 }
+export class CashShopPointInfoPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopPointInfo`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested the cash shop point information (CashShopPointInfoRequest).`;
+  static readonly CausedReaction = `The client shows the available WCoin (C), WCoin (P) and Goblin Points in the cash shop dialog.`;
+  static readonly Length = 45;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x01;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopPointInfoPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopPointInfoPacket.HeaderCode);
+    b.setUint8(CashShopPointInfoPacket.DataOffset, CashShopPointInfoPacket.Code);
+  b.setUint8(CashShopPointInfoPacket.DataOffset + 1, CashShopPointInfoPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopPointInfoPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 45): CashShopPointInfoPacket {
+    const p = new CashShopPointInfoPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get ViewType() {
+    return GetByteValue(this.buffer.getUint8(4), 8, 0);
+  }
+  set ViewType(value: number) {
+    const oldByte = this.buffer.getUint8(4);
+    this.buffer.setUint8(4, SetByteValue(oldByte, value, 8, 0));
+  }
+  get TotalCash(){
+    return this.buffer.getFloat64(5, true);
+  }
+  set TotalCash(value: number){
+    this.buffer.setFloat64(5, value, true);
+  }
+  get WCoinC(){
+    return this.buffer.getFloat64(13, true);
+  }
+  set WCoinC(value: number){
+    this.buffer.setFloat64(13, value, true);
+  }
+  get WCoinP(){
+    return this.buffer.getFloat64(21, true);
+  }
+  set WCoinP(value: number){
+    this.buffer.setFloat64(21, value, true);
+  }
+  get TotalPoints(){
+    return this.buffer.getFloat64(29, true);
+  }
+  set TotalPoints(value: number){
+    this.buffer.setFloat64(29, value, true);
+  }
+  get GoblinPoints(){
+    return this.buffer.getFloat64(37, true);
+  }
+  set GoblinPoints(value: number){
+    this.buffer.setFloat64(37, value, true);
+  }
+}
+export class CashShopOpenStateResponsePacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopOpenStateResponse`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested to open the cash shop dialog (CashShopOpenState).`;
+  static readonly CausedReaction = `If the opening is allowed, the client requests the point information and the first storage page, and shows the cash shop dialog. Otherwise, nothing happens.`;
+  static readonly Length = 5;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x02;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopOpenStateResponsePacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopOpenStateResponsePacket.HeaderCode);
+    b.setUint8(CashShopOpenStateResponsePacket.DataOffset, CashShopOpenStateResponsePacket.Code);
+  b.setUint8(CashShopOpenStateResponsePacket.DataOffset + 1, CashShopOpenStateResponsePacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopOpenStateResponsePacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 5): CashShopOpenStateResponsePacket {
+    const p = new CashShopOpenStateResponsePacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get IsAllowed(){
+    return GetBoolean(this.buffer.getUint8(4), 0);
+  }
+  set IsAllowed(value: boolean){
+    const oldByte = this.buffer.getUint8(4);
+    this.buffer.setUint8(4, SetBoolean(oldByte, value, 0));
+  }
+}
+export enum CashShopItemBuyResultCashShopBuyResultEnum {
+    Success = 0,
+NotEnoughCoins = 1,
+StorageFull = 2,
+SoldOut = 3,
+NotAvailableCurrently = 4,
+NoLongerAvailable = 5,
+CannotBeBought = 6,
+EventItemCannotBeBought = 7,
+EventItemLimitExceeded = 8,
+WrongCoinType = 9,
+DatabaseAccessFailed = 254,
+DatabaseError = 255
+  }export class CashShopItemBuyResultPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopItemBuyResult`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested to buy an item in the cash shop (CashShopItemBuyRequest).`;
+  static readonly CausedReaction = `The client shows a message with the result. If the item was bought, it requests the point information and the first storage page again.`;
+  static readonly Length = 9;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x03;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopItemBuyResultPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopItemBuyResultPacket.HeaderCode);
+    b.setUint8(CashShopItemBuyResultPacket.DataOffset, CashShopItemBuyResultPacket.Code);
+  b.setUint8(CashShopItemBuyResultPacket.DataOffset + 1, CashShopItemBuyResultPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopItemBuyResultPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 9): CashShopItemBuyResultPacket {
+    const p = new CashShopItemBuyResultPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get Result():CashShopItemBuyResultCashShopBuyResultEnum{
+    return GetByteValue(this.buffer.getUint8(4), 8, 0);
+  }
+  set Result(value: CashShopItemBuyResultCashShopBuyResultEnum){
+    const oldValue = this.Result;
+    this.buffer.setUint8(4, SetByteValue(oldValue, value, 8, 0));
+  }
+  get LeftCount(){
+    return this.buffer.getUint32(5, true);
+  }
+  set LeftCount(value: number){
+    this.buffer.setUint32(5, value, true);
+  }
+}
+export enum CashShopItemGiftResultCashShopGiftResultEnum {
+    Success = 0,
+NotEnoughCoins = 1,
+RecipientStorageFull = 2,
+RecipientNotFound = 3,
+SoldOut = 4,
+NoLongerAvailable = 5,
+NoLongerAvailable2 = 6,
+CannotBeGifted = 7,
+EventItemCannotBeGifted = 8,
+EventItemGiftLimitExceeded = 9,
+WrongCoinType = 10,
+IdDoesNotExist = 20,
+DatabaseAccessFailed = 254,
+DatabaseError = 255
+  }export class CashShopItemGiftResultPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopItemGiftResult`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested to send an item of the cash shop as gift (CashShopItemGiftRequest).`;
+  static readonly CausedReaction = `The client shows a message with the result. If the gift was sent, it requests the point information again.`;
+  static readonly Length = 17;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x04;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopItemGiftResultPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopItemGiftResultPacket.HeaderCode);
+    b.setUint8(CashShopItemGiftResultPacket.DataOffset, CashShopItemGiftResultPacket.Code);
+  b.setUint8(CashShopItemGiftResultPacket.DataOffset + 1, CashShopItemGiftResultPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopItemGiftResultPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 17): CashShopItemGiftResultPacket {
+    const p = new CashShopItemGiftResultPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get Result():CashShopItemGiftResultCashShopGiftResultEnum{
+    return GetByteValue(this.buffer.getUint8(4), 8, 0);
+  }
+  set Result(value: CashShopItemGiftResultCashShopGiftResultEnum){
+    const oldValue = this.Result;
+    this.buffer.setUint8(4, SetByteValue(oldValue, value, 8, 0));
+  }
+  get LeftCount(){
+    return this.buffer.getUint32(5, true);
+  }
+  set LeftCount(value: number){
+    this.buffer.setUint32(5, value, true);
+  }
+  get LimitedCash(){
+    return this.buffer.getFloat64(9, true);
+  }
+  set LimitedCash(value: number){
+    this.buffer.setFloat64(9, value, true);
+  }
+}
+export enum CashShopStorageItemConsumeResultCashShopConsumeResultEnum {
+    Success = 0,
+ItemNotFound = 1,
+PcCafeOnly = 2,
+ColorPlanActive = 3,
+PersonalFixedPlanActive = 4,
+InventoryFull = 21,
+CannotUse = 22,
+ConflictingItemActive = 24,
+DatabaseAccessFailed = 254,
+Error = 255
+  }export class CashShopStorageItemConsumeResultPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopStorageItemConsumeResult`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested to use an item of the cash shop storage (CashShopStorageItemConsumeRequest).`;
+  static readonly CausedReaction = `The client shows a message with the result. If the item was used, it requests the shown storage page again.`;
+  static readonly Length = 5;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x0B;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopStorageItemConsumeResultPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopStorageItemConsumeResultPacket.HeaderCode);
+    b.setUint8(CashShopStorageItemConsumeResultPacket.DataOffset, CashShopStorageItemConsumeResultPacket.Code);
+  b.setUint8(CashShopStorageItemConsumeResultPacket.DataOffset + 1, CashShopStorageItemConsumeResultPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopStorageItemConsumeResultPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 5): CashShopStorageItemConsumeResultPacket {
+    const p = new CashShopStorageItemConsumeResultPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get Result():CashShopStorageItemConsumeResultCashShopConsumeResultEnum{
+    return GetByteValue(this.buffer.getUint8(4), 8, 0);
+  }
+  set Result(value: CashShopStorageItemConsumeResultCashShopConsumeResultEnum){
+    const oldValue = this.Result;
+    this.buffer.setUint8(4, SetByteValue(oldValue, value, 8, 0));
+  }
+}
+export class CashShopStorageListResponsePacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopStorageListResponse`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player requested a page of the cash shop storage or gift storage (CashShopStorageListRequest).`;
+  static readonly CausedReaction = `The client clears the storage list and expects the items of the page with the following CashShopStorageItem or CashShopGiftStorageItem messages.`;
+  static readonly Length = 12;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x06;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopStorageListResponsePacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopStorageListResponsePacket.HeaderCode);
+    b.setUint8(CashShopStorageListResponsePacket.DataOffset, CashShopStorageListResponsePacket.Code);
+  b.setUint8(CashShopStorageListResponsePacket.DataOffset + 1, CashShopStorageListResponsePacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopStorageListResponsePacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 12): CashShopStorageListResponsePacket {
+    const p = new CashShopStorageListResponsePacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get TotalItemCount(){
+    return this.buffer.getUint16(4, true);
+  }
+  set TotalItemCount(value: number){
+    this.buffer.setUint16(4, value, true);
+  }
+  get PageItemCount(){
+    return this.buffer.getUint16(6, true);
+  }
+  set PageItemCount(value: number){
+    this.buffer.setUint16(6, value, true);
+  }
+  get PageIndex(){
+    return this.buffer.getUint16(8, true);
+  }
+  set PageIndex(value: number){
+    this.buffer.setUint16(8, value, true);
+  }
+  get TotalPages(){
+    return this.buffer.getUint16(10, true);
+  }
+  set TotalPages(value: number){
+    this.buffer.setUint16(10, value, true);
+  }
+}
+export class CashShopScriptVersionPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopScriptVersion`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player entered the game.`;
+  static readonly CausedReaction = `The client remembers the version of the cash shop script (product catalog) and unlocks the cash shop. When the dialog is opened, the client loads the script of this version from 'Data\InGameShopScript\[SaleZone].[Year].[YearId]'.`;
+  static readonly Length = 10;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x0C;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopScriptVersionPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopScriptVersionPacket.HeaderCode);
+    b.setUint8(CashShopScriptVersionPacket.DataOffset, CashShopScriptVersionPacket.Code);
+  b.setUint8(CashShopScriptVersionPacket.DataOffset + 1, CashShopScriptVersionPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopScriptVersionPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 10): CashShopScriptVersionPacket {
+    const p = new CashShopScriptVersionPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get SaleZone(){
+    return this.buffer.getUint16(4, true);
+  }
+  set SaleZone(value: number){
+    this.buffer.setUint16(4, value, true);
+  }
+  get Year(){
+    return this.buffer.getUint16(6, true);
+  }
+  set Year(value: number){
+    this.buffer.setUint16(6, value, true);
+  }
+  get YearId(){
+    return this.buffer.getUint16(8, true);
+  }
+  set YearId(value: number){
+    this.buffer.setUint16(8, value, true);
+  }
+}
+export enum CashShopStorageItemCashShopStorageItemTypeEnum {
+    Cash = 67,
+Product = 80
+  }export class CashShopStorageItemPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopStorageItem`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `After CashShopStorageListResponse of the normal storage, for each item of the requested page.`;
+  static readonly CausedReaction = `The client adds the item to the shown storage list. Name, quantity and period are looked up in the cash shop script by the product and price sequence numbers.`;
+  static readonly Length = 33;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x0D;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopStorageItemPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopStorageItemPacket.HeaderCode);
+    b.setUint8(CashShopStorageItemPacket.DataOffset, CashShopStorageItemPacket.Code);
+  b.setUint8(CashShopStorageItemPacket.DataOffset + 1, CashShopStorageItemPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopStorageItemPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 33): CashShopStorageItemPacket {
+    const p = new CashShopStorageItemPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get StorageIndex(){
+    return this.buffer.getUint32(4, true);
+  }
+  set StorageIndex(value: number){
+    this.buffer.setUint32(4, value, true);
+  }
+  get ItemSequence(){
+    return this.buffer.getUint32(8, true);
+  }
+  set ItemSequence(value: number){
+    this.buffer.setUint32(8, value, true);
+  }
+  get StorageGroupCode(){
+    return this.buffer.getUint32(12, true);
+  }
+  set StorageGroupCode(value: number){
+    this.buffer.setUint32(12, value, true);
+  }
+  get ProductSequence(){
+    return this.buffer.getUint32(16, true);
+  }
+  set ProductSequence(value: number){
+    this.buffer.setUint32(16, value, true);
+  }
+  get PriceSequence(){
+    return this.buffer.getUint32(20, true);
+  }
+  set PriceSequence(value: number){
+    this.buffer.setUint32(20, value, true);
+  }
+  get CashPoints(){
+    return this.buffer.getFloat64(24, true);
+  }
+  set CashPoints(value: number){
+    this.buffer.setFloat64(24, value, true);
+  }
+  get ItemType():CashShopStorageItemCashShopStorageItemTypeEnum{
+    return GetByteValue(this.buffer.getUint8(32), 8, 0);
+  }
+  set ItemType(value: CashShopStorageItemCashShopStorageItemTypeEnum){
+    const oldValue = this.ItemType;
+    this.buffer.setUint8(32, SetByteValue(oldValue, value, 8, 0));
+  }
+}
+export enum CashShopGiftStorageItemCashShopStorageItemTypeEnum {
+    Cash = 67,
+Product = 80
+  }export class CashShopGiftStorageItemPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopGiftStorageItem`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `After CashShopStorageListResponse of the gift storage, for each item of the requested page.`;
+  static readonly CausedReaction = `The client adds the item to the shown gift storage list, together with the sender and the message.`;
+  static readonly Length = 244;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x0E;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopGiftStorageItemPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopGiftStorageItemPacket.HeaderCode);
+    b.setUint8(CashShopGiftStorageItemPacket.DataOffset, CashShopGiftStorageItemPacket.Code);
+  b.setUint8(CashShopGiftStorageItemPacket.DataOffset + 1, CashShopGiftStorageItemPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopGiftStorageItemPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  private _readString (from :number, to: number): string {
+    return readWireString(this.buffer, from, to);
+  }
+
+  static createPacket(requiredSize: number = 244): CashShopGiftStorageItemPacket {
+    const p = new CashShopGiftStorageItemPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get StorageIndex(){
+    return this.buffer.getUint32(4, true);
+  }
+  set StorageIndex(value: number){
+    this.buffer.setUint32(4, value, true);
+  }
+  get ItemSequence(){
+    return this.buffer.getUint32(8, true);
+  }
+  set ItemSequence(value: number){
+    this.buffer.setUint32(8, value, true);
+  }
+  get StorageGroupCode(){
+    return this.buffer.getUint32(12, true);
+  }
+  set StorageGroupCode(value: number){
+    this.buffer.setUint32(12, value, true);
+  }
+  get ProductSequence(){
+    return this.buffer.getUint32(16, true);
+  }
+  set ProductSequence(value: number){
+    this.buffer.setUint32(16, value, true);
+  }
+  get PriceSequence(){
+    return this.buffer.getUint32(20, true);
+  }
+  set PriceSequence(value: number){
+    this.buffer.setUint32(20, value, true);
+  }
+  get CashPoints(){
+    return this.buffer.getFloat64(24, true);
+  }
+  set CashPoints(value: number){
+    this.buffer.setFloat64(24, value, true);
+  }
+  get ItemType():CashShopGiftStorageItemCashShopStorageItemTypeEnum{
+    return GetByteValue(this.buffer.getUint8(32), 8, 0);
+  }
+  set ItemType(value: CashShopGiftStorageItemCashShopStorageItemTypeEnum){
+    const oldValue = this.ItemType;
+    this.buffer.setUint8(32, SetByteValue(oldValue, value, 8, 0));
+  }
+  get SenderName(){
+    const to = 44;
+              
+    return this._readString(33, to);
+  }
+  setSenderName(str: string, count = 11){
+    const from = 33;
+    for(let i = 0; i < str.length; i++){
+      const char = str.charCodeAt(i);
+      this.buffer.setUint8(from + i, char);
+    }
+}
+  get Message(){
+    const to = 244;
+              
+    return this._readString(44, to);
+  }
+  setMessage(str: string, count = 200){
+    const from = 44;
+    for(let i = 0; i < str.length; i++){
+      const char = str.charCodeAt(i);
+      this.buffer.setUint8(from + i, char);
+    }
+}
+}
+export class CashShopBannerVersionPacket {
+  buffer!: DataView;
+  static readonly Name = `CashShopBannerVersion`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `The player entered the game.`;
+  static readonly CausedReaction = `The client remembers the version of the cash shop banner. When the dialog is opened, the client loads the banner of this version from 'Data\InGameShopBanner\[SaleZone].[Year].[YearId]'.`;
+  static readonly Length = 10;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xD2;
+  static readonly SubCode = 0x15;
+
+  static getRequiredSize(dataSize:number){
+    return CashShopBannerVersionPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, CashShopBannerVersionPacket.HeaderCode);
+    b.setUint8(CashShopBannerVersionPacket.DataOffset, CashShopBannerVersionPacket.Code);
+  b.setUint8(CashShopBannerVersionPacket.DataOffset + 1, CashShopBannerVersionPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = CashShopBannerVersionPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 10): CashShopBannerVersionPacket {
+    const p = new CashShopBannerVersionPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get SaleZone(){
+    return this.buffer.getUint16(4, true);
+  }
+  set SaleZone(value: number){
+    this.buffer.setUint16(4, value, true);
+  }
+  get Year(){
+    return this.buffer.getUint16(6, true);
+  }
+  set Year(value: number){
+    this.buffer.setUint16(6, value, true);
+  }
+  get YearId(){
+    return this.buffer.getUint16(8, true);
+  }
+  set YearId(value: number){
+    this.buffer.setUint16(8, value, true);
+  }
+}
 
 export const ServerToClientPackets = [
   GameServerEnteredPacket,
@@ -24326,5 +25078,15 @@ export const ServerToClientPackets = [
   ItemCraftingPreviewExtendedPacket,
   MapChangedExtendedPacket,
   PlayerShopPriceTypesExtendedPacket,
-  GensInfoPacket
+  GensInfoPacket,
+  CashShopPointInfoPacket,
+  CashShopOpenStateResponsePacket,
+  CashShopItemBuyResultPacket,
+  CashShopItemGiftResultPacket,
+  CashShopStorageItemConsumeResultPacket,
+  CashShopStorageListResponsePacket,
+  CashShopScriptVersionPacket,
+  CashShopStorageItemPacket,
+  CashShopGiftStorageItemPacket,
+  CashShopBannerVersionPacket
 ] as const;

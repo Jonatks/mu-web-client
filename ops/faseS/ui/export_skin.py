@@ -27,6 +27,9 @@ PIECES = {
     'st4_frame_rank1': ('SkillTree4th', 68), 'st4_frame_closed': ('SkillTree4th', 69), 'st4_line_on': ('SkillTree4th', 19),
     'st4_line_off': ('SkillTree4th', 20), 'st4_plus': ('SkillTree4th', 80), 'st4_plus_hover': ('SkillTree4th', 79),
     'st4_plus_off': ('SkillTree4th', 77), 'st4_lock': ('SkillTree4th', 74), 'st4_select': ('SkillTree4th', 76),
+    # The in-game shop (IngameShop.ozg): its 640x429 plate (the original's Ingame_shopback size) and the button plates.
+    'igs_back': ('IngameShop', 68), 'igs_btn': ('IngameShop', 35), 'igs_btn_hover': ('IngameShop', 36),
+    'igs_btn_on': ('IngameShop', 37), 'igs_btn_off': ('IngameShop', 38),
 }
 for name, (frame, cid) in PIECES.items():
     Image.open(f'{src}/{frame}/{cid}.png').save(f'{out}/{name}.png', optimize=True)

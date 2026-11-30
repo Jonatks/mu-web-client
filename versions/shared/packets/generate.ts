@@ -15,6 +15,7 @@ type PacketFieldType =
   | "IntegerBigEndian"
   | "Byte"
   | "Float"
+  | "Double"
   | "String"
   | "ShortLittleEndian"
   | "ShortBigEndian"
@@ -150,6 +151,7 @@ function getReaderStringForType(type: PacketFieldType, index: string, bufferVarN
     case "IntegerLittleEndian": return `${bufferVarName}.getUint32(${index}, true)`;
     case "LongBigEndian": return `${bufferVarName}.getBigUint64(${index}, false)`;
     case "Float": return `0.0`; // TODO how to parse float
+    case "Double": return `${bufferVarName}.getFloat64(${index}, true)`;
 
 
     case "string":
@@ -189,7 +191,8 @@ function getTypeSizeInBytes(type: PacketFieldType, count?: number): number {
     case "Float":
     case "IntegerBigEndian":
     case "IntegerLittleEndian": return 4;
-    case "LongBigEndian": return 8;
+    case "LongBigEndian":
+    case "Double": return 8;
     case "string":
     case "String": return count ?? 0; // 1 byte per symbol
     case "Binary": return count ?? 0;
@@ -513,6 +516,17 @@ ${packetEnum.values.map(v => {
   }
   set ${name}(value: number){
     this.buffer.${setMethod}(${index}, value);
+  }
+`);
+              return;
+            }
+            // OpenMU's Double: little endian (the cash shop's coins, D2 01).
+            case "Double": {
+              writer.write(`  get ${name}(){
+    return this.buffer.getFloat64(${index}, true);
+  }
+  set ${name}(value: number){
+    this.buffer.setFloat64(${index}, value, true);
   }
 `);
               return;
