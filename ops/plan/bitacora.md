@@ -167,6 +167,12 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
 - El servidor S19 (`GameServer.exe` de DV-Team) y el `main.exe` estan protegidos con WinLicense: no se leen. Lo que el
   servidor S19 deja en texto: `Data/Scripts/Skills/MasterSkillCalc_4th.lua` (dano de cada habilidad "Enhancement" de
   rango 1, ej. Fire Blood x2 con 6 % de sangrar 10 s) y `RegularSkillCalc.lua`.
+- Debuffs del arbol (veneno, congelacion, sangrado y sus mejoras): en pausa por decision del usuario (30-11) hasta tener
+  datos. Lo que si hay: `Data/Skill/Skill.ini` del servidor S19 (`ToxicBaseDamage1/2` 2000/4000 con `ToxicDamageCd`
+  1000 ms, `ChillDebuffValue1/2` y `FreezingDebuffValue` 200, `BleedDebuffValue` 30, `HemorrhageDebuffValue` 60,
+  `*BuffBaseTime` 5 s), los buffs 273 a 279 de `BuffTemplate.xml` y la guia (solo contra monstruos, maximo 4 debuffs,
+  veneno mortal y hemorragia al doble). Falta, y solo esta en los ejecutables protegidos: la escala de "success chance"
+  (llega a 435), que significan 30/60/200, y el area, objetivos y duracion base del "campo magico".
 - Ventana `majestic_tree` con el arte de `SkillTree4th.ozg` (piezas `st4_*` de `export_skin.py`) e iconos de
   `Interface/4th_Skill_Icon.OZJ`. Se abre desde el arbol de maestria y el menu de comandos del celular.
 
