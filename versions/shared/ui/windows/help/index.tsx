@@ -1,7 +1,7 @@
 import './style.less';
 import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { globalText } from '@/controllers/assets/mu/globalTextFile';
+import { globalText } from '@/controllers/assets';
 import { MuWindows } from '@/controllers/interface';
 import { useWindowStackEntry } from '@/controllers/interface/components/mu_window';
 import { useEventBus } from '@/controllers/interface/hooks';

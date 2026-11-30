@@ -1,7 +1,7 @@
 import './style.less';
 import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { globalText } from '@/controllers/assets/mu/globalTextFile';
+import { globalText } from '@/controllers/assets';
 import { MuWindows } from '@/controllers/interface';
 import { MuButton } from '@/controllers/interface/components/mu_button';
 import { MuSpriteFrame } from '@/controllers/interface/components/mu_sprite';
