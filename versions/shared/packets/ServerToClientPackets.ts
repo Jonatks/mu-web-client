@@ -23891,6 +23891,82 @@ export class PlayerShopPriceTypesExtendedPacket {
     
     return PriceTypes;
   }}
+export class GensInfoPacket {
+  buffer!: DataView;
+  static readonly Name = `GensInfo`;
+  static readonly HeaderType = `C1HeaderWithSubCode`;
+  static readonly HeaderCode = 0xC1;
+  static readonly Direction = 'ServerToClient';
+  static readonly SentWhen = `After the player entered the game world, joined or left a gens, or requested the gens ranking.`;
+  static readonly CausedReaction = `The client shows the gens mark and rank of the own character, and the gens info window shows the ranking and contribution.`;
+  static readonly Length = 24;
+  static readonly LengthSize = 1;
+  static readonly DataOffset = 2;
+  static readonly Code = 0xF8;
+  static readonly SubCode = 0x07;
+
+  static getRequiredSize(dataSize:number){
+    return GensInfoPacket.DataOffset + 1 + 1 + dataSize;
+  }
+
+  constructor(buffer?: DataView){
+    buffer && (this.buffer = buffer);
+  }
+
+  writeHeader(){
+    const b = this.buffer;
+    b.setUint8(0, GensInfoPacket.HeaderCode);
+    b.setUint8(GensInfoPacket.DataOffset, GensInfoPacket.Code);
+  b.setUint8(GensInfoPacket.DataOffset + 1, GensInfoPacket.SubCode);
+    return this;
+  }
+
+  writeLength(l: number|undefined = GensInfoPacket.Length){
+    const b = this.buffer;
+    l = l ?? b.byteLength;
+    b.setUint8(1, l);
+    return this;
+  }
+
+  static createPacket(requiredSize: number = 24): GensInfoPacket {
+    const p = new GensInfoPacket();
+    p.buffer = new DataView(new ArrayBuffer(requiredSize));
+    p.writeHeader();
+    p.writeLength();
+    return p;
+  }
+  get GensType() {
+    return GetByteValue(this.buffer.getUint8(4), 8, 0);
+  }
+  set GensType(value: number) {
+    const oldByte = this.buffer.getUint8(4);
+    this.buffer.setUint8(4, SetByteValue(oldByte, value, 8, 0));
+  }
+  get RankingPosition(){
+    return this.buffer.getUint32(8, true);
+  }
+  set RankingPosition(value: number){
+    this.buffer.setUint32(8, value, true);
+  }
+  get Rank(){
+    return this.buffer.getUint32(12, true);
+  }
+  set Rank(value: number){
+    this.buffer.setUint32(12, value, true);
+  }
+  get ContributionPoints(){
+    return this.buffer.getUint32(16, true);
+  }
+  set ContributionPoints(value: number){
+    this.buffer.setUint32(16, value, true);
+  }
+  get NextRankContributionPoints(){
+    return this.buffer.getUint32(20, true);
+  }
+  set NextRankContributionPoints(value: number){
+    this.buffer.setUint32(20, value, true);
+  }
+}
 
 export const ServerToClientPackets = [
   GameServerEnteredPacket,
@@ -24197,5 +24273,6 @@ export const ServerToClientPackets = [
   AddTransformedCharacterToScopeExtendedPacket,
   ItemCraftingPreviewExtendedPacket,
   MapChangedExtendedPacket,
-  PlayerShopPriceTypesExtendedPacket
+  PlayerShopPriceTypesExtendedPacket,
+  GensInfoPacket
 ] as const;

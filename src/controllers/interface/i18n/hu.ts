@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Kiosztasz {count} pontot erre: {stat}?',
   'keys.performanceReadout': 'Teljesítménykijelző',
   'keys.windowMenu': 'Menü',
+  'keys.gens': 'Gens',
   'item.questItem': 'Küldetéstárgy',
   'item.archangelReward': 'Jutalom jár érte, ha visszaviszed az Arkangyalnak',
   'item.wizardryDamage': 'Varázssebzés',

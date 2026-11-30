@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Vols afegir {count} punts a {stat}?',
   'keys.performanceReadout': 'Indicador de rendiment',
   'keys.windowMenu': 'Menú',
+  'keys.gens': 'Gens',
   'item.questItem': 'Objecte de missió',
   'item.archangelReward': 'Recompensa en retornar-lo a l\'Arcàngel',
   'item.wizardryDamage': 'Dany màgic',

@@ -28,6 +28,7 @@ export default {
   'stat.command': 'Pamumuno',
   'keys.minimap': 'Minimapa',
   'keys.windowMenu': 'Menu',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Panel ng session',
   'keys.hideUi': 'Itago ang interface',
   'keys.sortInventory': 'Ayusin ang imbentaryo',

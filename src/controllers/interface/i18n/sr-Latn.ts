@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Dodati poene ({count}) u atribut {stat}?',
   'keys.performanceReadout': 'Prikaz performansi',
   'keys.windowMenu': 'Meni',
+  'keys.gens': 'Gens',
   'item.questItem': 'Predmet zadatka',
   'item.archangelReward': 'Nagrada koja se dobija kada se vrati Arhanđelu',
   'item.wizardryDamage': 'Magijska šteta',

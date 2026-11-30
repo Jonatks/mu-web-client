@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': 'Мини-карта',
   'keys.windowMenu': 'Меню',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Панел на сесията',
   'keys.hideUi': 'Скрий интерфейса',
   'keys.sortInventory': 'Подреди инвентара',

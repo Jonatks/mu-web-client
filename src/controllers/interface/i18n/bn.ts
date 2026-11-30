@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': '{stat} স্ট্যাটে {count} পয়েন্ট যোগ করবেন?',
   'keys.performanceReadout': 'পারফরম্যান্সের তথ্য',
   'keys.windowMenu': 'মেনু',
+  'keys.gens': 'Gens',
   'item.questItem': 'কোয়েস্ট আইটেম',
   'item.archangelReward': 'Archangel-কে ফেরত দিলে পুরস্কার পাওয়া যায়',
   'item.wizardryDamage': 'জাদুশক্তির ক্ষতি',

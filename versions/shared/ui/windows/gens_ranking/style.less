@@ -1,0 +1,30 @@
+.gens-window {
+  .gens-text {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  // `m_pTextBox` at (20, 280), 150x110, with its scroll bar when the lines run past.
+  .gens-info {
+    position: absolute;
+    left: 20px;
+    top: 280px;
+    width: 150px;
+    height: 110px;
+    overflow-y: auto;
+    color: #fff;
+    font-size: 11px;
+    line-height: 14px;
+    white-space: pre-wrap;
+    touch-action: pan-y;
+
+    p {
+      margin: 0 0 4px;
+    }
+  }
+
+  .head-close {
+    position: absolute;
+    cursor: pointer;
+  }
+}

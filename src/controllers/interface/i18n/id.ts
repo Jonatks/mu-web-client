@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Tambah {count} poin ke {stat}?',
   'keys.performanceReadout': 'Tampilan performa',
   'keys.windowMenu': 'Menu',
+  'keys.gens': 'Gens',
   'item.questItem': 'Item Misi',
   'item.archangelReward': 'Hadiah yang diterima saat dikembalikan kepada Archangel',
   'item.wizardryDamage': 'Damage Sihir',

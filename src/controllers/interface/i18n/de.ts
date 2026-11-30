@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': 'Übersichtskarte',
   'keys.windowMenu': 'Menü',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Sitzungsfenster',
   'keys.hideUi': 'Oberfläche ausblenden',
   'keys.sortInventory': 'Inventar ordnen',

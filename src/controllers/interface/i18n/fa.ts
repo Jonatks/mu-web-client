@@ -28,6 +28,7 @@ export default {
   'stat.command': 'فرماندهی',
   'keys.minimap': 'نقشه کوچک',
   'keys.windowMenu': 'منو',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'پنل نشست',
   'keys.hideUi': 'پنهان کردن رابط',
   'keys.sortInventory': 'مرتب‌سازی کوله‌پشتی',

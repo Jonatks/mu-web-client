@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': 'Minihartă',
   'keys.windowMenu': 'Meniu',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Panou de sesiune',
   'keys.hideUi': 'Ascunde interfața',
   'keys.sortInventory': 'Aranjează inventarul',

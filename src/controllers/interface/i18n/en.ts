@@ -30,6 +30,7 @@ const en = {
   'stat.command': 'Command',
   'keys.minimap': 'Minimap',
   'keys.windowMenu': 'Menu',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Session panel',
   'keys.hideUi': 'Hide interface',
   'keys.sortInventory': 'Arrange inventory',

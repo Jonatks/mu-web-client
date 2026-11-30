@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': 'แผนที่ย่อ',
   'keys.windowMenu': 'เมนู',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'แผงข้อมูลรอบนี้',
   'keys.hideUi': 'ซ่อนหน้าจอ',
   'keys.sortInventory': 'จัดกระเป๋า',

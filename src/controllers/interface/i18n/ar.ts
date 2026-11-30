@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'إضافة {count} نقطة إلى {stat}؟',
   'keys.performanceReadout': 'مؤشرات الأداء',
   'keys.windowMenu': 'القائمة',
+  'keys.gens': 'Gens',
   'item.questItem': 'غرض مهمة',
   'item.archangelReward': 'مكافأة تحصل عليها عند إعادته إلى رئيس الملائكة',
   'item.wizardryDamage': 'الضرر السحري',

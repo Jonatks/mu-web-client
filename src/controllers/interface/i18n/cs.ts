@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Přidat body ({count}) do atributu {stat}?',
   'keys.performanceReadout': 'Ukazatel výkonu',
   'keys.windowMenu': 'Menu',
+  'keys.gens': 'Gens',
   'item.questItem': 'Předmět úkolu',
   'item.archangelReward': 'Odměna za vrácení Archandělovi',
   'item.wizardryDamage': 'Magické poškození',

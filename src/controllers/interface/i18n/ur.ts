@@ -28,6 +28,7 @@ export default {
   'stat.command': 'قیادت',
   'keys.minimap': 'چھوٹا نقشہ',
   'keys.windowMenu': 'مینو',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'سیشن پینل',
   'keys.hideUi': 'انٹرفیس چھپائیں',
   'keys.sortInventory': 'سامان ترتیب دیں',

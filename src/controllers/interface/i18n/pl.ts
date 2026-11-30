@@ -28,6 +28,7 @@ export default {
   'stat.command': 'Dowodzenie',
   'keys.minimap': 'Minimapa',
   'keys.windowMenu': 'Menu',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'Panel sesji',
   'keys.hideUi': 'Ukryj interfejs',
   'keys.sortInventory': 'Uporządkuj ekwipunek',

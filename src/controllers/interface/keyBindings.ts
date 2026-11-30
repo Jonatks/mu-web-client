@@ -12,6 +12,7 @@ const KEYS_STORAGE_KEY = 'mu_keys';
 export type KeyAction =
   | 'minimap'
   | 'windowMenu'
+  | 'gens'
   | 'emoteMenu'
   | 'inventory'
   | 'characterInfo'
@@ -40,6 +41,7 @@ export type KeyBindings = Record<KeyAction, string>;
 export const KEY_ACTION_LABEL_KEYS: Record<KeyAction, TextKey> = {
   minimap: 'keys.minimap',
   windowMenu: 'keys.windowMenu',
+  gens: 'keys.gens',
   emoteMenu: 'keys.emoteMenu',
   inventory: 'keys.inventory',
   characterInfo: 'keys.characterInfo',
@@ -69,6 +71,8 @@ const DEFAULTS: KeyBindings = {
   minimap: 'Tab',
   // `IsPress('U')` toggles `CNewUIWindowMenu` (NewUIHotKey.cpp:243-247).
   windowMenu: 'KeyU',
+  // B toggles the Gens window (NewUIHotKey.cpp:338-345).
+  gens: 'KeyB',
   emoteMenu: 'Backquote',
   inventory: 'KeyI',
   characterInfo: 'KeyC',

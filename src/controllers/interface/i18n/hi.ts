@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': '{stat} में {count} पॉइंट जोड़ें?',
   'keys.performanceReadout': 'परफ़ॉर्मेंस डिस्प्ले',
   'keys.windowMenu': 'मेनू',
+  'keys.gens': 'Gens',
   'item.questItem': 'क्वेस्ट आइटम',
   'item.archangelReward': 'महादूत को लौटाने पर मिलने वाला इनाम',
   'item.wizardryDamage': 'जादुई नुकसान',

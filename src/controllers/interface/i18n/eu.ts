@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Gehitu {count} puntu ezaugarri honi: {stat}?',
   'keys.performanceReadout': 'Errendimendu-adierazlea',
   'keys.windowMenu': 'Menua',
+  'keys.gens': 'Gens',
   'item.questItem': 'Misio-objektua',
   'item.archangelReward': 'Goiaingeruari itzultzean jasotzen den saria',
   'item.wizardryDamage': 'Magia-kaltea',

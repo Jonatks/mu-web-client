@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': '{stat}: додати очки ({count})?',
   'keys.performanceReadout': 'Показники продуктивності',
   'keys.windowMenu': 'Меню',
+  'keys.gens': 'Gens',
   'item.questItem': 'Предмет завдання',
   'item.archangelReward': 'Нагорода, яку дають, коли повернути архангелові',
   'item.wizardryDamage': 'Магічна шкода',

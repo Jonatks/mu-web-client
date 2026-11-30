@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': '小地图',
   'keys.windowMenu': '菜单',
+  'keys.gens': 'Gens',
   'keys.sessionStats': '战绩面板',
   'keys.hideUi': '隐藏界面',
   'keys.sortInventory': '整理背包',

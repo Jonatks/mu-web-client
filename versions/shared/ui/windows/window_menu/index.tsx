@@ -12,6 +12,8 @@ import { useEventBus } from '@/controllers/interface/hooks';
 import { isKey } from '@/controllers/interface/keyBindings';
 import { SessionExit } from '@/modules/session/sessionExit';
 import { Social } from '@/modules/social/social';
+import { advanceHelp } from '../help';
+import { toggleGensWindow } from '../gens_ranking';
 
 /**
  * `CNewUIWindowMenu` (NewUIWindowMenu.cpp): the main frame's fifth button. Six rows in the
@@ -52,6 +54,10 @@ export function chooseWindowMenu(index: number): void {
         close();
         SessionExit.menuOpen = true;
         break;
+      // `g_pHelp->AutoUpdateIndex()` when it is up, else `Show(INTERFACE_HELP)` (NewUIWindowMenu.cpp:86-97).
+      case 1:
+        advanceHelp();
+        break;
       case 2:
         Social.guildWindowEnabled = true;
         close();
@@ -62,6 +68,10 @@ export function chooseWindowMenu(index: number): void {
       case 4:
         close();
         MuWindows.setOpen('minimap', !MuWindows.isOpen('minimap'));
+        break;
+      // `SetGensInfo()` then `Show(INTERFACE_GENSRANKING)` and hide the menu (NewUIWindowMenu.cpp:126-135).
+      case 5:
+        if (toggleGensWindow()) close();
         break;
     }
   });

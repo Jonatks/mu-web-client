@@ -21,6 +21,7 @@ import { Loading } from '../controllers/loading';
 import { Ecs } from '../ecs/current';
 import { GameOptions } from '@/controllers/settings';
 import { Social } from '../modules/social/social';
+import { Gens } from '../modules/social/gens';
 import { Commands } from '../modules/chat/commands';
 import { GmPanel } from '../modules/gm/gmPanel';
 import { Economy } from '../modules/economy/economy';
@@ -267,6 +268,7 @@ installPerfOverlay(scene);
 (window as any).__scene = scene;
 (window as any).__world = world;
 (window as any).__social = Social;
+(window as any).__gens = Gens;
 (window as any).__commands = Commands;
 (window as any).__gmPanel = GmPanel;
 // Live instance for the CDP scenario scripts: a dynamic import('/src/economy.ts')

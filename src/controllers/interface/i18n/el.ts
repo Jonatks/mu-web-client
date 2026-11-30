@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': 'Προσθήκη πόντων ({count}) στο χαρακτηριστικό {stat};',
   'keys.performanceReadout': 'Ένδειξη επιδόσεων',
   'keys.windowMenu': 'Μενού',
+  'keys.gens': 'Gens',
   'item.questItem': 'Αντικείμενο αποστολής',
   'item.archangelReward': 'Ανταμοιβή όταν επιστραφεί στον Αρχάγγελο',
   'item.wizardryDamage': 'Μαγική ζημιά',

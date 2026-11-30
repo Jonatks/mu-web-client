@@ -30,6 +30,7 @@ export default {
 
   'keys.minimap': 'ミニマップ',
   'keys.windowMenu': 'メニュー',
+  'keys.gens': 'Gens',
   'keys.sessionStats': 'セッションパネル',
   'keys.hideUi': 'UIを隠す',
   'keys.sortInventory': '所持品を整理',

@@ -28,6 +28,7 @@ export default {
   'stat.command': '統率',
   'keys.minimap': '小地圖',
   'keys.windowMenu': '選單',
+  'keys.gens': 'Gens',
   'keys.sessionStats': '本次遊戲統計',
   'keys.hideUi': '隱藏介面',
   'keys.sortInventory': '整理背包',

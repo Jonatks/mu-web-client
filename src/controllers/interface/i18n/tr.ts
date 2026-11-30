@@ -127,6 +127,7 @@ export default {
   'msgWin.confirmAddPoints': '{stat} niteliğine {count} puan eklensin mi?',
   'keys.performanceReadout': 'Performans göstergesi',
   'keys.windowMenu': 'Menü',
+  'keys.gens': 'Gens',
   'item.questItem': 'Görev Eşyası',
   'item.archangelReward': 'Başmeleğe teslim edildiğinde ödül verilir',
   'item.wizardryDamage': 'Büyü Hasarı',
