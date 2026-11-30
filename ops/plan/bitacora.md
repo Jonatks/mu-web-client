@@ -169,6 +169,10 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   `cash_items_s19.sql`. A la venta Seal of Wealth (13/44, buff 30 = `SealWealth` de OpenMU) y Seal of Divinity (13/63,
   buff 88); en una base ya cargada va `tienda/sellos_s19.sql`. Queda fuera el Master Seal of Wealth (13/94): no se
   sabe si su EXP es la de maestro.
+- Horn of Fenrir: la propiedad 7 del script es el ItemDur del XML del servidor (cantidad en joyas y apilables,
+  durabilidad 255 en el cuerno), asi que lo que se equipa va de a 1 (`tienda/fenrir_s19.sql`; antes el uso pedia 255
+  cuernos y fallaba por inventario lleno). Los de Destroy, Protect e Illusion se venden con el plugin `FenrirDelivery`:
+  su opcion sale de `ItemExl` del `CashShopProduct.xml` (1, 2 y 4, los mismos numeros de opcion de OpenMU).
 - Fuera por ahora: los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
   de AG/SD (su valor no se explica), y el Talisman of Ascension III (dura por usos que el S19 no detalla).
 

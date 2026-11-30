@@ -7,7 +7,9 @@
 # duracion (segundos) de la 10. El S19 no trae CashType: sus paquetes van con WCoin (C) (CoinType 0). El objeto sale de
 # ItemDefinition por grupo y numero; sin objeto, o con duracion (OpenMU no entrega lo que vence), el paquete no se vende.
 # Del CashShopProduct.xml del servidor S19 (ProductID, Option = producto, opcion de precio) sale el nivel; un producto
-# con opciones (los Horn of Fenrir de Destroy, Protect e Illusion) tampoco se vende: el catalogo de OpenMU no las guarda.
+# con opciones tampoco se vende (el catalogo de OpenMU no las guarda), salvo los Horn of Fenrir de Destroy, Protect e
+# Illusion (solo ItemExl): su opcion la pone el plugin FenrirDelivery. La propiedad 7 es el ItemDur del XML: cantidad en
+# joyas y apilables, durabilidad en lo que se equipa (el Horn of Fenrir trae 255), que va de a 1.
 import re, sys
 
 src, out, server = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -37,7 +39,9 @@ for f in pkgs:
         qty = next((int(p[3]) for p in ls if p[14] == '7'), 1)
         secs = next((int(p[3]) for p in ls if p[14] == '10'), 0)
         x = extra.get((int(ls[0][0]), ps), {})
-        rows.append((int(ls[0][0]), ps, int(ls[0][5]), code >> 9, code & 511, qty, secs, int(x.get('ItemLevel', 0)), any(x.get(k, '0') != '0' for k in OPTIONS)))
+        opts = [k for k in OPTIONS if x.get(k, '0') != '0']
+        fenrir = (code >> 9, code & 511) == (13, 37) and opts == ['ItemExl']
+        rows.append((int(ls[0][0]), ps, int(ls[0][5]), code >> 9, code & 511, qty, secs, int(x.get('ItemLevel', 0)), bool(opts) and not fenrir))
     lines.append((seq, f[3], int(f[5]), f[8] == '182', f[9] == '184', not prices, rows))
 
 sql = ['-- In-Game Shop del S19 (ops/faseS/gen_cashshop.py). Respaldo en mu_plugins.cashshop_*_bak; deshacer con cashshop_s19_undo.sql.',
@@ -65,6 +69,7 @@ PERIOD = '(13, 62), (13, 180), (13, 181), (14, 72), (14, 73), (14, 74), (14, 75)
 sql.append('update config."CashShopPackage" p set "IsForSale" = false where exists (select 1 from config."CashShopProduct" r '
            'left join config."ItemDefinition" d on d."Id" = r."ItemDefinitionId" where r."CashShopPackageId" = p."Id" and (d."Id" is null '
            f'or (r."Duration" > interval \'0\' and (d."Group", d."Number") not in ({PERIOD}))));')
+sql.append('update config."CashShopProduct" r set "Quantity" = 1 from config."ItemDefinition" d where d."Id" = r."ItemDefinitionId" and d."ItemSlotId" is not null;')
 sql.append('commit;')
 open(f'{out}/cashshop_s19.sql', 'w').write('\n'.join(sql) + '\n')
 open(f'{out}/cashshop_s19_undo.sql', 'w').write('\n'.join([
