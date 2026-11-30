@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.CashShop;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.CashShop;
 using MUnique.OpenMU.PlugIns;
