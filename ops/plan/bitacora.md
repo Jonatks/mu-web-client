@@ -155,6 +155,10 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
   padres del arbol piden sus puntos (-1: alguno) y los del personaje la habilidad aprendida (maestria: su nivel).
 - Puntos en `mu_plugins.majestic.tree_points` (pares clave, puntos; clave = seccion * 256 + id), del mismo fondo que el
   arbol de estadisticas. Paquetes: C1 06 E7 12 seccion id (gastar) y `MajesticTree` C2 E7 13 (al entrar y al gastar).
+- Efectos, tanda 1 (`MajesticEffects`, parche 0004 `SkillHooks`): cada seccion sube su habilidad (el padre del nodo de
+  rango 1, o una de maestria que lo reemplaza): "X Enhancement Skill" e "Increase Skill DMG" dano fijo; "Additional DMG
+  Rate" y "Weapon (Magic) DMG / Curse" dano en % del de la habilidad; "DMG Count +N" golpes extra al completarlo. El
+  resto muestra en la ventana que aun no tiene efecto.
 - Ventana `majestic_tree` con el arte de `SkillTree4th.ozg` (piezas `st4_*` de `export_skin.py`) e iconos de
   `Interface/4th_Skill_Icon.OZJ`. Se abre desde el arbol de maestria y el menu de comandos del celular.
 
@@ -317,7 +321,7 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
 | Opcion bonus de pieza al nivel maximo | el drop la elige al azar | decidir con el usuario |
 | A que estadistica va cada nodo Majestic | el S19 lo resuelve en su binario; "4th Stat" con formula fija 8 | `STAT` en `gen_majestic_stat.py`: seccion 0 a vitalidad, seccion 1 a la estadistica principal (DL: comando), 8 por punto; alas de nivel 4 a defensa y dano generales (S6 no tiene alas 4). Confirmar con un cliente S19 |
 | Iconos y posiciones del arbol Majestic | el S19 los saca de su binario y su ActionScript | icono = numero - 1000 en `4th_Skill_Icon` (si la celda esta vacia, el de la seccion); filas armadas por los datos (`majestic_tree/layout.ts`). Confirmar con un cliente S19 |
-| Efectos del arbol Majestic | OpenMU no tiene las mecanicas de cuarta clase | los nodos guardan puntos y se ven; los efectos llegan por tandas (fase 2e) |
+| Efectos del arbol Majestic | OpenMU no tiene las mecanicas de cuarta clase | tanda 1 (dano y golpes); "Weapon DMG" se toma como % del dano de la habilidad, no del arma. Faltan alcance, objetivos, salpicadura, velocidad, enfriamiento y los debuffs |
 | Seccion extra (Poison Storm, Frozen Slayer, Bloodying Hit) siempre abierta | el XML no le pone requisito | confirmar si el S19 pide algo (nivel Majestic o mision) |
 | Aspecto de las habilidades de cuarta clase | el S19 las dibuja en su ejecutable | hechas a ojo con efectos de S6; revisar con video del S19 |
 | Iconos de las habilidades de cuarta clase | el S19 los asigna en su ejecutable | elegidos a ojo en `skillCasting.ts`; confirmar con un cliente S19 |

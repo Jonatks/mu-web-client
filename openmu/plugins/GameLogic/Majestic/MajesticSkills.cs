@@ -51,6 +51,7 @@ public static class MajesticSkills
 
         progress.Points -= cost;
         progress.TreePoints[node.Key] = points + cost;
+        MajesticEffects.Refresh(player, progress);
         return true;
     }
 

@@ -1,0 +1,91 @@
+diff --git a/src/GameLogic/AttackableExtensions.cs b/src/GameLogic/AttackableExtensions.cs
+index 8c6e15d..1d86557 100644
+--- a/src/GameLogic/AttackableExtensions.cs
++++ b/src/GameLogic/AttackableExtensions.cs
+@@ -797,6 +797,11 @@ public static class AttackableExtensions
+             }
+         }
+ 
++        if (attacker is Player { } owner && SkillHooks.ExtraDamage is { } extraDamage)
++        {
++            result += extraDamage(owner, skill, result);
++        }
++
+         return result;
+     }
+ 
+diff --git a/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs b/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
+index 1035894..09c71e1 100644
+--- a/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
++++ b/src/GameLogic/PlayerActions/Skills/AreaSkillAttackAction.cs
+@@ -309,12 +309,13 @@ public class AreaSkillAttackAction
+             return;
+         }
+ 
+-        var hitInfo = await target.AttackByAsync(player, skillEntry, isCombo, 1, skill.NumberOfHitsPerAttack > 1 ? false : null).ConfigureAwait(false);
++        var hits = SkillHooks.HitsPerAttack(player, skill);
++        var hitInfo = await target.AttackByAsync(player, skillEntry, isCombo, 1, hits > 1 ? false : null).ConfigureAwait(false);
+         var success = await target.TryApplyElementalEffectsAsync(player, skillEntry, hitInfo).ConfigureAwait(false);
+ 
+-        for (int hit = 2; hit <= skill.NumberOfHitsPerAttack; hit++)
++        for (int hit = 2; hit <= hits; hit++)
+         {
+-            await target.AttackByAsync(player, skillEntry, isCombo, 1, hit == skill.NumberOfHitsPerAttack).ConfigureAwait(false);
++            await target.AttackByAsync(player, skillEntry, isCombo, 1, hit == hits).ConfigureAwait(false);
+         }
+ 
+         if (hitInfo is { SkillEntry.Skill: not null } && skillEntry != hitInfo.Value.SkillEntry)
+diff --git a/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs b/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
+index 7d0e223..74eb924 100644
+--- a/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
++++ b/src/GameLogic/PlayerActions/Skills/TargetedSkillDefaultPlugin.cs
+@@ -264,13 +264,14 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
+             {
+                 if (!target.IsAtSafezone() && !player.IsAtSafezone() && target != player)
+                 {
+-                    var hitInfo = await target.AttackByAsync(player, skillEntry, isCombo, 1, skill.NumberOfHitsPerAttack > 1 ? false : null).ConfigureAwait(false);
++                    var hits = SkillHooks.HitsPerAttack(player, skill);
++                    var hitInfo = await target.AttackByAsync(player, skillEntry, isCombo, 1, hits > 1 ? false : null).ConfigureAwait(false);
+                     player.LastAttackedTarget.SetTarget(target);
+                     success = await target.TryApplyElementalEffectsAsync(player, skillEntry, hitInfo).ConfigureAwait(false) || success;
+ 
+-                    for (int hit = 2; hit <= skill.NumberOfHitsPerAttack; hit++)
++                    for (int hit = 2; hit <= hits; hit++)
+                     {
+-                        await target.AttackByAsync(player, skillEntry, isCombo, 1, hit == skill.NumberOfHitsPerAttack).ConfigureAwait(false);
++                        await target.AttackByAsync(player, skillEntry, isCombo, 1, hit == hits).ConfigureAwait(false);
+                     }
+ 
+                     if (hitInfo is { SkillEntry.Skill: not null } && skillEntry != hitInfo.Value.SkillEntry)
+diff --git a/src/GameLogic/SkillHooks.cs b/src/GameLogic/SkillHooks.cs
+new file mode 100644
+index 0000000..7bc576e
+--- /dev/null
++++ b/src/GameLogic/SkillHooks.cs
+@@ -0,0 +1,26 @@
++// <copyright file="SkillHooks.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++using MUnique.OpenMU.DataModel.Configuration;
++
++/// <summary>
++/// Hooks a plugin fills to change a player's skill per character (the Season 19 Majestic tree of mu-web-client).
++/// </summary>
++public static class SkillHooks
++{
++    /// <summary>Gets or sets the extra damage of a player's skill, given the damage without it.</summary>
++    public static Func<Player, Skill, int, int>? ExtraDamage { get; set; }
++
++    /// <summary>Gets or sets the extra hits per target of a player's skill.</summary>
++    public static Func<Player, Skill, int>? ExtraHits { get; set; }
++
++    /// <summary>The hits per target of a player's skill: its own and the extra ones.</summary>
++    /// <param name="player">The player.</param>
++    /// <param name="skill">The skill.</param>
++    /// <returns>At least one.</returns>
++    public static int HitsPerAttack(Player player, Skill skill) =>
++        Math.Max(1, skill.NumberOfHitsPerAttack) + Math.Max(0, ExtraHits?.Invoke(player, skill) ?? 0);
++}

@@ -13,6 +13,7 @@ const en = {
   'majesticTree.full': 'At its top',
   'majesticTree.closed': 'Locked: raise the skill before it first',
   'majesticTree.open': 'Majestic tree',
+  'majesticTree.noEffect': 'No effect in combat yet on this server',
 };
 
 export default en;

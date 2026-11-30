@@ -11,6 +11,17 @@ tree = read('Skill/SkillTreeMajestic.xml')
 formulas = dict(re.findall(r'<Data Type="3" ID="(\d+)" Formula="([^"]+)"', read('FormulaData.xml')))
 names = dict(re.findall(r'<Skill ID="(\d+)" Name="([^"]+)"', read('Skill/SkillList.xml')))
 
+# Lo que hace cada nodo en el servidor (tanda 1 de efectos, ver bitacora fase 2e): 1 dano fijo de la habilidad de la
+# seccion, 2 dano en % de ese dano, 3 golpes extra (el numero del nombre); 0 todavia sin efecto.
+def kind(name, rank):
+    if rank == 1 and re.search(r'(Enhancement|Strengthening|Strengthener) Skill$', name) and not re.search(r'Heal|Bless|Increase|Defense', name):
+        return 1
+    if name == 'Increase Skill DMG':
+        return 1
+    if name in ('Increase Additional DMG Rate', 'Weapon DMG Increase', 'Weapon Magic DMG Increase', 'Increase Weapon Curse'):
+        return 2
+    return 3 if re.fullmatch(r'DMG Count \+\d', name) else 0
+
 def value(fid, p):
     return round(float(eval(formulas[str(fid)].replace('%d', str(p)).replace('^', '**'))), 3)
 
@@ -27,7 +38,7 @@ for cls, body in re.findall(r'<Info Class="(\d+)">(.*?)</Info>', tree, re.S):
         parents = [[v[f'ParentSkill{i}'], v[f'ParentSkillPoints{i}']] for i in (1, 2, 3) if v[f'ParentSkill{i}'] >= 0]
         nodes.append(dict(s=v['Section'], id=v['ID'], g=v['UIGroup'], pos=v['PositionTemp'], skill=v['SkillID'], rank=v['Rank'],
                           f=v['FormulaData'], links=links, req=v['ReqPoints'], max=v['MaxPoints'], next=v['ActiveNextPoints'],
-                          parents=parents))
+                          parents=parents, k=kind(names.get(str(v['SkillID']), ''), v['Rank'])))
         if v['FormulaData'] >= 0:
             tops[v['FormulaData']] = max(tops.get(v['FormulaData'], 0), v['MaxPoints'])
     assert max(n['id'] for n in nodes) < 256 and max(n['s'] for n in nodes) < 16, cls
@@ -41,11 +52,11 @@ arr = lambda xs: '[' + ', '.join(num(x) for x in xs) + ']'
 def cs_node(n):
     parents = ', '.join(f'new({a}, {b})' for a, b in n['parents'])
     return (f"new({n['s']}, {n['id']}, {n['g']}, {n['skill']}, {n['rank']}, {n['f']}, {arr(n['links'])}, {n['req']}, {n['max']}, "
-            f"{n['next']}, [{parents}])")
+            f"{n['next']}, [{parents}], {n['k']})")
 
 def ts_node(n):
     return (f"{{ s: {n['s']}, id: {n['id']}, g: {n['g']}, pos: {n['pos']}, skill: {n['skill']}, rank: {n['rank']}, f: {n['f']}, "
-            f"links: {arr(n['links'])}, req: {n['req']}, max: {n['max']}, next: {n['next']}, parents: {arr(arr(p) for p in n['parents']).replace(chr(39), '')} }}")
+            f"links: {arr(n['links'])}, req: {n['req']}, max: {n['max']}, next: {n['next']}, parents: {arr(arr(p) for p in n['parents']).replace(chr(39), '')}, k: {n['k']} }}")
 
 cs_classes = '\n'.join(f'        [ // {c}\n' + ''.join(f'            {cs_node(n)},\n' for n in ns) + '        ],' for c, ns in sorted(classes.items()))
 cs_tables = '\n'.join(f'        [{fid}] = [{", ".join(num(x) + "f" for x in t)}],' for fid, t in tables.items())
@@ -89,9 +100,10 @@ public static class MajesticSkillTree
     /// <summary>
     /// One node: group 0 active, 1 upgrade, 2 extra, 3 the branch point; rank 1 opens the section, rank 3 is the branch
     /// choice. The first point costs <c>Req</c> (the node starts there), each next one 1, up to <c>Max</c>; the nodes in
-    /// <c>Links</c> open once this one has <c>Next</c> points.
+    /// <c>Links</c> open once this one has <c>Next</c> points. <c>Kind</c>: 1 flat damage of the section's skill, 2 its
+    /// damage in percent, 3 extra hits; 0 no effect yet.
     /// </summary>
-    public sealed record Node(int Section, int Id, int Group, int Skill, int Rank, int Formula, int[] Links, int Req, int Max, int Next, Parent[] Parents)
+    public sealed record Node(int Section, int Id, int Group, int Skill, int Rank, int Formula, int[] Links, int Req, int Max, int Next, Parent[] Parents, int Kind)
     {{
         /// <summary>Gets the key.</summary>
         public int Key => MajesticSkillTree.Key(this.Section, this.Id);
@@ -123,6 +135,8 @@ export interface MajesticTreeNode {{
   next: number;
   /** [skill, points] pairs; -1 points: learned. */
   parents: number[][];
+  /** What the server does with it: 1 flat damage of the section's skill, 2 its damage in percent, 3 extra hits; 0 nothing yet. */
+  k: number;
 }}
 
 /** The value of each formula at 1 to its top points (index points - 1). */

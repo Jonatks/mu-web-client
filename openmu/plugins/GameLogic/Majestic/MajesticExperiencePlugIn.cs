@@ -45,6 +45,10 @@ public class MajesticExperiencePlugIn : IPlayerGainedExperiencePlugIn, IPlayerSt
         return loaded;
     }
 
+    /// <summary>The progress already loaded for the player's character, without waiting (combat hooks).</summary>
+    public static MajesticProgress? Cached(Player player) =>
+        Progress.TryGetValue(player, out var cached) && cached.CharacterId == player.SelectedCharacter?.Id ? cached : null;
+
     /// <inheritdoc />
     public async ValueTask PlayerGainedExperienceAsync(Player player, int experience, IAttackable killedObject, bool isMasterExperience)
     {
@@ -92,6 +96,8 @@ public class MajesticExperiencePlugIn : IPlayerGainedExperiencePlugIn, IPlayerSt
                 if (await GetAsync(player).ConfigureAwait(false) is { } progress)
                 {
                     MajesticStats.Apply(player, progress);
+                    MajesticEffects.Install();
+                    MajesticEffects.Refresh(player, progress);
                     await player.InvokeViewPlugInAsync<IMajesticViewPlugIn>(p => p.SendMajesticAsync(progress, false)).ConfigureAwait(false);
                     await player.InvokeViewPlugInAsync<IMajesticViewPlugIn>(p => p.SendMajesticTreeAsync(progress)).ConfigureAwait(false);
                 }

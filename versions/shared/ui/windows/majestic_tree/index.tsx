@@ -156,6 +156,7 @@ const NodeInfo = observer(({ nodes, node }: { nodes: MajesticTreeNode[]; node: M
       <MuText className="mt-text" style={{ left: 8, top: 26 }} text={t('majesticTree.levelOf', { points, max: node.max })} />
       <MuText className="mt-text" color={VALUE_COLOR} style={{ left: 8, top: 44 }} text={cost > 0 ? t('majesticTree.valueNext', { now: fmt(now), next: fmt(next) }) : t('majesticTree.value', { now: fmt(now) })} />
       <MuText className="mt-text" color={isOpen ? undefined : DIM_COLOR} style={{ left: 8, top: 62 }} text={status} />
+      {node.k === 0 && <MuText className="mt-text" color={DIM_COLOR} style={{ left: 300, top: 26 }} text={t('majesticTree.noEffect')} />}
       <div
         className={canSpend ? 'mt-plus' : 'mt-plus off'}
         data-no-drag="true"

@@ -14,6 +14,7 @@ const es: typeof en = {
   'majesticTree.full': 'Al maximo',
   'majesticTree.closed': 'Bloqueada: sube antes la habilidad anterior',
   'majesticTree.open': 'Arbol Majestic',
+  'majesticTree.noEffect': 'Este servidor aun no le da efecto en combate',
 };
 
 export default es;

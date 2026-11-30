@@ -5,10 +5,11 @@ imagen oficial; aqui solo hay parches chicos sobre la version exacta que corre l
 
 ```
 BASE                    commit de MUnique/OpenMU de la imagen de la VM (0.10.1, 766da9a, publicada el 01-11-2026)
-VERSION                 nombre de nuestra version (0.10.1-mu3); subirlo al cambiar un parche
+VERSION                 nombre de nuestra version (0.10.1-mu4); subirlo al cambiar un parche
 0001-droplevel-short.patch   ItemDefinition.DropLevel y MaximumDropLevel de byte a short
 0002-mapinitializer-antes-de-tareas.patch   GameContext da PlugInManager al MapInitializer antes de sus tareas
 0003-login-nuevo-cierra-el-anterior.patch   un login nuevo de la misma cuenta desconecta la sesion vieja
+0004-ganchos-de-habilidad.patch   SkillHooks: dano y golpes extra por personaje que llena un plugin
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -33,3 +34,9 @@ asigna en su constructor, antes del temporizador.
 OpenMU solo avisaba a la sesion abierta ("alguien intento entrar con tu cuenta"). En el celular, al minimizar Chrome la
 pagina se congela y el servidor tarda unos 2 minutos en soltar la sesion; el cliente reintenta el login y recibia
 "AccountAlreadyConnected". Ahora el aviso va seguido de la desconexion (que guarda el personaje) y el reintento entra.
+
+## 0004: ganchos de habilidad por personaje
+El arbol Majestic del S19 sube una habilidad para un personaje (dano, golpes por objetivo). OpenMU calcula el dano de la
+habilidad (`GetDamage`) y los golpes (`NumberOfHitsPerAttack`) solo con la definicion compartida, sin punto de plugin.
+`SkillHooks` agrega dos delegados que el plugin Majestic llena (`MajesticEffects`): dano extra sobre el de la habilidad
+y golpes extra en los ataques de area y dirigidos. Vacios, OpenMU queda igual.

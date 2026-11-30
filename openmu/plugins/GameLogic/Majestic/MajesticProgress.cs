@@ -31,6 +31,9 @@ public sealed class MajesticProgress
     /// <summary>Gets the points on each node of the skill tree, by <see cref="MajesticSkillTree.Key"/>.</summary>
     public Dictionary<int, int> TreePoints { get; } = new();
 
+    /// <summary>Gets what each section of the skill tree adds to its skill, by skill number (<see cref="MajesticEffects"/>).</summary>
+    public Dictionary<int, MajesticEffects.Bonus> Bonuses { get; } = new();
+
     /// <summary>The points on a node of the skill tree.</summary>
     public int TreePointsOf(int key) => this.TreePoints.GetValueOrDefault(key);
 
