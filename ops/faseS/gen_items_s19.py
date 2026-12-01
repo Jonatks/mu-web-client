@@ -1,7 +1,7 @@
 # Fase S11: objetos sin equipo del S19 (cajas, sellos, almas, yunques, capsulas...) en servidor y cliente.
 #   python3 ops/faseS/gen_items_s19.py <Data del servidor S19> <lista "g/n g/n ..." o @archivo> <salida> [nombre]
 # El protocolo S6 solo lleva grupos 0 a 15, asi que los grupos 16 a 20 del S19 se guardan como grupo 15 con un numero
-# propio desde 100 (tabla ops/faseS/s19_remap.json, que solo crece). Escribe <nombre>.sql y <nombre>_undo.sql en <salida>,
+# propio (ver POOL) (tabla ops/faseS/s19_remap.json, que solo crece). Escribe <nombre>.sql y <nombre>_undo.sql en <salida>,
 # un archivo de cliente por objeto en versions/shared/items/ y los modelos a convertir en <nombre>_models.txt.
 import json, os, re, sys
 
@@ -11,7 +11,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 CLIENT = os.path.join(ROOT, 'versions/shared/items')
 REMAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 's19_remap.json')
 FOLDERS = ['swords', 'axes', 'maces', 'spears', 'bows', 'staffs', 'shields', 'helms', 'armors', 'pants', 'gloves', 'boots', 'wings', 'helpers', 'potions', 'misc']
-FIRST_FREE = 100
+# Numeros libres del grupo 15 (el S19 llega a 15/69): 70 a 99, y de 134 a 511 (100 a 133 los ocupan los primeros).
+POOL = list(range(70, 100)) + list(range(134, 512))
 
 rd = lambda p: open(f'{DATA}/{p}', encoding='latin-1').read()
 attrs = lambda s: dict(re.findall(r'(\w+)="([^"]*)"', s))
@@ -30,8 +31,9 @@ def local(g, n):
         return g, n
     k = f'{g}/{n}'
     if k not in remap:
-        remap[k] = max([FIRST_FREE - 1] + list(remap.values())) + 1
-        assert remap[k] <= 511, 'sin numeros libres en el grupo 15'
+        free = [n for n in POOL if n not in remap.values()]
+        assert free, 'sin numeros libres en el grupo 15'
+        remap[k] = free[0]
     return 15, remap[k]
 
 have = {}

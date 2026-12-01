@@ -1,0 +1,351 @@
+// <copyright file="S19Muun.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.GameLogic.Season19;
+
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Modules;
+using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.GameLogic.Views.Modules;
+using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.EntityFramework;
+using MUnique.OpenMU.PlugIns;
+using Npgsql;
+
+/// <summary>One Muun of the Muun inventory: its row, the item number (group 15), level 1 to 5, the seconds of life left (negative once over) and the slot it is in (0 none, 1 main, 2 sub).</summary>
+/// <param name="Id">The row.</param>
+/// <param name="Number">The item number.</param>
+/// <param name="Level">The level, 1 to 5.</param>
+/// <param name="SecondsLeft">The seconds of life left.</param>
+/// <param name="Slot">0 not equipped, 1 main, 2 sub.</param>
+public readonly record struct S19MuunRow(int Id, short Number, byte Level, int SecondsLeft, byte Slot);
+
+/// <summary>
+/// The Muun inventory of each character, in <c>mu_plugins.muun</c>. Every change is one statement, so a Muun is in one place only.
+/// </summary>
+public sealed class S19MuunStore
+{
+    /// <summary>The most Muuns a character keeps (a limit of this server, the data has none).</summary>
+    public const int Limit = 64;
+
+    private const string CreateSql = """
+        CREATE SCHEMA IF NOT EXISTS mu_plugins;
+        CREATE TABLE IF NOT EXISTS mu_plugins.muun (
+            id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            character_id uuid NOT NULL,
+            number smallint NOT NULL,
+            level smallint NOT NULL DEFAULT 1,
+            expires_at timestamptz NOT NULL,
+            slot smallint NOT NULL DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS muun_character ON mu_plugins.muun (character_id);
+        """;
+
+    private string? _connectionString;
+
+    private Task? _created;
+
+    private S19MuunStore()
+    {
+    }
+
+    /// <summary>Gets the instance.</summary>
+    public static S19MuunStore Instance { get; } = new();
+
+    private string ConnectionString => this._connectionString ??=
+        new ConfigFileDatabaseConnectionStringProvider().GetConnectionSetting(typeof(EntityDataContext)).ConnectionString
+        ?? throw new InvalidOperationException("OpenMU has no admin connection string.");
+
+    /// <summary>Lists the Muuns of a character.</summary>
+    public async ValueTask<List<S19MuunRow>> ListAsync(Guid character)
+    {
+        await using var command = await this.CommandAsync(
+            "SELECT id, number, level, extract(epoch FROM expires_at - now())::int, slot FROM mu_plugins.muun WHERE character_id = @c ORDER BY id").ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        var list = new List<S19MuunRow>();
+        await using var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
+        while (await reader.ReadAsync().ConfigureAwait(false))
+        {
+            list.Add(new S19MuunRow(reader.GetInt32(0), reader.GetInt16(1), (byte)reader.GetInt16(2), reader.GetInt32(3), (byte)reader.GetInt16(4)));
+        }
+
+        return list;
+    }
+
+    /// <summary>Adds a Muun that lives the given days; false when the character already has <see cref="Limit"/>.</summary>
+    public async ValueTask<bool> AddAsync(Guid character, short number, int days)
+    {
+        await using var command = await this.CommandAsync("""
+            INSERT INTO mu_plugins.muun (character_id, number, expires_at)
+            SELECT @c, @n, now() + make_interval(days => @d)
+            WHERE (SELECT count(*) FROM mu_plugins.muun WHERE character_id = @c) < @limit
+            RETURNING id
+            """).ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("n", number);
+        command.Parameters.AddWithValue("d", days);
+        command.Parameters.AddWithValue("limit", Limit);
+        return await command.ExecuteScalarAsync().ConfigureAwait(false) is not null;
+    }
+
+    /// <summary>Puts a Muun of the character in a slot (1 main, 2 sub) and takes the one that was there out; id 0 only empties the slot. False when the Muun is not the character's.</summary>
+    public async ValueTask<bool> EquipAsync(Guid character, int id, byte slot)
+    {
+        await using var command = await this.CommandAsync("""
+            WITH freed AS (UPDATE mu_plugins.muun SET slot = 0 WHERE character_id = @c AND slot = @s AND id <> @id RETURNING id),
+                 equipped AS (UPDATE mu_plugins.muun SET slot = @s WHERE id = @id AND character_id = @c RETURNING id)
+            SELECT count(*) FROM equipped
+            """).ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("s", (short)slot);
+        command.Parameters.AddWithValue("id", id);
+        return id == 0 || Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
+    }
+
+    private async ValueTask<NpgsqlCommand> CommandAsync(string sql)
+    {
+        await (this._created ??= this.CreateAsync()).ConfigureAwait(false);
+        var connection = new NpgsqlConnection(this.ConnectionString);
+        await connection.OpenAsync().ConfigureAwait(false);
+        return new NpgsqlCommand(sql, connection);
+    }
+
+    private async Task CreateAsync()
+    {
+        try
+        {
+            await using var connection = new NpgsqlConnection(this.ConnectionString);
+            await connection.OpenAsync().ConfigureAwait(false);
+            await using var command = new NpgsqlCommand(CreateSql, connection);
+            await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+            this._created = null;
+            throw;
+        }
+    }
+}
+
+/// <summary>
+/// What the equipped Muuns give the character: the option of each (MuunOption.xml) at the Muun's level, when its day, hour and level
+/// conditions hold. Options that are not stats (attack skill, elemental, repair, zen) and the ones that count play time do nothing yet.
+/// </summary>
+public static class S19MuunEffects
+{
+    private static readonly ConditionalWeakTable<IAttributeSystem, SimpleElement[]> Applied = new();
+
+    private static readonly AttributeDefinition[][] Targets =
+    [
+        [], // Other
+        [Stats.DefenseBase],
+        [Stats.CriticalDamageBonus],
+        [Stats.ExcellentDamageBonus],
+        [Stats.SkillDamageBonus],
+        [Stats.MinimumPhysBaseDmg, Stats.MaximumPhysBaseDmg, Stats.MinimumWizBaseDmg, Stats.MaximumWizBaseDmg, Stats.MinimumCurseBaseDmg, Stats.MaximumCurseBaseDmg],
+        [Stats.MaximumPhysBaseDmg, Stats.MaximumWizBaseDmg, Stats.MaximumCurseBaseDmg],
+    ];
+
+    /// <summary>Sets the Muun bonuses of the player from the Muuns it has equipped, as they are at the given time.</summary>
+    public static void Apply(Player player, IEnumerable<S19MuunRow> rows, DateTime now)
+    {
+        if (player.Attributes is not { } attributes)
+        {
+            return;
+        }
+
+        var elements = Applied.GetValue(attributes, a =>
+        {
+            var created = new SimpleElement[Targets.Length];
+            for (var i = 0; i < created.Length; i++)
+            {
+                created[i] = new SimpleElement(0, AggregateType.AddRaw);
+                foreach (var stat in Targets[i])
+                {
+                    a.AddElement(created[i], stat);
+                }
+            }
+
+            return created;
+        });
+
+        var total = new float[Targets.Length];
+        var level = (int)attributes[Stats.Level];
+        var master = (int)attributes[Stats.MasterLevel];
+        foreach (var row in rows.Where(r => r.Slot is 1 or 2 && r.SecondsLeft > 0))
+        {
+            if (S19MuunCatalog.Muuns.TryGetValue(row.Number, out var muun) && Pick(muun.Option, level, master, now) is var found and >= 0)
+            {
+                var option = S19MuunCatalog.Options[found];
+                total[(int)option.Effect] += option.Values[muun.Evolved ? 5 : Math.Clamp(row.Level, (byte)1, (byte)5) - 1];
+            }
+        }
+
+        for (var i = 1; i < elements.Length; i++)
+        {
+            elements[i].Value = total[i];
+        }
+    }
+
+    /// <summary>The row of <see cref="S19MuunCatalog.Options"/> that applies to the option index now, or -1.</summary>
+    private static int Pick(int index, int level, int master, DateTime now)
+    {
+        var options = S19MuunCatalog.Options;
+        var day = 1 << (6 - (int)now.DayOfWeek);
+        var candidates = Enumerable.Range(0, options.Length).Where(i =>
+        {
+            var o = options[i];
+            return o.Index == index
+                && o.Effect != MuunEffect.Other
+                && o.PlayTime == -1
+                && (o.Days == -1 || (o.Days & day) != 0)
+                && (o.From == -1 || (now.Hour >= o.From && now.Hour < o.To))
+                && (o.MinLevel == -1 || level >= o.MinLevel) && (o.MaxLevel == -1 || level <= o.MaxLevel)
+                && (o.MinMaster == -1 || master >= o.MinMaster) && (o.MaxMaster == -1 || master <= o.MaxMaster);
+        }).ToList();
+
+        // A master level character reads the rows that name master levels; the others, the rest.
+        var byMaster = candidates.Where(i => options[i].MinMaster != -1 || options[i].MaxMaster != -1).ToList();
+        return master > 0 && byMaster.Count > 0 ? byMaster[0] : candidates.FirstOrDefault(i => options[i].MinMaster == -1 && options[i].MaxMaster == -1, -1);
+    }
+}
+
+/// <summary>
+/// The Muun of the Season 19 for the client module <c>muun</c>. Payloads from the client: <c>0</c> asks for the state;
+/// <c>1, slot (1 main, 2 sub), id (4)</c> equips a Muun (id 0 empties the slot); <c>2, inventory slot</c> stores the Muun of
+/// the inventory in the Muun inventory. Answers: <c>0, count (2), then per Muun id (4), number (2), level, slot, seconds left (4, signed),
+/// then count (1) and per Muun in the inventory its slot and number (2)</c>; <c>1, result</c> of a store: 0 stored, 1 the Muun inventory is full, 2 not a Muun.
+/// </summary>
+[PlugIn]
+[Display(Name = "Season 19 Muun", Description = "The Muun inventory, the main and sub slots and the options of the Muuns of the Season 19 (client module muun).")]
+[Guid("5f3a9c21-7d84-4be6-a0c2-18e9d64b7f35")]
+public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodicTaskPlugIn
+{
+    private const string ModuleId = "muun";
+
+    /// <summary>The Muuns of the characters that are in the world, as the last read of the store.</summary>
+    private static readonly ConcurrentDictionary<Guid, List<S19MuunRow>> Cache = new();
+
+    /// <inheritdoc />
+    public string Key => ModuleId;
+
+    /// <inheritdoc />
+    public async ValueTask PlayerStateChangedAsync(Player player, State previousState, State currentState)
+    {
+        if (player.SelectedCharacter is not { } character)
+        {
+            return;
+        }
+
+        if (currentState.IsDisconnectedOrFinished())
+        {
+            Cache.TryRemove(character.Id, out _);
+            return;
+        }
+
+        if (currentState == PlayerState.EnteredWorld && previousState == PlayerState.CharacterSelection)
+        {
+            try
+            {
+                await RefreshAsync(player, character).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                player.Logger.LogError(ex, "Muun options could not be set for {Character}", character.Name);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask ExecuteTaskAsync(GameContext gameContext)
+    {
+        await gameContext.ForEachPlayerAsync(player =>
+        {
+            if (player.SelectedCharacter is { } character && Cache.TryGetValue(character.Id, out var rows))
+            {
+                S19MuunEffects.Apply(player, rows, DateTime.Now);
+            }
+
+            return Task.CompletedTask;
+        }).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask HandlePacketAsync(Player player, ReadOnlyMemory<byte> payload)
+    {
+        if (payload.Length == 0 || player.SelectedCharacter is not { } character || player.PlayerState.CurrentState != PlayerState.EnteredWorld)
+        {
+            return;
+        }
+
+        switch (payload.Span[0])
+        {
+            case 1 when payload.Length >= 6 && payload.Span[1] is 1 or 2:
+                await S19MuunStore.Instance.EquipAsync(character.Id, BitConverter.ToInt32(payload.Span.Slice(2, 4)), payload.Span[1]).ConfigureAwait(false);
+                break;
+            case 2 when payload.Length >= 2:
+                await StoreAsync(player, character, payload.Span[1]).ConfigureAwait(false);
+                break;
+        }
+
+        await RefreshAsync(player, character).ConfigureAwait(false);
+    }
+
+    private static async ValueTask RefreshAsync(Player player, Character character)
+    {
+        var rows = await S19MuunStore.Instance.ListAsync(character.Id).ConfigureAwait(false);
+        Cache[character.Id] = rows;
+        S19MuunEffects.Apply(player, rows, DateTime.Now);
+
+        var bytes = new List<byte> { 0, (byte)rows.Count, (byte)(rows.Count >> 8) };
+        foreach (var r in rows)
+        {
+            bytes.AddRange(BitConverter.GetBytes(r.Id));
+            bytes.AddRange(BitConverter.GetBytes(r.Number));
+            bytes.Add(r.Level);
+            bytes.Add(r.Slot);
+            bytes.AddRange(BitConverter.GetBytes(r.SecondsLeft));
+        }
+
+        var carried = player.Inventory?.Items
+            .Where(i => i.Definition is { Group: 15 } d && S19MuunCatalog.Muuns.ContainsKey((short)d.Number))
+            .Take(255).ToList() ?? [];
+        bytes.Add((byte)carried.Count);
+        foreach (var item in carried)
+        {
+            bytes.Add(item.ItemSlot);
+            bytes.AddRange(BitConverter.GetBytes((short)item.Definition!.Number));
+        }
+
+        var payload = bytes.ToArray();
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, payload)).ConfigureAwait(false);
+    }
+
+    private static async ValueTask StoreAsync(Player player, Character character, byte slot)
+    {
+        byte result = 2;
+        if (player.Inventory?.GetItem(slot) is { Definition: { Group: 15 } definition } item
+            && S19MuunCatalog.Muuns.TryGetValue((short)definition.Number, out var muun))
+        {
+            if (await S19MuunStore.Instance.AddAsync(character.Id, (short)definition.Number, muun.Days).ConfigureAwait(false))
+            {
+                await player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
+                result = 0;
+            }
+            else
+            {
+                result = 1;
+            }
+        }
+
+        byte[] reply = [1, result];
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+}
