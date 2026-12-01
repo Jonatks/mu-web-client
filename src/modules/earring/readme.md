@@ -21,4 +21,8 @@ i18n/       the text
   the zen and keeps the level (the data does not say what it loses; provisional).
 - The server applies the base attack, the options and the set bonus as stats. The mastery set damage (option 31) and the elemental
   defense do nothing yet.
-- Not done yet: the combination of an earring into the next tier, the casting molds and the earring boxes.
+- The combination (Mix/MasteryItemMix.xml) takes an earring of +11 or more, the casting mold of its tier (14/458, 14/497, 15/127, 15/128,
+  15/101, 15/111; the last four are the group 20 ones of the S19 remapped to group 15), 20 Jewels of Bless, 20 of Soul, 1 of Chaos and 1 of
+  Creation. It works with 60% at +11 up to 100% at +15 and gives the same side of the next tier at +0, with 2 to 3 options when the source had
+  3 or more (provisional: the file only says "2-5 at random up to the cap"). A failure sends the earring back to +0 and takes the rest.
+- Not done yet: how the casting molds are obtained and the earring boxes.

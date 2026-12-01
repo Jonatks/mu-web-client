@@ -2,7 +2,7 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import { t } from '@/i18n';
 import { addNotification } from '../chat';
 import {
-  askState, type CarriedEarring, decodeState, type EarringOption, type EarringRow, LEFT, RAISE_FAILED, RAISE_OK, RAISE_STONES, RAISE_TOP, RAISE_ZEN,
+  askState, COMBINE_FAILED, COMBINE_LAST, COMBINE_LOW, COMBINE_MISSING, COMBINE_OK, combineRequest, type CarriedEarring, decodeState, type EarringOption, type EarringRow, LEFT, RAISE_FAILED, RAISE_OK, RAISE_STONES, RAISE_TOP, RAISE_ZEN,
   raiseRequest, RIGHT, STORE_FULL, STORE_OK, storeRequest, WEAR_LEVEL, wearRequest,
 } from './wire';
 
@@ -49,6 +49,11 @@ class EarringState {
     this.send?.(raiseRequest(row.id));
   }
 
+  /** Combines the earring into the next tier (the server takes the mold and the jewels). */
+  combine(row: EarringRow): void {
+    this.send?.(combineRequest(row.id));
+  }
+
   /** An answer from the server (`wire.ts`). */
   receive(payload: Uint8Array): void {
     if (payload[0] === 0) {
@@ -70,6 +75,10 @@ class EarringState {
       if (payload[1] === RAISE_OK) addNotification(t('earring.raised', { level: payload[2] }));
       else if (payload[1] === RAISE_FAILED) addNotification(t('earring.failed'), 'error');
       else addNotification(t(payload[1] === RAISE_STONES ? 'earring.noStones' : payload[1] === RAISE_ZEN ? 'earring.noZen' : payload[1] === RAISE_TOP ? 'earring.top' : 'earring.notYours'), 'error');
+    } else if (payload[0] === 4) {
+      if (payload[1] === COMBINE_OK) addNotification(t('earring.combined'));
+      else if (payload[1] === COMBINE_FAILED) addNotification(t('earring.combineFailed'), 'error');
+      else addNotification(t(payload[1] === COMBINE_LOW ? 'earring.combineLow' : payload[1] === COMBINE_MISSING ? 'earring.combineMissing' : payload[1] === COMBINE_LAST ? 'earring.combineLast' : 'earring.notYours'), 'error');
     }
   }
 }

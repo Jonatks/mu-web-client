@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askState, decodeState, raiseRequest, storeRequest, wearRequest } from './wire';
+import { askState, combineRequest, decodeState, raiseRequest, storeRequest, wearRequest } from './wire';
 
 describe('earring wire', () => {
   it('reads the earrings, the set bonus, the stones and the carried ones', () => {
@@ -23,5 +23,6 @@ describe('earring wire', () => {
     expect(Array.from(wearRequest(2, 265))).toEqual([1, 2, 9, 1, 0, 0]);
     expect(Array.from(storeRequest(30))).toEqual([2, 30]);
     expect(Array.from(raiseRequest(300))).toEqual([3, 44, 1, 0, 0]);
+    expect(Array.from(combineRequest(300))).toEqual([4, 44, 1, 0, 0]);
   });
 });

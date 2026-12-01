@@ -7,11 +7,11 @@ import { MuItemWindow } from '@/controllers/interface/components/mu_window';
 import { MuButton } from '@/controllers/interface/components/mu_button';
 import { ItemIcon } from '@/controllers/interface/components/item_icon';
 import { itemBaseName } from '@versions/shared/items/itemsDatabase';
-import { type EarringOption, type EarringRow, Earrings, earringItem, LEFT, MAX_LEVEL, RIGHT } from '@/modules/earring';
+import { type EarringOption, type EarringRow, Earrings, earringItem, COMBINE_MIN_LEVEL, LEFT, MAX_LEVEL, RIGHT } from '@/modules/earring';
 
 const WINDOW_ID = 'earring';
 const button = (label: string, disabled: boolean, onClick: () => void) => (
-  <MuButton file="newui_btn_empty.OZT" width={54} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
+  <MuButton file="newui_btn_empty.OZT" width={52} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
 );
 const line = (o: EarringOption) => t(`earring.opt.${o.id}` as 'earring.opt.19', { v: o.value });
 
@@ -68,6 +68,7 @@ export const EarringWindow = observer(() => {
       <div className="earring-buttons" data-no-drag="true">
         {button(t('earring.wear'), !chosen, () => chosen && Earrings.wear(side, chosen))}
         {button(t('earring.raise'), !chosen || chosen.level >= MAX_LEVEL, () => chosen && Earrings.raise(chosen))}
+        {button(t('earring.combine'), !chosen || chosen.level < COMBINE_MIN_LEVEL, () => chosen && Earrings.combine(chosen))}
       </div>
       <div className="earring-label" style={{ top: 330 }}>{t('earring.carried')}</div>
       <div className="earring-list earring-carried" data-no-drag="true">

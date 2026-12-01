@@ -5,7 +5,9 @@
  * `id (4), number (2), level, slot, option count` and per option `id, value (2, signed)`; then `set count` and per entry `id, value (2)`;
  * then the Lapidary Stones carried `(2)`, `count (1)` and per earring in the inventory `slot, number (2), level`;
  * `1, result` of a store: 0 stored, 1 full, 2 not an earring; `2, result` of wearing: 0 worn, 1 level too low, 2 wrong side;
- * `3, result, level` of a raise: 0 raised, 1 failed, 2 not enough stones, 3 not enough zen, 4 already at the top, 5 not the hero's.
+ * `3, result, level` of a raise: 0 raised, 1 failed, 2 not enough stones, 3 not enough zen, 4 already at the top, 5 not the hero's;
+ * `4, id (4)` out combines an earring of +11 or more into the next tier; in `4, result, number (2)`: 0 combined, 1 failed (back to +0),
+ * 2 level under +11, 3 materials missing, 4 last tier, 5 not the hero's.
  * Earrings are items of group 12 (12/449 to 12/463).
  */
 export type EarringOption = { id: number; value: number };
@@ -25,11 +27,19 @@ export const RAISE_FAILED = 1;
 export const RAISE_STONES = 2;
 export const RAISE_ZEN = 3;
 export const RAISE_TOP = 4;
+export const COMBINE_OK = 0;
+export const COMBINE_FAILED = 1;
+export const COMBINE_LOW = 2;
+export const COMBINE_MISSING = 3;
+export const COMBINE_LAST = 4;
+export const COMBINE_MIN_LEVEL = 11;
 
 export const askState = (): Uint8Array => Uint8Array.of(0);
 export const wearRequest = (side: number, id: number): Uint8Array => Uint8Array.of(1, side, id & 0xff, (id >> 8) & 0xff, (id >> 16) & 0xff, (id >>> 24) & 0xff);
 export const storeRequest = (inventorySlot: number): Uint8Array => Uint8Array.of(2, inventorySlot);
 export const raiseRequest = (id: number): Uint8Array => Uint8Array.of(3, id & 0xff, (id >> 8) & 0xff, (id >> 16) & 0xff, (id >>> 24) & 0xff);
+
+export const combineRequest = (id: number): Uint8Array => Uint8Array.of(4, id & 0xff, (id >> 8) & 0xff, (id >> 16) & 0xff, (id >>> 24) & 0xff);
 
 const u16 = (b: Uint8Array, at: number): number => b[at] | (b[at + 1] << 8);
 const i16 = (b: Uint8Array, at: number): number => (u16(b, at) << 16) >> 16;

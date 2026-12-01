@@ -111,6 +111,27 @@ public sealed class S19EarringStore
         return id == 0 || Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
     }
 
+    /// <summary>Turns an earring into another number (the combination), with the options it now has; at +0 it keeps its slot. False when it is not the character's or its level changed.</summary>
+    public async ValueTask<bool> CombineAsync(Guid character, int id, byte level, short number, byte[] picked)
+    {
+        await using var command = await this.CommandAsync("UPDATE mu_plugins.earring SET number = @n, level = 0, picked = @p WHERE id = @id AND character_id = @c AND level = @l RETURNING id").ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("l", (short)level);
+        command.Parameters.AddWithValue("n", number);
+        command.Parameters.AddWithValue("p", picked.Select(p => (short)p).ToArray());
+        return await command.ExecuteScalarAsync().ConfigureAwait(false) is not null;
+    }
+
+    /// <summary>Sets an earring back to +0 (a failed combination).</summary>
+    public async ValueTask ResetAsync(Guid character, int id)
+    {
+        await using var command = await this.CommandAsync("UPDATE mu_plugins.earring SET level = 0 WHERE id = @id AND character_id = @c").ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("id", id);
+        await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+    }
+
     /// <summary>Raises the level of an earring by one when it still has the given level.</summary>
     public async ValueTask<bool> RaiseAsync(Guid character, int id, byte from)
     {
@@ -301,12 +322,14 @@ public static class S19EarringEffects
 /// <summary>
 /// The earrings of the Season 19 for the client module <c>earring</c>. Payloads from the client: <c>0</c> asks for the state;
 /// <c>1, side (1 left, 2 right), id (4)</c> wears an earring (id 0 takes the one of that side off); <c>2, inventory slot</c> stores the
-/// earring of the inventory in the earring box; <c>3, id (4)</c> raises an earring one level. Answers: <c>0, count (2), then per earring
+/// earring of the inventory in the earring box; <c>3, id (4)</c> raises an earring one level; <c>4, id (4)</c> combines an earring of +11 or more into the next tier. Answers: <c>0, count (2), then per earring
 /// id (4), number (2), level, slot, option count and per option its id and value (2); then the set bonus count and per entry its id and
 /// value (2); then the Lapidary Stones carried (2), then the count (1) and per earring in the inventory its slot, number (2) and level</c>;
 /// <c>1, result</c> of a store: 0 stored, 1 the box is full, 2 not an earring; <c>2, result</c> of wearing: 0 worn, 1 level too low, 2 wrong side or
 /// not the character's; <c>3, result, level</c> of a raise: 0 raised, 1 failed (the stones and zen are gone), 2 not enough stones, 3 not enough zen,
-/// 4 already +15, 5 not the character's.
+/// 4 already +15, 5 not the character's;
+/// <c>4, result, number (2)</c> of a combination: 0 combined (the new number), 1 failed (the earring is +0 and the mold and jewels are gone), 2 level under +11,
+/// 3 materials missing, 4 last tier, 5 not the character's.
 /// </summary>
 [PlugIn]
 [Display(Name = "Season 19 Earrings", Description = "The earring box, the left and right earrings, their options and their upgrade of the Season 19 (client module earring).")]
@@ -367,6 +390,9 @@ public class S19Earring : IModulePacketPlugIn, IPlayerStateChangedPlugIn
                 break;
             case 3 when payload.Length >= 5:
                 await RaiseAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4))).ConfigureAwait(false);
+                break;
+            case 4 when payload.Length >= 5:
+                await CombineAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4))).ConfigureAwait(false);
                 break;
         }
 
@@ -520,6 +546,88 @@ public class S19Earring : IModulePacketPlugIn, IPlayerStateChangedPlugIn
 
         byte[] reply = [3, result, level];
         await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+
+    private static int Count(Player player, byte group, short number)
+        => player.Inventory?.Items.Where(i => i.Definition is { } d && d.Group == group && d.Number == number).Sum(i => Math.Max(1, (int)i.Durability)) ?? 0;
+
+    /// <summary>Takes <paramref name="amount"/> of an item (a stack counts its durability) from the inventory.</summary>
+    private static async ValueTask TakeAsync(Player player, byte group, short number, int amount)
+    {
+        foreach (var stack in player.Inventory!.Items.Where(i => i.Definition is { } d && d.Group == group && d.Number == number).ToList())
+        {
+            if (amount <= 0)
+            {
+                break;
+            }
+
+            var has = Math.Max(1, (int)stack.Durability);
+            if (has > amount)
+            {
+                stack.Durability -= amount;
+                var changed = stack;
+                await player.InvokeViewPlugInAsync<IItemDurabilityChangedPlugIn>(v => v.ItemDurabilityChangedAsync(changed, true)).ConfigureAwait(false);
+                amount = 0;
+            }
+            else
+            {
+                amount -= has;
+                await player.DestroyInventoryItemAsync(stack).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async ValueTask CombineAsync(Player player, Character character, int id)
+    {
+        byte result = 5;
+        short number = 0;
+        if ((await S19EarringStore.Instance.ListAsync(character.Id).ConfigureAwait(false)).FirstOrDefault(r => r.Id == id) is { Id: > 0 } row)
+        {
+            number = row.Number;
+            var rate = S19EarringCatalog.ComboRate[Math.Min((int)row.Level, 15)];
+            if (!S19EarringCatalog.Combos.TryGetValue(row.Number, out var combo))
+            {
+                result = 4;
+            }
+            else if (rate == 0)
+            {
+                result = 2;
+            }
+            else if (Count(player, combo.MoldGroup, combo.MoldNumber) < 1 || S19EarringCatalog.ComboJewels.Any(j => Count(player, j.Group, j.Number) < j.Count))
+            {
+                result = 3;
+            }
+            else
+            {
+                await TakeAsync(player, combo.MoldGroup, combo.MoldNumber, 1).ConfigureAwait(false);
+                foreach (var (group, jewel, count) in S19EarringCatalog.ComboJewels)
+                {
+                    await TakeAsync(player, group, jewel, count).ConfigureAwait(false);
+                }
+
+                var next = S19EarringCatalog.Earrings[combo.Next];
+                if (Random.Shared.Next(100) < rate && await S19EarringStore.Instance.CombineAsync(character.Id, id, row.Level, combo.Next, RollCombined(next, row)).ConfigureAwait(false))
+                {
+                    result = 0;
+                    number = combo.Next;
+                }
+                else
+                {
+                    await S19EarringStore.Instance.ResetAsync(character.Id, id).ConfigureAwait(false);
+                    result = 1;
+                }
+            }
+        }
+
+        byte[] reply = [4, result, (byte)number, (byte)(number >> 8)];
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+
+    /// <summary>The options of a combined earring: with 3 or more on the source it gets 2 to 3, otherwise as many as the source had (the data says "2-5 at random" up to the cap of the mix).</summary>
+    private static byte[] RollCombined(S19EarringInfo next, S19EarringRow source)
+    {
+        var count = source.Picked.Length >= 3 ? Random.Shared.Next(2, S19EarringCatalog.ComboMaxOptions + 1) : Math.Max(1, source.Picked.Length);
+        return [.. Enumerable.Range(0, next.Options.Length).OrderBy(_ => Random.Shared.Next()).Take(count).Order().Select(i => (byte)i)];
     }
 
     private static async ValueTask TakeStonesAsync(Player player, int amount)

@@ -39,6 +39,32 @@ internal static class S19EarringCatalog
         [463] = new(2, 7, 436, 439, 1000, [9, 17, 15, 14, 12], [5, 2, 2, 3, 0], [100, 30, 5, 0, 0]), // Verdant Earring (R)
     };
 
+    /// <summary>Earring number to its combination: the number it becomes, the casting mold (group, number) and the most options it keeps.</summary>
+    public static readonly Dictionary<short, (short Next, byte MoldGroup, short MoldNumber)> Combos = new()
+    {
+        [449] = (450, 14, 458),
+        [450] = (451, 14, 497),
+        [451] = (452, 15, 127),
+        [452] = (453, 15, 128),
+        [453] = (454, 15, 101),
+        [454] = (455, 15, 111),
+        [457] = (458, 14, 458),
+        [458] = (459, 14, 497),
+        [459] = (460, 15, 127),
+        [460] = (461, 15, 128),
+        [461] = (462, 15, 101),
+        [462] = (463, 15, 111),
+    };
+
+    /// <summary>The chance (percent) of a combination by the level of the earring (0 when it is too low to combine).</summary>
+    public static readonly byte[] ComboRate = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 70, 80, 90, 100];
+
+    /// <summary>The most options a combined earring gets.</summary>
+    public const int ComboMaxOptions = 3;
+
+    /// <summary>The jewels a combination takes besides the mold: group, number and how many.</summary>
+    public static readonly (byte Group, short Number, int Count)[] ComboJewels = [(14, 13, 20), (14, 14, 20), (12, 15, 1), (14, 22, 1)];
+
     /// <summary>The value of a value table (0 to 8) for a tier (1 to 7); 0 when the table has none.</summary>
     public static readonly int[][] Values =
     [
