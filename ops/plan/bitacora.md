@@ -176,7 +176,14 @@ Para la fase 7 basta con sumar una entrada por generacion y revisar sus exclusio
 - Mascotas de periodo (Demon, Spirit of Guardian, Pet Panda, Pet Skeleton): decision del usuario "vence y no se
   comercia". Parche 0007 del fork (`ItemHooks.IsPeriodItem`) y plugin `CashShopPeriodItems`: van al inventario, su fin
   queda en `mu_plugins.cash_period_items` y cada minuto se quitan las vencidas del inventario y del baul cerrado de los
-  jugadores en linea. No pierden durabilidad. Falta que el cliente muestre el tiempo que les queda.
+  jugadores en linea. No pierden durabilidad.
+- Tiempo restante: parche 0008 del fork (el objeto serializado lleva el bit 0x02 del byte 5, `bPeriodItem` del original) y
+  paquetes D2 11 (cantidad) y D2 12 (codigo, casilla, fin en segundos Unix) que manda `CashShopPeriodItems` unos
+  segundos despues de entrar al mundo y al entregar la mascota. El cliente guarda el fin en el objeto (`expireAt`) y su
+  tooltip cambia la durabilidad por "Dia de vencimiento" (naranja) y la fecha local (azul), o "Articulo caducado"
+  (rojo), como `Tooltip.json` del original. Fork 0.10.1-mu9, cliente `mx44rocv`; sin probar en el juego (nadie compro
+  una mascota aun).
+- Pergaminos Battle y Strength (14/97, 14/98): ninguna fuente dice si el 20 % es probabilidad o dano, siguen fuera.
 - Fuera por ahora: los de "+20 %" de dano critico y excelente (OpenMU solo suma un valor fijo), Party EXP y las auras
   de AG/SD (su valor no se explica), y el Talisman of Ascension III (dura por usos que el S19 no detalla).
 
