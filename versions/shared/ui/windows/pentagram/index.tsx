@@ -12,7 +12,7 @@ import { errtelKind, KIND_COUNT, Pentagrams } from '@/modules/pentagram';
 
 const WINDOW_ID = 'pentagram';
 const button = (label: string, disabled: boolean, onClick: () => void) => (
-  <MuButton file="newui_btn_empty.OZT" width={54} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
+  <MuButton file="newui_btn_empty.OZT" width={50} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
 );
 const KINDS = ['pentagram.kind0', 'pentagram.kind1', 'pentagram.kind2', 'pentagram.kind3'] as const;
 /** Pentagrams and errtels are group 12 items; `earringItem` builds a group 12 item for the icon. */
@@ -36,6 +36,8 @@ export const PentagramWindow = observer(() => {
   const pickedErtel = Pentagrams.errtels.find(e => `e${e.id}` === picked);
   const toStore = Pentagrams.carried.find(c => c.slot === carried) ?? null;
   const loose = Pentagrams.errtels.filter(e => e.host === 0);
+  const partner = pickedErtel ? Pentagrams.partner(pickedErtel) : undefined;
+  const canLevel = !!pickedErtel && pickedErtel.host === 0 && pickedErtel.rate > 0;
   const inSlot = (kind: number) => (worn ? Pentagrams.errtels.find(e => e.host === worn.id && errtelKind(e.num) === kind) : undefined);
 
   return (
@@ -50,7 +52,7 @@ export const PentagramWindow = observer(() => {
           {Array.from({ length: KIND_COUNT }, (_, kind) => {
             const e = inSlot(kind);
             return (
-              <div key={kind} className="pentagram-errtel" onClick={() => e && Pentagrams.takeOut(e)}>
+              <div key={kind} className="pentagram-errtel" title={e ? [t('pentagram.rankLevel', { rank: e.rank, level: e.level }), ...e.texts].join('\n') : undefined} onClick={() => e && Pentagrams.takeOut(e)}>
                 <div className="pentagram-slot-name">{t(KINDS[kind])}</div>
                 <div className="pentagram-errtel-icon">{e && icon(e.num)}</div>
               </div>
@@ -74,15 +76,30 @@ export const PentagramWindow = observer(() => {
         {loose.map(e => (
           <div key={`e${e.id}`} className={`pentagram-row${picked === `e${e.id}` ? ' picked' : ''}`} onPointerDown={() => setPicked(`e${e.id}`)}>
             <div className="pentagram-icon">{icon(e.num)}</div>
-            <div className="pentagram-text"><div className="pentagram-name">{itemBaseName(12, e.num)}</div></div>
+            <div className="pentagram-text">
+              <div className="pentagram-name">{itemBaseName(12, e.num)}</div>
+              <div className="pentagram-meta">{t('pentagram.rankLevel', { rank: e.rank, level: e.level })}</div>
+            </div>
           </div>
         ))}
+      </div>
+      <div className="pentagram-detail" data-no-drag="true">
+        {pickedErtel && (
+          <>
+            <div className="pentagram-meta">{t('pentagram.rankLevel', { rank: pickedErtel.rank, level: pickedErtel.level })}{pickedErtel.rate > 0 ? ` - ${t('pentagram.chance', { percent: pickedErtel.rate / 100 })}` : ''}</div>
+            {pickedErtel.texts.map((text, i) => <div key={i} className="pentagram-option">{text}</div>)}
+            {pickedErtel.rate > 0 && <div className="pentagram-meta">{t('pentagram.levelCost', { zen: pickedErtel.zen, runes: pickedErtel.runes, have: Pentagrams.runes })}</div>}
+            {pickedErtel.rankZen > 0 && <div className="pentagram-meta">{t('pentagram.rankCost', { zen: pickedErtel.rankZen })}</div>}
+          </>
+        )}
       </div>
       <div className="pentagram-buttons" data-no-drag="true">
         {button(t('pentagram.wear'), !pickedPentagram, () => pickedPentagram && Pentagrams.wear(pickedPentagram))}
         {button(t('pentagram.insert'), !pickedErtel || pickedErtel.host !== 0 || !worn, () => pickedErtel && Pentagrams.insert(pickedErtel))}
+        {button(t('pentagram.levelUp'), !canLevel, () => pickedErtel && Pentagrams.levelUp(pickedErtel))}
+        {button(t('pentagram.rankUp'), !partner, () => pickedErtel && partner && Pentagrams.rankUp(pickedErtel, partner))}
       </div>
-      <div className="pentagram-label" style={{ top: 302 }}>{t('pentagram.carried')}</div>
+      <div className="pentagram-label" style={{ top: 330 }}>{t('pentagram.carried')}</div>
       <div className="pentagram-list pentagram-carried" data-no-drag="true">
         {Pentagrams.carried.map(c => (
           <div key={c.slot} className={`pentagram-row${c.slot === carried ? ' picked' : ''}`} onPointerDown={() => setCarried(c.slot)}>

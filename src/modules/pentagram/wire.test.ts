@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { askState, decodeState, errtelKind, insertRequest, storeRequest, takeOutRequest, wearRequest } from './wire';
+import { askState, decodeState, errtelKind, insertRequest, levelUpRequest, rankUpRequest, storeRequest, takeOutRequest, wearRequest } from './wire';
 
 describe('pentagram wire', () => {
   it('reads the pentagrams, the errtels, the carried items and the totals', () => {
-    const payload = Uint8Array.of(0, 1, 0, 3, 0, 0, 0, 0xd7, 0, 1, 1, 0, 9, 0, 0, 0, 0xdd, 0, 3, 0, 0, 0, 1, 40, 0xe7, 0, 0x2a, 0, 0x34, 0);
+    const text = Array.from(new TextEncoder().encode('Elemental Damage +33'));
+    const payload = Uint8Array.of(
+      0, 1, 0, 3, 0, 0, 0, 0xd7, 0, 1, 1, 0, 9, 0, 0, 0, 0xdd, 0, 3, 0, 0, 0, 1, 3, 0x28, 0x23, 0xa0, 0x86, 1, 0, 1, 0xa0, 0x86, 1, 0, 1, text.length, ...text, 1, 40, 0xe7, 0, 0x2a, 0, 0x34, 0, 7, 0,
+    );
     expect(decodeState(payload)).toEqual({
       pentagrams: [{ id: 3, num: 215, worn: true }],
-      errtels: [{ id: 9, num: 221, host: 3 }],
+      errtels: [{ id: 9, num: 221, host: 3, rank: 1, level: 3, rate: 9000, zen: 100000, runes: 1, rankZen: 100000, texts: ['Elemental Damage +33'] }],
       carried: [{ slot: 40, num: 231 }],
       damage: 42,
       defense: 52,
+      runes: 7,
     });
   });
 
@@ -23,5 +27,7 @@ describe('pentagram wire', () => {
     expect(Array.from(storeRequest(30))).toEqual([2, 30]);
     expect(Array.from(insertRequest(9, 3))).toEqual([3, 9, 0, 0, 0, 3, 0, 0, 0]);
     expect(Array.from(takeOutRequest(9))).toEqual([4, 9, 0, 0, 0]);
+    expect(Array.from(levelUpRequest(9))).toEqual([5, 9, 0, 0, 0]);
+    expect(Array.from(rankUpRequest(9, 12))).toEqual([6, 9, 0, 0, 0, 12, 0, 0, 0]);
   });
 });

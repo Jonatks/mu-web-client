@@ -497,3 +497,11 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 ## Muun: subir de nivel (fase S16)
 - Se fusiona una copia igual de nivel 1, sin equipar, dentro del Muun elegido: siempre sube un nivel (100 %) hasta rango + 1 (payload 3 de S19Muun.cs, botón Subir nivel en la ventana).
 - Pendiente por falta de datos en los archivos: evolución (piedra por Muun y probabilidad), Convertidor de Energía (energía máxima), canje de Monica (MuunExchange.xml, Elbeland 24,229), el Muun siguiendo al personaje.
+
+## Pentagramas, tanda 2: errtel con rango y nivel, Adniel (fase S16)
+- `ops/faseS/gen_errtel.py` genera `Season19/S19ErrtelCatalog.cs` de PentagramJewelOption/Upgrade/Remove.xml. `mu_plugins.errtel` gana rango, nivel por rango y opcion por rango.
+- Adniel esta dentro de la ventana del pentagrama (no hay NPC): subir nivel (zen + Elemental Rune 12/288, probabilidad UpgradeRate del nivel, el fallo gasta y deja el nivel; provisional),
+  subir rango con dos errtel iguales de nivel 7 o mas (100 %, zen del rango), y sacar del pentagrama con las probabilidades de PentagramJewelRemove (filas = nivel, columnas = ranura;
+  es lo que cuadra con 11 por 5, el archivo no lo dice); si falla el errtel se rompe.
+- Solo "Elemental Damage +N" y "Elemental Defense +N" suman al ataque y la defensa. El resto de opciones (PvP, PvM, contra un elemento, habilidades) se guardan y se muestran, sin efecto hasta el combate elemental.
+- Sin el elemento del errtel (no se guarda) ni la matriz de ventajas. Prueba: /item 12 221 y 12 288 (Elemental Rune) como GM.

@@ -93,8 +93,8 @@
     border: 1px solid #3a3a3a;
   }
 
-  .pentagram-kept { top: 142px; height: 124px; }
-  .pentagram-carried { top: 318px; height: 66px; }
+  .pentagram-kept { top: 142px; height: 56px; }
+  .pentagram-carried { top: 346px; height: 42px; }
 
   .pentagram-row {
     display: flex;
@@ -122,17 +122,34 @@
   .pentagram-meta { color: #9a9a9a; }
   .pentagram-empty { padding: 8px; color: #999; text-align: center; }
 
+  .pentagram-detail {
+    position: absolute;
+    left: 12px;
+    top: 202px;
+    width: 166px;
+    height: 68px;
+    overflow-y: auto;
+    font-size: 10px;
+    line-height: 1.25;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .pentagram-option { color: #7fbf7f; }
+
   .pentagram-buttons {
     position: absolute;
-    left: 40px;
-    top: 272px;
+    left: 12px;
+    top: 274px;
+    width: 166px;
     display: flex;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    justify-content: center;
   }
 
   .pentagram-store {
     position: absolute;
     left: 68px;
-    top: 392px;
+    top: 394px;
   }
 }

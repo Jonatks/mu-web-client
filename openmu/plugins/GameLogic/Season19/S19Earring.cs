@@ -548,11 +548,11 @@ public class S19Earring : IModulePacketPlugIn, IPlayerStateChangedPlugIn
         await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
     }
 
-    private static int Count(Player player, byte group, short number)
+    internal static int Count(Player player, byte group, short number)
         => player.Inventory?.Items.Where(i => i.Definition is { } d && d.Group == group && d.Number == number).Sum(i => Math.Max(1, (int)i.Durability)) ?? 0;
 
     /// <summary>Takes <paramref name="amount"/> of an item (a stack counts its durability) from the inventory.</summary>
-    private static async ValueTask TakeAsync(Player player, byte group, short number, int amount)
+    internal static async ValueTask TakeAsync(Player player, byte group, short number, int amount)
     {
         foreach (var stack in player.Inventory!.Items.Where(i => i.Definition is { } d && d.Group == group && d.Number == number).ToList())
         {
