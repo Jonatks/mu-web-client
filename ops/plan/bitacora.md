@@ -462,3 +462,7 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   de evento, 1 dia regalo de GM), parche 0009 del fork (0.10.1-mu10, `MiniGameHooks.RewardItem`). Cliente: `src/modules/gremory`, ventana
   `gremory_case` y el boton `gremory_button`. Prueba: `/gremory <grupo> <numero>` como GM. Solo la pestana del personaje; la de cuenta
   espera a la tienda personal. Los objetos con sockets o ancient van al inventario como antes.
+- Muun, tanda 1 (fase S12): 390 objetos Muun (grupo 15, numeros 134 a 511 y 70 a 99) con sus modelos, generados por `ops/faseS/gen_muun.py`
+  en `Season19/S19MuunCatalog.cs`. `Season19/S19Muun.cs` (tabla `mu_plugins.muun`, tope de 64, 30 dias): guardar, equipar en principal o
+  secundario y efectos por dia, hora y nivel. Cliente: `src/modules/muun`, ventanas `muun` y `muun_button`. Prueba: `/item 15 70`.
+  Pendiente: el Muun que sigue al personaje, subir de nivel, evolucion, canje de Monica y los huevos.
