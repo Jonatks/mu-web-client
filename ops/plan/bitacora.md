@@ -450,3 +450,15 @@ Errores viejos del arranque, arreglados el mismo dia (mu-assets s19/server/arreg
 - Tres Elite Yeti de Devias en una casilla no caminable: su area pasa a 5x5.
 - Raklion/Crywolf "PlugInManager must be set first": carrera de OpenMU en maquinas lentas que dejaba a Crywolf sin
   estatua. Parche 0002 del fork (0.10.1-mu2).
+
+## Sistemas S19 faltantes (01-12-2026)
+Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
+- Importador general de objetos sin equipo del S19 (`ops/faseS/gen_items_s19.py`): el protocolo S6 solo lleva grupos 0 a 15, asi que los
+  grupos 16 a 20 del S19 se guardan como grupo 15 desde el numero 100 (`ops/faseS/s19_remap.json`, solo crece). Escribe SQL con su
+  _undo y los archivos de cliente; los modelos se convierten con `bmdToGlb.ts` y van a mu-assets.
+- Ruud (fase S11): `Season19/S19Ruud.cs` (tabla `mu_plugins.ruud`), tienda del Sacerdote James (NPC 725, cambia la de zen) y 9 cajas de Ruud;
+  catalogo generado por `ops/faseS/gen_ruud.py`. Cliente: `src/modules/ruud` y las ventanas `ruud_shop` y el contador del inventario.
+- Gremory Case: `Season19/S19Gremory.cs` (tabla `mu_plugins.gremory`, plazos de GremoryCase.xml: 1 h castillos y plazas, 5 dias objetos
+  de evento, 1 dia regalo de GM), parche 0009 del fork (0.10.1-mu10, `MiniGameHooks.RewardItem`). Cliente: `src/modules/gremory`, ventana
+  `gremory_case` y el boton `gremory_button`. Prueba: `/gremory <grupo> <numero>` como GM. Solo la pestana del personaje; la de cuenta
+  espera a la tienda personal. Los objetos con sockets o ancient van al inventario como antes.
