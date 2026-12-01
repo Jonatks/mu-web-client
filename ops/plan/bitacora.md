@@ -505,3 +505,9 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   es lo que cuadra con 11 por 5, el archivo no lo dice); si falla el errtel se rompe.
 - Solo "Elemental Damage +N" y "Elemental Defense +N" suman al ataque y la defensa. El resto de opciones (PvP, PvM, contra un elemento, habilidades) se guardan y se muestran, sin efecto hasta el combate elemental.
 - Sin el elemento del errtel (no se guarda) ni la matriz de ventajas. Prueba: /item 12 221 y 12 288 (Elemental Rune) como GM.
+
+## Pociones elite (fase S16)
+- 14/70 Elite Healing, 14/71 Elite Mana y 14/133 Elite SD: objetos de `gen_items_s19.py` (apilan 50, `ItemStack.xml`) y `Season19/S19ElitePotions.cs`
+  (recuperan el 100 % del maximo de golpe, con la espera de 0,5 s de toda pocion de OpenMU). El 100 % sale de las guias publicas (muonlinefanz), no
+  de los archivos del servidor. Se venden en la In-Game Shop (paquetes 21 a 23, 100 por compra, `tienda/s16_elite_tienda.sql` en mu-assets).
+- Fuera: la Medium Elite Healing Potion (14/94): ninguna fuente dice cuanto cura.

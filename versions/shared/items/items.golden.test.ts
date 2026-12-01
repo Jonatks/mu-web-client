@@ -6,12 +6,12 @@ import { items } from './all';
  * The item files are the old items.json split one per item. This hash is that table's, in (group, index)
  * order, so any change to an item's data shows here: update it on purpose, in the same commit.
  */
-const ITEMS_HASH = 'e25abbeed52941bccbb0a1e299d42fd8470009b4e8004d10277ea171cbec3cbe';
+const ITEMS_HASH = '9584ce359bd09f989b5c70257b77b29f1f4f3cdaea4965f2ac4f84b45266305f';
 
 describe('item files', () => {
   it('hold every item, unchanged', () => {
     const list = items.all();
-    expect(list).toHaveLength(1856);
+    expect(list).toHaveLength(1859);
     expect(createHash('sha256').update(JSON.stringify(list)).digest('hex')).toBe(ITEMS_HASH);
   });
 
