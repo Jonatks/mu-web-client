@@ -1,0 +1,39 @@
+diff --git a/src/GameLogic/MiniGames/MiniGameHooks.cs b/src/GameLogic/MiniGames/MiniGameHooks.cs
+new file mode 100644
+index 0000000..81bfdb0
+--- /dev/null
++++ b/src/GameLogic/MiniGames/MiniGameHooks.cs
+@@ -0,0 +1,17 @@
++// <copyright file="MiniGameHooks.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.MiniGames;
++
++/// <summary>
++/// Hooks a plugin fills to change where the rewards of the mini games go (the Gremory Case of the Season 19).
++/// </summary>
++public static class MiniGameHooks
++{
++    /// <summary>
++    /// Gets or sets the delivery of an item reward: it gets the player, the generated item and the mini game, and returns true
++    /// when it took the item (the reward then doesn't go to the inventory nor to the ground).
++    /// </summary>
++    public static Func<Player, Item, MiniGameDefinition, ValueTask<bool>>? RewardItem { get; set; }
++}
+diff --git a/src/GameLogic/MiniGames/MiniGameRewardService.cs b/src/GameLogic/MiniGames/MiniGameRewardService.cs
+index 10ec668..e320ef6 100644
+--- a/src/GameLogic/MiniGames/MiniGameRewardService.cs
++++ b/src/GameLogic/MiniGames/MiniGameRewardService.cs
+@@ -198,6 +198,11 @@ internal sealed class MiniGameRewardService
+                 return;
+             }
+ 
++            if (MiniGameHooks.RewardItem is { } deliver && await deliver(player, item, this._definition).ConfigureAwait(false))
++            {
++                continue;
++            }
++
+             if (!drop && player.Inventory is { } inventory
+                 && inventory.CheckInvSpace(item) is { } slot
+                 && await inventory.AddItemAsync(slot, item).ConfigureAwait(false))
