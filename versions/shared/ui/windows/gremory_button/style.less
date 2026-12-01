@@ -1,0 +1,23 @@
+// The Gremory Case button: a small plate on the right edge of the stage.
+.gremory-button {
+  position: fixed;
+  z-index: 5;
+  padding: 0 4px;
+  font-size: 10px;
+  color: #cfcfcf;
+  background: rgba(10, 10, 10, 0.75);
+  border: 1px solid #5a4a22;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+
+  &:hover { background: rgba(60, 48, 16, 0.85); }
+  &.waiting { color: #e8c15a; border-color: #d4af37; }
+
+  .gremory-badge {
+    margin-left: 4px;
+    padding: 0 4px;
+    color: #000;
+    background: #d4af37;
+    border-radius: 6px;
+  }
+}

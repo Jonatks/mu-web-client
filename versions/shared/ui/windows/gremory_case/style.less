@@ -1,0 +1,57 @@
+// The Gremory Case: a list inside the 190x429 item frame.
+.gremory-case {
+  font-size: 11px;
+
+  .window-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: bold;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .gremory-list {
+    position: absolute;
+    left: 12px;
+    top: 40px;
+    width: 166px;
+    height: 336px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+  }
+
+  .gremory-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px;
+    cursor: pointer;
+    color: #cfcfcf;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+    &.picked { background: rgba(212, 175, 55, 0.25); }
+  }
+
+  .gremory-icon {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .gremory-text { flex: 1; min-width: 0; line-height: 1.2; }
+  .gremory-meta { color: #9a9a9a; }
+  .gremory-left { color: #e8c15a; }
+  .gremory-empty { padding: 8px; color: #999; text-align: center; }
+
+  .gremory-claim {
+    position: absolute;
+    left: 41px;
+    top: 387px;
+  }
+}

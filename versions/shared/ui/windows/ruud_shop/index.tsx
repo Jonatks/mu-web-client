@@ -20,10 +20,13 @@ const WINDOW_ID = 'ruud-shop';
 export const RuudShopWindow = observer(() => {
   const [picked, setPicked] = useState<number | null>(null);
   const [hover, setHover] = useState<{ index: number; x: number; y: number } | null>(null);
+  const open = MuWindows.isOpen('ruud_shop');
   useEffect(() => {
+    if (!open) return;
     Ruud.refresh();
     Ruud.loadShop();
-  }, []);
+  }, [open]);
+  if (!open) return null;
   const rows = Ruud.products.map(p => ({ p, item: productItem(p) }));
   const chosen = rows.find(r => r.p.index === picked)?.p ?? null;
   const hovered = rows.find(r => r.p.index === hover?.index)?.item ?? null;
