@@ -5,7 +5,7 @@ imagen oficial; aqui solo hay parches chicos sobre la version exacta que corre l
 
 ```
 BASE                    commit de MUnique/OpenMU de la imagen de la VM (0.10.1, 766da9a, publicada el 01-11-2026)
-VERSION                 nombre de nuestra version (0.10.1-mu8); subirlo al cambiar un parche
+VERSION                 nombre de nuestra version (0.10.1-mu9); subirlo al cambiar un parche
 0001-droplevel-short.patch   ItemDefinition.DropLevel y MaximumDropLevel de byte a short
 0002-mapinitializer-antes-de-tareas.patch   GameContext da PlugInManager al MapInitializer antes de sus tareas
 0003-login-nuevo-cierra-el-anterior.patch   un login nuevo de la misma cuenta desconecta la sesion vieja
@@ -13,6 +13,7 @@ VERSION                 nombre de nuestra version (0.10.1-mu8); subirlo al cambi
 0005-alcance-objetivos-salpicadura.patch   SkillHooks: objetivos extra, radio del area y salpicadura
 0006-factor-de-caida.patch   DropHooks: factor de caida de objetos por jugador
 0007-objetos-de-periodo.patch   ItemHooks: objetos que vencen (sin comercio, venta ni desgaste de mascota)
+0008-bit-de-periodo.patch   el objeto serializado lleva el bit de periodo (byte 5, 0x02) para el cliente
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -60,3 +61,8 @@ Las mascotas de la tienda S19 se venden por 12 horas a 30 dias. OpenMU no tiene 
 marca uno: no se puede comerciar, vender a un NPC ni poner en tienda personal (decision del usuario) y como mascota no
 pierde durabilidad ("Pets purchased from the Cash Item Shop do not lose HP but rather have an expiration time and date",
 muonlinefanz). El plugin CashShopPeriodItems lo llena y quita el objeto al vencer. Vacio, OpenMU queda igual.
+
+## 0008: bit de periodo en el objeto
+El cliente original marca un objeto que vence con el bit 0x02 del byte 5 del objeto (`byOption380 & 0x02`, ItemMng.cpp) y con
+el solo oculta la durabilidad y muestra el fin. `ItemSerializer` lo pone cuando `ItemHooks.IsPeriodItem` dice que vence. La fecha
+llega aparte, en D2 12 (plugin CashShopPeriodItems). Vacio el gancho, el byte queda igual.

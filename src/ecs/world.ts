@@ -78,6 +78,10 @@ export type Item = {
   ancientDiscriminator?: number;
   ancientBonusLevel?: number;
   durability?: number;
+  /** The item expires (byte 5 bit 1): no durability line, and its end is in `expireAt`. */
+  timed?: boolean;
+  /** When a timed item ends, in Unix seconds (D2 12); unset until the server sends it. */
+  expireAt?: number;
   raw?: number[];
 };
 

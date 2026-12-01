@@ -29,6 +29,14 @@ describe('ItemSerializer round-trip', () => {
     expect(back.socketCount).toBe(0);
   });
 
+  it('marks an item that expires in byte 5 bit 1 and leaves the group alone', () => {
+    const bytes = serialize({ group: 13, num: 64, durability: 255, timed: true });
+    expect(bytes[5]).toBe((13 << 4) | 0x02);
+    const back = ItemSerializer.DeserializeItem(bytes);
+    expect([back.group, back.num, back.timed]).toEqual([13, 64, true]);
+    expect(roundTrip({ group: 13, num: 64, durability: 255 }).timed).toBeUndefined();
+  });
+
   it('+13 lucky skill item with option level 7', () => {
     const item: Item = {
       group: 0,

@@ -80,6 +80,8 @@ export default {
   'item.defenseRate': '防禦成功率：{value}',
   'item.attackSpeed': '攻擊速度：{value}',
   'item.durability': '耐久度：{current}/{max}',
+  'item.expirationDay': '到期日',
+  'item.expired': '過期商品',
   'item.resistance': '{element}屬性抗性 +{value}',
   'item.required': '需求{label}：{value}',
   'item.moreNeeded': '（還差{value}）',

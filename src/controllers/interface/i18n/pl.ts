@@ -80,6 +80,8 @@ export default {
   'item.defenseRate': 'Skuteczność obrony: {value}',
   'item.attackSpeed': 'Szybkość ataku: {value}',
   'item.durability': 'Wytrzymałość: {current}/{max}',
+  'item.expirationDay': 'Dzień ważności',
+  'item.expired': 'Przedmiot wygasły',
   'item.resistance': 'Odporność ({element}) +{value}',
   'item.required': '{label} (wymagane): {value}',
   'item.moreNeeded': '(brakuje {value})',

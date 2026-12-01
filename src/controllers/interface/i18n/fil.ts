@@ -80,6 +80,8 @@ export default {
   'item.defenseRate': 'Antas ng Depensa: {value}',
   'item.attackSpeed': 'Bilis ng Atake: {value}',
   'item.durability': 'Tibay: {current}/{max}',
+  'item.expirationDay': 'Araw ng Pag-expire',
+  'item.expired': 'Nag-expire na Item',
   'item.resistance': 'Panlaban sa {element} +{value}',
   'item.required': 'Kailangang {label}: {value}',
   'item.moreNeeded': '(kulang pa ng {value})',

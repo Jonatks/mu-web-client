@@ -60,6 +60,7 @@ items themselves are the hero's (`Hero.items`, `Hero.money`).
 - `ItemDurabilityChanged`, `InventoryMoneyUpdate`: durability of one slot, zen in the bag. A durability change
   `ByConsumption` answers a use: the 300 ms use lock ends at once (`Bag.useAnswered`, `EnableUse = 0`,
   WSclient.cpp:7164-7167).
+- `PeriodItemList` (D2 12): the end of an item that expires, kept on the item (`expireAt`) for its tooltip; D2 11 is ignored.
 - `ConsumeItemWithEffect` (0x29, Ale, Potion of Soul): answers a use the same way (WSclient.cpp:7190). Its
   timer only changed the ping's attack speed and an unused hero light in the original, so nothing else shows.
 

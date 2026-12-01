@@ -17,6 +17,8 @@ const WingOptionsMask = 0x0f;
 /** `ITEM_HORN_OF_FENRIR`: its variant rides the excellent bits (`GetFenrirType`). */
 const FENRIR = { group: 13, num: 37 } as const;
 const ItemNumberHighFlag = 0x80;
+/** Byte 5 bit 1: the item expires (`(byOption380 & 0x02) >> 1`, ItemMng.cpp); its end comes in D2 12. */
+const PeriodItemFlag = 0x02;
 const NoSocket = 0xff;
 const EmptySocket = 0xfe;
 
@@ -63,7 +65,7 @@ export class ItemSerializer {
       );
     }
 
-    target[5] = castToByte(item.group << 4);
+    target[5] = castToByte((item.group << 4) | (item.timed ? PeriodItemFlag : 0));
 
     target[6] = castToByte(item.socketBonus ?? 0);
 
@@ -83,7 +85,7 @@ export class ItemSerializer {
    *  (bit 7), option level low bits (0-1) · 2: durability · 3: excellent bits
    *  0-5, option level high bit (0x40), item number high bit (0x80) ·
    *  4: ancient discriminator (bits 0-1) + bonus level (bits 2-3) · 5: group
-   *  (high nibble), 380 option (0x08) · 6: harmony option and level, or a socket item's
+   *  (high nibble), 380 option (0x08), period item (0x02) · 6: harmony option and level, or a socket item's
    *  bonus · 7-11: sockets (0xFF = none).
    */
   static DeserializeItem(array: Uint8Array): Item {
@@ -99,6 +101,7 @@ const item: Item = {
     item.lvl = castToByte((array[1] & LevelMask) >> 3);
 
     item.durability = array[2];
+    if ((array[5] & PeriodItemFlag) !== 0) item.timed = true;
 
     ReadSkillFlag(array[1], item);
     ReadLuckOption(array[1], item);

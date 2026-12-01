@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.CashShop;
 
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -54,7 +55,10 @@ public sealed class CashShopPeriodItemStore
     /// <summary>Determines whether the item has expired.</summary>
     public bool HasExpired(Item item) => this._ends.TryGetValue(item.GetId(), out var end) && end <= DateTime.UtcNow;
 
-    /// <summary>Loads the ends once.</summary>
+    /// <summary>Gets the end of an item that expires, or null.</summary>
+    public DateTime? EndOf(Item item) => this._ends.TryGetValue(item.GetId(), out var end) ? end : null;
+
+    /// <summary>Loads the ends once (again after a failure).</summary>
     public Task LoadAsync() => this._loaded ??= this.LoadOnceAsync();
 
     /// <summary>Adds an item that ends at the given time.</summary>
@@ -80,6 +84,19 @@ public sealed class CashShopPeriodItemStore
     }
 
     private async Task LoadOnceAsync()
+    {
+        try
+        {
+            await this.ReadAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+            this._loaded = null;
+            throw;
+        }
+    }
+
+    private async Task ReadAsync()
     {
         await this.ExecuteAsync(CreateSql, null).ConfigureAwait(false);
         await using var connection = new NpgsqlConnection(this.ConnectionString);
@@ -152,33 +169,51 @@ public abstract class CashShopPeriodPetDeliveryPlugIn : ICashShopProductDelivery
         if (this._delivered.TryRemove(player, out var item))
         {
             await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
+            if (CashShopPeriodItemStore.Instance.EndOf(item) is { } end)
+            {
+                await player.InvokeViewPlugInAsync<IPeriodItemsViewPlugIn>(p => p.ShowPeriodItemsAsync([(item, end)])).ConfigureAwait(false);
+            }
         }
     }
 }
 
-/// <summary>Removes the ended period items of the players in the game, every minute; fills the fork's item hook.</summary>
+/// <summary>
+/// Removes the ended period items of the players in the game, every minute; fills the fork's item hook; tells each
+/// player's client when its period items end, once its inventory is in (D2 11 and D2 12).
+/// </summary>
 [PlugIn]
-[Display(Name = "Cash Shop Period Items", Description = "Removes the Season 19 shop's period pets when their time is over and keeps them from being traded or sold.")]
+[Display(Name = "Cash Shop Period Items", Description = "Removes the Season 19 shop's period pets when their time is over, keeps them from being traded or sold and tells the client when they end.")]
 [Guid("b0f2c6d4-8e13-4a7f-9c25-3d6e1a7b4f90")]
 public class CashShopPeriodItemsPlugIn : IPeriodicTaskPlugIn
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
+    private static readonly TimeSpan TellDelay = TimeSpan.FromSeconds(3);
+
+    /// <summary>The inventories whose period items the client was told about (a new one is made at each character selection).</summary>
+    private readonly ConditionalWeakTable<object, StrongBox<DateTime>> _told = new();
+
     private DateTime _nextRunUtc = DateTime.UtcNow;
 
     /// <summary>Initializes a new instance of the <see cref="CashShopPeriodItemsPlugIn"/> class.</summary>
-    public CashShopPeriodItemsPlugIn() => ItemHooks.IsPeriodItem = CashShopPeriodItemStore.Instance.Contains;
+    public CashShopPeriodItemsPlugIn()
+    {
+        ItemHooks.IsPeriodItem = CashShopPeriodItemStore.Instance.Contains;
+
+        // The ends are read at start, so the first inventory already carries the fork's period bit.
+        _ = CashShopPeriodItemStore.Instance.LoadAsync().ContinueWith(_ => { }, TaskScheduler.Default);
+    }
 
     /// <inheritdoc />
     public async ValueTask ExecuteTaskAsync(GameContext gameContext)
     {
-        if (DateTime.UtcNow < this._nextRunUtc)
+        var store = CashShopPeriodItemStore.Instance;
+        var expire = DateTime.UtcNow >= this._nextRunUtc;
+        if (expire)
         {
-            return;
+            this._nextRunUtc = DateTime.UtcNow + Interval;
         }
 
-        this._nextRunUtc = DateTime.UtcNow + Interval;
-        var store = CashShopPeriodItemStore.Instance;
         try
         {
             await store.LoadAsync().ConfigureAwait(false);
@@ -189,22 +224,12 @@ public class CashShopPeriodItemsPlugIn : IPeriodicTaskPlugIn
                     return;
                 }
 
-                foreach (var item in player.Inventory?.Items.Where(store.HasExpired).ToList() ?? [])
+                if (expire)
                 {
-                    await player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
-                    await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
+                    await RemoveEndedAsync(player, store).ConfigureAwait(false);
                 }
 
-                // The vault while it is closed; an open one waits for the next minute.
-                if (player.Vault is null && player.Account?.Vault is { } vault)
-                {
-                    foreach (var item in vault.Items.Where(store.HasExpired).ToList())
-                    {
-                        vault.Items.Remove(item);
-                        await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
-                        await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
-                    }
-                }
+                await this.TellEndsAsync(player, store).ConfigureAwait(false);
             }).ConfigureAwait(false);
         }
         catch (Exception ex)
@@ -215,6 +240,60 @@ public class CashShopPeriodItemsPlugIn : IPeriodicTaskPlugIn
 
     /// <inheritdoc />
     public void ForceStart() => this._nextRunUtc = DateTime.UtcNow;
+
+    private static async ValueTask RemoveEndedAsync(Player player, CashShopPeriodItemStore store)
+    {
+        foreach (var item in player.Inventory?.Items.Where(store.HasExpired).ToList() ?? [])
+        {
+            await player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
+            await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
+        }
+
+        // The vault while it is closed; an open one waits for the next minute.
+        if (player.Vault is null && player.Account?.Vault is { } vault)
+        {
+            foreach (var item in vault.Items.Where(store.HasExpired).ToList())
+            {
+                vault.Items.Remove(item);
+                await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+                await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Once per inventory, a few seconds after the player is in the world: the client gets its inventory in the same
+    /// moment the state changes, and an end for an item it does not have yet would be lost.
+    /// </summary>
+    private async ValueTask TellEndsAsync(Player player, CashShopPeriodItemStore store)
+    {
+        if (player.Inventory is not { } inventory || player.PlayerState.CurrentState != PlayerState.EnteredWorld)
+        {
+            return;
+        }
+
+        if (!this._told.TryGetValue(inventory, out var seen))
+        {
+            this._told.Add(inventory, new StrongBox<DateTime>(DateTime.UtcNow));
+            return;
+        }
+
+        if (seen.Value == DateTime.MaxValue || DateTime.UtcNow - seen.Value < TellDelay)
+        {
+            return;
+        }
+
+        seen.Value = DateTime.MaxValue;
+        var ends = inventory.Items
+            .Select(item => (Item: item, End: store.EndOf(item)))
+            .Where(e => e.End is not null)
+            .Select(e => (e.Item, e.End!.Value))
+            .ToList();
+        if (ends.Count > 0)
+        {
+            await player.InvokeViewPlugInAsync<IPeriodItemsViewPlugIn>(p => p.ShowPeriodItemsAsync(ends)).ConfigureAwait(false);
+        }
+    }
 }
 
 /// <summary>The Demon (13/64) of the Season 19 shop, for its period.</summary>

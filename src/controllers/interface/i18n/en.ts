@@ -83,6 +83,8 @@ const en = {
   'item.defenseRate': 'Defense Success Rate: {value}',
   'item.attackSpeed': 'Attack Speed: {value}',
   'item.durability': 'Durability: {current}/{max}',
+  'item.expirationDay': 'Expiration Day',
+  'item.expired': 'Expired Item',
   'item.resistance': 'Resistance to {element} +{value}',
   'item.required': 'Required {label}: {value}',
   'item.moreNeeded': '({value} more needed)',

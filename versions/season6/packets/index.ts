@@ -22,9 +22,10 @@ import { ChangeMapServerInfoPacket } from './mapServerMove';
 import { BandRelayPacket } from './bandRelay';
 import { PingRelayPacket } from './pingRelay';
 import { ModulePacket } from './modulePacket';
+import { PeriodItemCountPacket, PeriodItemListPacket } from './periodItems';
 
-/** The generated set plus the hand-written map-server move (C1 B1 00), the proxy's relays (C1 FA band, C1 FB ping) and the module packet (E8). */
-export const ServerToClientPackets = [...generated, ChangeMapServerInfoPacket, BandRelayPacket, PingRelayPacket, ModulePacket];
-export { ChangeMapServerInfoPacket, BandRelayPacket, PingRelayPacket, ModulePacket };
+/** The generated set plus the hand-written map-server move (C1 B1 00), the proxy's relays (C1 FA band, C1 FB ping) and the module packet (E8), and the ends of the period items (D2 11, D2 12). */
+export const ServerToClientPackets = [...generated, ChangeMapServerInfoPacket, BandRelayPacket, PingRelayPacket, ModulePacket, PeriodItemCountPacket, PeriodItemListPacket];
+export { ChangeMapServerInfoPacket, BandRelayPacket, PingRelayPacket, ModulePacket, PeriodItemCountPacket, PeriodItemListPacket };
 export { ConnectServerPackets } from '../../shared/packets/ConnectServerPackets';
 export { ClientToServerPackets } from '../../shared/packets/ClientToServerPackets';

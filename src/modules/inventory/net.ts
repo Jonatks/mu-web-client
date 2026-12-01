@@ -168,6 +168,15 @@ export function installNet(): void {
     addNotification(t('notify.cannotUseItem'), 'error');
   });
 
+  /**
+   * D2 12 (`ReceivePeriodItemList`, WSclient.cpp:13331; hand-written in `versions/season6/packets/periodItems.ts`):
+   * the end of the item at a slot, wire numbering, in Unix seconds. Its tooltip reads it. D2 11, the count, is ignored.
+   */
+  EventBus.on('PeriodItemList', packet => {
+    const item = Hero.items[packet.getUint16(6, true)];
+    if (item) runInAction(() => (item.expireAt = packet.getInt32(8, true)));
+  });
+
   EventBus.on('ItemDurabilityChanged', packet => {
     const p = new ItemDurabilityChangedPacket(packet);
 

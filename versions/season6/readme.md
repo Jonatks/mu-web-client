@@ -16,12 +16,14 @@ Season 6 Episode 3, the default version and the one the client was written again
 ## How it works
 - `variantRank` picks the classic layout when several generated packets share a code:
   plain name first, then `...075` / `...095` / `...097`, then `...Extended`.
-- `packets/` adds four hand-written server packets to the generated set:
+- `packets/` adds six hand-written server packets to the generated set:
   - `mapServerMove.ts`: C1 B1 00, move to another game server (`WSclient.cpp:10328`).
   - `bandRelay.ts`: C1 FA, a band frame relayed by the ws proxy (`proxy/band/hub.ts`).
   - `pingRelay.ts`: C1 FB, a map ping relayed by the ws proxy (`proxy/ping/hub.ts`).
   - `modulePacket.ts`: C1/C2 E8, a module packet from our OpenMU plugin; the module router reads it
     (`src/modules/_api/router.ts`).
+  - `periodItems.ts`: C1 D2 11 and D2 12, when the items that expire end (`WSclient.cpp:13319`); the
+    inventory module keeps the end on the item and its tooltip shows it.
 - `data/index.ts`: assets under `./Data/` (or `VITE_DATA_URL`) and `./game-assets/`, locale `Eng`,
   and the world folders a map entry reads: not World6 (Exile) or World55/56 and Object55/56 (the old
   character and login scenes, maps 54/55), which the trees hold and nothing reads.
@@ -41,6 +43,7 @@ Season 6 Episode 3, the default version and the one the client was written again
 - `packets/mapServerMove.test.ts`: parses the original C1 B1 00 layout and the ip terminator.
 - `packets/bandRelay.test.ts`, `packets/pingRelay.test.ts`: read sub and sender, keep the shape
   the dispatcher resolves by.
+- `packets/periodItems.test.ts`: reads the end and the count, keeps the shape the dispatcher resolves by.
 - `packets/modulePacket.test.ts`: the module packet keeps the shape the dispatcher resolves by and
   is the only packet of its code in both versions' sets.
 - `../registry.test.ts`: Season 6 keeps its login bytes, Xor keys and variant ranks.

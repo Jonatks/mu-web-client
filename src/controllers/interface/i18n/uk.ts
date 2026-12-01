@@ -75,6 +75,8 @@ export default {
   'item.defenseRate': 'Шанс захисту: {value}',
   'item.attackSpeed': 'Швидкість атаки: {value}',
   'item.durability': 'Міцність: {current}/{max}',
+  'item.expirationDay': 'День придатності',
+  'item.expired': 'Термін дії минув',
   'item.resistance': 'Опір ({element}) +{value}',
   'item.required': 'Вимога - {label}: {value}',
   'item.moreNeeded': '(бракує {value})',

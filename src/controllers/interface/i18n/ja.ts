@@ -83,6 +83,8 @@ export default {
   'item.defenseRate': '防御成功率：{value}',
   'item.attackSpeed': '攻撃速度：{value}',
   'item.durability': '耐久度：{current}/{max}',
+  'item.expirationDay': '満了日',
+  'item.expired': '満了アイテム',
   'item.resistance': '{element}耐性 +{value}',
   'item.required': '必要{label}：{value}',
   'item.moreNeeded': '（あと {value}）',

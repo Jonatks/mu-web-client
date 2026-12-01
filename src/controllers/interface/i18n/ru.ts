@@ -83,6 +83,8 @@ export default {
   'item.defenseRate': 'Шанс защиты: {value}',
   'item.attackSpeed': 'Скорость атаки: {value}',
   'item.durability': 'Прочность: {current}/{max}',
+  'item.expirationDay': 'Срок годности',
+  'item.expired': 'Товар с истекшим сроком годности',
   'item.resistance': 'Сопротивление ({element}) +{value}',
   'item.required': 'Требуется {label}: {value}',
   'item.moreNeeded': '(не хватает {value})',

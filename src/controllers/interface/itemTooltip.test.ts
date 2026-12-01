@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Item } from '@/ecs/world';
 import { itemStats, type HeroStats } from '@/controllers/item_rules';
 import { loadItemOptionTables, loadItemSetTables } from '@/controllers/assets';
-import { buildItemTooltip, itemNameColor } from './itemTooltip';
+import { buildItemTooltip, expireDateText, itemNameColor } from './itemTooltip';
 
 // RenderItemInfo name colour (ZzzInventory.cpp:2104-2160).
 describe('the tooltip name colour', () => {
@@ -353,5 +353,33 @@ describe('a jewel bundle', () => {
   it('is absent from a loose jewel and from other wings', () => {
     expect(lines({ group: 14, num: 13, durability: 1 }).map(l => l.text)).not.toContain('Can be used after dismantling');
     expect(lines({ group: 12, num: 3, durability: 200 }).map(l => l.text)).not.toContain('Can be used after dismantling');
+  });
+});
+
+// Tooltip.json: a timed item shows no durability, then "Expiration Day" in orange and its end in blue, or "Expired Item" in red.
+describe('a period pet tooltip', () => {
+  const texts = (item: Item) => lines(item).map(l => l.text);
+  const end = Math.floor(Date.now() / 1000) + 86400;
+
+  it('shows its end instead of its durability', () => {
+    const shown = lines({ group: 13, num: 64, durability: 255, timed: true, expireAt: end });
+    expect(shown.some(l => l.text.startsWith('Durability'))).toBe(false);
+    expect(shown.slice(-2)).toMatchObject([
+      { text: 'Expiration Day', color: 'orange' },
+      { text: expireDateText(end), color: 'blue' },
+    ]);
+  });
+
+  it('says it is over once the end has passed', () => {
+    expect(lines({ group: 13, num: 64, timed: true, expireAt: 1000 }).slice(-1)).toMatchObject([{ text: 'Expired Item', color: 'red' }]);
+  });
+
+  it('shows no end before the server sends it, and keeps the durability of an item that does not expire', () => {
+    expect(texts({ group: 13, num: 64, durability: 255, timed: true }).some(x => x.includes('Expiration'))).toBe(false);
+    expect(texts({ group: 13, num: 64, durability: 255 }).some(x => x.startsWith('Durability'))).toBe(true);
+  });
+
+  it('writes the end as the original does, local time with two spaces', () => {
+    expect(expireDateText(new Date(2026, 10, 30, 18, 5).getTime() / 1000)).toBe('2026-11-30  18:05');
   });
 });

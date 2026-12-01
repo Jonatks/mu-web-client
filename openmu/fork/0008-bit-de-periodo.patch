@@ -1,0 +1,26 @@
+diff --git a/src/GameServer/RemoteView/ItemSerializer.cs b/src/GameServer/RemoteView/ItemSerializer.cs
+index eb9747d..dbb97a8 100644
+--- a/src/GameServer/RemoteView/ItemSerializer.cs
++++ b/src/GameServer/RemoteView/ItemSerializer.cs
+@@ -35,6 +35,8 @@ public class ItemSerializer : IItemSerializer
+ 
+     private const byte GuardianOptionFlag = 0x08;
+ 
++    private const byte PeriodItemFlag = 0x02;
++
+     private const byte AncientBonusLevelMask = 0b1100;
+     private const byte AncientDiscriminatorMask = 0b0011;
+     private const byte AncientMask = AncientBonusLevelMask | AncientDiscriminatorMask;
+@@ -111,6 +113,12 @@ public class ItemSerializer : IItemSerializer
+             target[5] |= GuardianOptionFlag;
+         }
+ 
++        if (ItemHooks.IsPeriodItem?.Invoke(item) == true)
++        {
++            // The client marks an item that expires with this bit (byOption380 & 0x02, ItemMng.cpp).
++            target[5] |= PeriodItemFlag;
++        }
++
+         target[6] = (byte)(GetHarmonyByte(item) | GetSocketBonusByte(item));
+         SetSocketBytes(target.Slice(7, MaximumSockets), item);
+ 

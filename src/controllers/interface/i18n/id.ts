@@ -75,6 +75,8 @@ export default {
   'item.defenseRate': 'Tingkat Pertahanan: {value}',
   'item.attackSpeed': 'Kecepatan Serang: {value}',
   'item.durability': 'Ketahanan: {current}/{max}',
+  'item.expirationDay': 'Hari Kedaluwarsa',
+  'item.expired': 'Barang Kedaluwarsa',
   'item.resistance': 'Resistansi {element} +{value}',
   'item.required': 'Syarat {label}: {value}',
   'item.moreNeeded': '(kurang {value})',

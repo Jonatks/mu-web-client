@@ -541,6 +541,7 @@ export function buildItemTooltip(
   equipmentLines(out, item, stats, have, worn, cut);
   setOptionBlock(out, item, hero, extras);
   socketLines(out, item, hero, extras);
+  periodLines(out, item);
 
   const requirementsFail =
     have.level < stats.reqLvl ||
@@ -554,6 +555,25 @@ export function buildItemTooltip(
     lines: trimBlanks(out.list),
     usable: !requirementsFail && classCanUse(def, hero),
   };
+}
+
+/** A timed item's end as the tooltip writes it, in local time: `2026-11-30  18:00` (ItemTooltipValues.cpp). */
+export function expireDateText(seconds: number): string {
+  const d = new Date(seconds * 1000);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}  ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** The lines after the options of an item that expires (Tooltip.json): red once over, else the end in orange and blue. */
+function periodLines(out: Lines, item: Item): void {
+  if (!item.timed || item.expireAt === undefined) return;
+  out.blank();
+  if (item.expireAt * 1000 <= Date.now()) {
+    out.add(t('item.expired'), 'red');
+    return;
+  }
+  out.add(t('item.expirationDay'), 'orange');
+  out.add(expireDateText(item.expireAt), 'blue');
 }
 
 function equipmentLines(
@@ -625,6 +645,7 @@ function equipmentLines(
   // Durability: gear, wings and helpers show current/max.
   const hasDurability =
     !pieces &&
+    !item.timed &&
     (def.durability || def.magicDur) &&
     (def.group <= ItemGroup.Boots || def.group === ItemGroup.Helper || isWing(def));
   if (hasDurability) {

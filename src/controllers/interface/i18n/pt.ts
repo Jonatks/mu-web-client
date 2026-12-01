@@ -83,6 +83,8 @@ export default {
   'item.defenseRate': 'Taxa de defesa: {value}',
   'item.attackSpeed': 'Velocidade de ataque: {value}',
   'item.durability': 'Durabilidade: {current}/{max}',
+  'item.expirationDay': 'Dia de expiração',
+  'item.expired': 'Item expirado',
   'item.resistance': 'Resistência a {element} +{value}',
   'item.required': '{label} exigida: {value}',
   'item.moreNeeded': '(faltam {value})',
