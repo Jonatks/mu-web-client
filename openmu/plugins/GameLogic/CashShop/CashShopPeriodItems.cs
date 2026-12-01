@@ -12,6 +12,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.CashShop;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.PlugIns;
 using Npgsql;
@@ -48,10 +49,10 @@ public sealed class CashShopPeriodItemStore
         ?? throw new InvalidOperationException("OpenMU has no admin connection string.");
 
     /// <summary>Determines whether the item expires.</summary>
-    public bool Contains(Item item) => this._ends.ContainsKey(item.Id);
+    public bool Contains(Item item) => this._ends.ContainsKey(item.GetId());
 
     /// <summary>Determines whether the item has expired.</summary>
-    public bool HasExpired(Item item) => this._ends.TryGetValue(item.Id, out var end) && end <= DateTime.UtcNow;
+    public bool HasExpired(Item item) => this._ends.TryGetValue(item.GetId(), out var end) && end <= DateTime.UtcNow;
 
     /// <summary>Loads the ends once.</summary>
     public Task LoadAsync() => this._loaded ??= this.LoadOnceAsync();
@@ -60,12 +61,12 @@ public sealed class CashShopPeriodItemStore
     public async ValueTask AddAsync(Item item, Guid characterId, DateTime expiresAt)
     {
         await this.LoadAsync().ConfigureAwait(false);
-        this._ends[item.Id] = expiresAt;
+        this._ends[item.GetId()] = expiresAt;
         await this.ExecuteAsync(
             "INSERT INTO mu_plugins.cash_period_items (item_id, character_id, expires_at) VALUES (@item, @character, @end) ON CONFLICT (item_id) DO UPDATE SET expires_at = @end",
             c =>
             {
-                c.Parameters.AddWithValue("item", item.Id);
+                c.Parameters.AddWithValue("item", item.GetId());
                 c.Parameters.AddWithValue("character", characterId);
                 c.Parameters.AddWithValue("end", expiresAt);
             }).ConfigureAwait(false);
@@ -127,6 +128,13 @@ public abstract class CashShopPeriodPetDeliveryPlugIn : ICashShopProductDelivery
         var item = player.PersistenceContext.CreateNew<Item>();
         item.Definition = definition;
         item.Durability = definition.Durability;
+        if (item.GetId() == Guid.Empty)
+        {
+            // Without an id its end can't be kept: better not to hand out a pet that never ends.
+            await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+            return CashShopUseResult.CannotUse;
+        }
+
         if (!await inventory.AddItemAsync(item).ConfigureAwait(false))
         {
             await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
@@ -184,7 +192,7 @@ public class CashShopPeriodItemsPlugIn : IPeriodicTaskPlugIn
                 foreach (var item in player.Inventory?.Items.Where(store.HasExpired).ToList() ?? [])
                 {
                     await player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
-                    await store.RemoveAsync(item.Id).ConfigureAwait(false);
+                    await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
                 }
 
                 // The vault while it is closed; an open one waits for the next minute.
@@ -194,7 +202,7 @@ public class CashShopPeriodItemsPlugIn : IPeriodicTaskPlugIn
                     {
                         vault.Items.Remove(item);
                         await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
-                        await store.RemoveAsync(item.Id).ConfigureAwait(false);
+                        await store.RemoveAsync(item.GetId()).ConfigureAwait(false);
                     }
                 }
             }).ConfigureAwait(false);
