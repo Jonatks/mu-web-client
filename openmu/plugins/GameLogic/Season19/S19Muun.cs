@@ -233,6 +233,10 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
     /// <summary>The Muuns of the characters that are in the world, as the last read of the store.</summary>
     private static readonly ConcurrentDictionary<Guid, List<S19MuunRow>> Cache = new();
 
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
+
+    private DateTime _nextRunUtc = DateTime.UtcNow;
+
     /// <inheritdoc />
     public string Key => ModuleId;
 
@@ -266,6 +270,12 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
     /// <inheritdoc />
     public async ValueTask ExecuteTaskAsync(GameContext gameContext)
     {
+        if (DateTime.UtcNow < this._nextRunUtc)
+        {
+            return;
+        }
+
+        this._nextRunUtc = DateTime.UtcNow + Interval;
         await gameContext.ForEachPlayerAsync(player =>
         {
             if (player.SelectedCharacter is { } character && Cache.TryGetValue(character.Id, out var rows))
@@ -276,6 +286,9 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
             return Task.CompletedTask;
         }).ConfigureAwait(false);
     }
+
+    /// <inheritdoc />
+    public void ForceStart() => this._nextRunUtc = DateTime.UtcNow;
 
     /// <inheritdoc />
     public async ValueTask HandlePacketAsync(Player player, ReadOnlyMemory<byte> payload)

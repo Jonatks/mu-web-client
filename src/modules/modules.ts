@@ -27,6 +27,7 @@ import vault from './vault/module';
 import cashShop from './cash_shop/module';
 import ruud from './ruud/module';
 import gremory from './gremory/module';
+import muun from './muun/module';
 import chaosMix from './chaos_mix/module';
 import trade from './trade/module';
 import personalShop from './personal_shop/module';
@@ -64,6 +65,7 @@ export const MODULES: readonly ModuleDef[] = [
   cashShop,
   ruud,
   gremory,
+  muun,
   chaosMix,
   trade,
   personalShop,
