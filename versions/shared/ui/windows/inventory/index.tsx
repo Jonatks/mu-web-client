@@ -6,6 +6,7 @@ import { observer } from 'mobx-react-lite';
 import { Merchant } from '@/modules/npc_shop';
 import { Bag } from '@/modules/inventory';
 import { Hero } from '@/modules/hero';
+import { Ruud } from '@/modules/ruud';
 import { Ecs } from '@/ecs/current';
 import { Economy } from '@/modules/economy/economy';
 import { JewelMix } from '@/modules/chaos_mix/jewelMix';
@@ -164,6 +165,17 @@ function targetSquareAt(
 
   return { column: Math.floor(x / SQUARE), row: Math.floor(y / SQUARE) };
 }
+
+/** The Ruud under the Zen: asked for when the window opens, shown once the server has told it (module `ruud`). */
+const RuudCounter = observer(() => {
+  useEffect(() => Ruud.refresh(), []);
+  if (!Ruud.known) return null;
+  return (
+    <div className="inventory-ruud" style={{ left: MONEY_TEXT_X, top: BUTTON_Y + BUTTON_HEIGHT - 1 }}>
+      {t('ruud.balance')} {Ruud.balance.toLocaleString('en-US')}
+    </div>
+  );
+});
 
 const POTION_GROUP = 14;
 
@@ -687,6 +699,7 @@ export const Inventory = observer(() => {
       >
         {playerData.money.toLocaleString('en-US')}
       </div>
+      <RuudCounter />
 
       <div data-no-drag="true" className="window-button" style={{ left: EXIT_BUTTON_X, top: BUTTON_Y }}>
         <MuButton

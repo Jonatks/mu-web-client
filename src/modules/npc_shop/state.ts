@@ -253,10 +253,17 @@ export const Merchant = new (class {
     Session.sendToGS(packet.buffer);
   }
 
+  /** A module that opens its own window for some NPCs (the Ruud shop of Priest James): true when it did. */
+  shopOverride: ((npcType: number) => boolean) | null = null;
+
   /** NpcWindowResponse(Merchant): the shop opens, with the inventory beside it. */
   openNpcShop(): void {
     const npc = this.pendingNpcTalk;
     this.pendingNpcTalk = null;
+    if (npc && this.shopOverride?.(npc.npcType)) {
+      Session.sendToGS(CloseNpcRequestPacket.createPacket().buffer);
+      return;
+    }
 
     runInAction(() => {
       this.npcShop = {

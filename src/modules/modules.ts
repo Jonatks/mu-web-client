@@ -25,6 +25,7 @@ import npcShop from './npc_shop/module';
 import economy from './economy/module';
 import vault from './vault/module';
 import cashShop from './cash_shop/module';
+import ruud from './ruud/module';
 import chaosMix from './chaos_mix/module';
 import trade from './trade/module';
 import personalShop from './personal_shop/module';
@@ -60,6 +61,7 @@ export const MODULES: readonly ModuleDef[] = [
   economy,
   vault,
   cashShop,
+  ruud,
   chaosMix,
   trade,
   personalShop,

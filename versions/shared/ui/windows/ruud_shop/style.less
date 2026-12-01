@@ -1,0 +1,67 @@
+// The Ruud shop: a list inside the 190x429 item frame.
+.ruud-shop {
+  font-size: 11px;
+
+  .window-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: bold;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .ruud-balance {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 38px;
+    text-align: right;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .ruud-list {
+    position: absolute;
+    left: 12px;
+    top: 58px;
+    width: 166px;
+    height: 318px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+  }
+
+  .ruud-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px;
+    cursor: pointer;
+    color: #cfcfcf;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+    &.picked { background: rgba(212, 175, 55, 0.25); }
+    &.poor .ruud-price { color: #c85a5a; }
+  }
+
+  .ruud-icon {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .ruud-name { flex: 1; min-width: 0; line-height: 1.15; }
+  .ruud-price { flex: none; color: #e8c15a; font-weight: bold; }
+  .ruud-empty { padding: 8px; color: #999; text-align: center; }
+
+  .ruud-buy {
+    position: absolute;
+    left: 41px;
+    top: 387px;
+  }
+}
