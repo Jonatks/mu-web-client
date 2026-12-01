@@ -474,7 +474,11 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   y mejora +0 a +15 con piedras y zen. Los valores de maestria salen de las formulas tipo 9 de FormulaData.xml (a +0 dan lo que dice la
   guia de Webzen). Provisional: un fallo de mejora pierde piedras y zen y deja el nivel; el nivel pedido es nivel mas nivel maestro; el
   ataque base no sube con el nivel. Cliente: `src/modules/earring`, ventanas `earring` y `earring_button`. Prueba: `/item 12 450 5` y
-  `/item 13 510` como GM. Pendiente: combinacion al siguiente nivel de pendiente (MasteryItemMix.xml), moldes, cajas y la defensa elemental.
+  `/item 13 510` como GM. Pendiente: cajas y la defensa elemental.
+  Tanda 2: combinacion (MasteryItemMix.xml, `gen_earring.py`): pendiente +11 a +15 mas el molde del nivel (14/458, 14/497 y los de grupo 20
+  pasados al 15: 127, 128, 101, 111; ya se venden en Ruud), 20 Bendicion, 20 Alma, 1 Caos y 1 Creacion; exito 60/70/80/90/100 % por nivel;
+  da el pendiente del mismo lado del nivel siguiente a +0 con 2 a 3 opciones si el origen tenia 3 o mas (el XML solo dice "2-5 al azar
+  hasta el tope 3", provisional); un fallo lo deja en +0 y pierde el molde y las joyas. Prueba: `/item 12 449 15` y los materiales.
 - Pentagramas, tanda 1 (fase S14, alcance elegido: pentagrama y errtel con bonos, sin combate elemental): 24 pentagramas (12/200 a 218,
   306 a 308, 500, 503) y 13 errtel (12/221 a 261, 505 a 508) con `gen_items_s19.py --equipo`; catalogo de `gen_pentagram.py` en
   `Season19/S19PentagramCatalog.cs`. `Season19/S19Pentagram.cs` (tablas `mu_plugins.pentagram` y `mu_plugins.errtel`, tope 32 de cada):
