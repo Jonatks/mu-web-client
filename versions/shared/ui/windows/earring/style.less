@@ -1,0 +1,116 @@
+// The earring box: slots on top, two lists and the options of the picked one, inside the 190x429 item frame.
+.earring {
+  font-size: 11px;
+
+  .window-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: bold;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .earring-slots {
+    position: absolute;
+    left: 12px;
+    top: 36px;
+    width: 166px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .earring-slot {
+    width: 64px;
+    height: 68px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+    cursor: pointer;
+  }
+
+  .earring-slot-name { color: #9a9a9a; line-height: 14px; }
+
+  .earring-slot-icon {
+    position: relative;
+    margin: 2px auto 0;
+    width: 40px;
+    height: 40px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .earring-label {
+    position: absolute;
+    left: 14px;
+    color: #cfcfcf;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .earring-list {
+    position: absolute;
+    left: 12px;
+    width: 166px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+  }
+
+  .earring-kept { top: 122px; height: 100px; }
+  .earring-carried { top: 344px; height: 44px; }
+
+  .earring-info {
+    position: absolute;
+    left: 14px;
+    top: 226px;
+    width: 162px;
+    height: 52px;
+    overflow-y: auto;
+    font-size: 10px;
+    line-height: 1.25;
+    color: #cfcfcf;
+  }
+
+  .earring-set { color: #d4af37; }
+
+  .earring-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px;
+    cursor: pointer;
+    color: #cfcfcf;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+    &.picked { background: rgba(212, 175, 55, 0.25); }
+    &.over { color: #8a6a6a; }
+  }
+
+  .earring-icon {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .earring-text { flex: 1; min-width: 0; line-height: 1.2; }
+  .earring-meta { color: #9a9a9a; }
+  .earring-empty { padding: 8px; color: #999; text-align: center; }
+
+  .earring-buttons {
+    position: absolute;
+    left: 40px;
+    top: 282px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .earring-store {
+    position: absolute;
+    left: 68px;
+    top: 394px;
+  }
+}

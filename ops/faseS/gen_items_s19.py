@@ -1,5 +1,5 @@
 # Fase S11: objetos sin equipo del S19 (cajas, sellos, almas, yunques, capsulas...) en servidor y cliente.
-#   python3 ops/faseS/gen_items_s19.py <Data del servidor S19> <lista "g/n g/n ..." o @archivo> <salida> [nombre]
+#   python3 ops/faseS/gen_items_s19.py <Data del servidor S19> <lista "g/n g/n ..." o @archivo> <salida> [nombre] [--equipo]
 # El protocolo S6 solo lleva grupos 0 a 15, asi que los grupos 16 a 20 del S19 se guardan como grupo 15 con un numero
 # propio (ver POOL) (tabla ops/faseS/s19_remap.json, que solo crece). Escribe <nombre>.sql y <nombre>_undo.sql en <salida>,
 # un archivo de cliente por objeto en versions/shared/items/ y los modelos a convertir en <nombre>_models.txt.
@@ -7,6 +7,7 @@ import json, os, re, sys
 
 DATA, LIST, OUT = sys.argv[1:4]
 NAME = sys.argv[4] if len(sys.argv) > 4 else 'items_s19'
+FORCE = len(sys.argv) > 5 and sys.argv[5] == '--equipo'  # objetos con ranura del S19 que OpenMU guarda sin ranura (pendientes)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 CLIENT = os.path.join(ROOT, 'versions/shared/items')
 REMAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 's19_remap.json')
@@ -54,7 +55,7 @@ stem = lambda it: re.split(r'\.bmd', it['ModelFile'], flags=re.I)[0].strip().rst
 do, undo, models, skipped = [f'-- Objetos sin equipo del S19 (ops/faseS/gen_items_s19.py {NAME}); deshacer con {NAME}_undo.sql.', 'begin;'], ['begin;'], set(), []
 for g, n in want:
     it = items.get((g, n))
-    if it is None or it['Slot'] != '-1':
+    if it is None or (it['Slot'] != '-1' and not FORCE):
         skipped.append((g, n, 'no esta o lleva equipo')); continue
     lg, ln = local(g, n)
     name = it['Name']

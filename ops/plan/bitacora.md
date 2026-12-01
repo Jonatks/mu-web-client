@@ -466,3 +466,12 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   en `Season19/S19MuunCatalog.cs`. `Season19/S19Muun.cs` (tabla `mu_plugins.muun`, tope de 64, 30 dias): guardar, equipar en principal o
   secundario y efectos por dia, hora y nivel. Cliente: `src/modules/muun`, ventanas `muun` y `muun_button`. Prueba: `/item 15 70`.
   Pendiente: el Muun que sigue al personaje, subir de nivel, evolucion, canje de Monica y los huevos.
+  Muun nivel y evolucion: el servidor no trae la energia que llena el Convertidor, el bono por nivel ni el exito de la evolucion; se
+  buscan en el ejecutable antes de poner valores.
+- Earrings, tanda 1 (fase S13): pendientes 12/449 a 463 y Piedra Lapidaria 13/510 (`gen_items_s19.py --equipo`), catalogo generado por
+  `gen_earring.py` en `Season19/S19EarringCatalog.cs`. `Season19/S19Earring.cs` (tabla `mu_plugins.earring`, tope de 32): guardar, poner
+  izquierdo y derecho, 1 a 3 opciones al azar (la tasa N es la probabilidad de tener al menos N opciones), bono de conjunto del mismo nivel
+  y mejora +0 a +15 con piedras y zen. Los valores de maestria salen de las formulas tipo 9 de FormulaData.xml (a +0 dan lo que dice la
+  guia de Webzen). Provisional: un fallo de mejora pierde piedras y zen y deja el nivel; el nivel pedido es nivel mas nivel maestro; el
+  ataque base no sube con el nivel. Cliente: `src/modules/earring`, ventanas `earring` y `earring_button`. Prueba: `/item 12 450 5` y
+  `/item 13 510` como GM. Pendiente: combinacion al siguiente nivel de pendiente (MasteryItemMix.xml), moldes, cajas y la defensa elemental.
