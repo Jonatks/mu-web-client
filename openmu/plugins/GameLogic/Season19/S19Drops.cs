@@ -148,7 +148,7 @@ public class S19Drops : IAttackableGotKilledPlugIn, IMonsterItemDropPlugIn
         return item;
     }
 
-    private static void AddOption(Item item, ItemOptionType type, int level)
+    internal static void AddOption(Item item, ItemOptionType type, int level)
     {
         if (item.Definition!.PossibleItemOptions.SelectMany(o => o.PossibleOptions).FirstOrDefault(o => o.OptionType == type) is { } option)
         {
@@ -157,7 +157,7 @@ public class S19Drops : IAttackableGotKilledPlugIn, IMonsterItemDropPlugIn
     }
 
     /// <summary>-2 random options, "-3;X" X random options, -10 (mastery) like -2, or the S19 option ids (0-5 = OpenMU 1-6).</summary>
-    private static void AddExcellent(Item item, string exc)
+    internal static void AddExcellent(Item item, string exc)
     {
         var options = item.Definition!.PossibleItemOptions.SelectMany(o => o.PossibleOptions)
             .Where(o => o.OptionType == ItemOptionTypes.Excellent).ToList();

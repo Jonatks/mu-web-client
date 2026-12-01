@@ -487,3 +487,9 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   `pentagram` y `pentagram_button`. Prueba: `/item 12 215` y `/item 12 221` como GM. Pendiente (necesita el ejecutable o decidir): el
   elemento de cada monstruo y la matriz de ventajas, las opciones de PentagramOption.xml (piden rango y nivel del errtel), subir rango y
   nivel y quitar en Adniel, la expansion de Resplandor y cuantas ranuras trae cada pentagrama (aqui siempre cuatro).
+- Cajas (fase S15): 87 objetos de caja nuevos (`gen_items_s19.py`, 41 modelos) y las bolsas de `ItemBagList.xml` tipos 0 y 6 con
+  `ops/faseS/gen_bags.py` (tablas `mu_plugins.s19_bag` y `s19_bag_item`, clases en `Season19/S19BoxCatalog.cs`). `Season19/S19ItemBox.cs`
+  abre cualquier caja: sortea por grupo DropMin a DropMax veces un objeto por su `Rate`, mas zen y Ruud por su probabilidad sobre 10000.
+  Provisional (el servidor no lo documenta): un sorteo por grupo; las filas Sort 1 y 2 (armadura o set al azar, 413 filas), el ancient y los
+  objetos con plazo no se dan todavia; la Caja de la Suerte (14/11) sigue con la de OpenMU y las de Ruud con la tienda de Ruud.
+  Prueba: `/item 14 441` (Earring Box 01 da la Piedra Lapidaria), `/item 14 442` y `/item 14 443` (pendiente izquierdo y derecho).
