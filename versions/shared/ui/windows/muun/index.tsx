@@ -13,7 +13,7 @@ import { timeLeft } from '@/modules/gremory';
 
 const WINDOW_ID = 'muun';
 const button = (label: string, disabled: boolean, onClick: () => void) => (
-  <MuButton file="newui_btn_empty.OZT" width={54} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
+  <MuButton file="newui_btn_empty.OZT" width={50} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
 );
 
 /**
@@ -31,6 +31,7 @@ export const MuunWindow = observer(() => {
   if (!open) return null;
 
   const chosen = Muun.rows.find(r => r.id === picked) ?? null;
+  const copy = chosen ? Muun.rows.find(r => r.id !== chosen.id && r.num === chosen.num && r.level === 1 && !r.slot && r.seconds > 0) : undefined;
   const toStore = Muun.carried.find(c => c.slot === carried) ?? null;
   const hovered = hover ? muunItem(hover.num) : null;
   const hoverOf = (num: number) => ({
@@ -70,6 +71,7 @@ export const MuunWindow = observer(() => {
       <div className="muun-buttons" data-no-drag="true">
         {button(t('muun.equipMain'), !chosen, () => chosen && Muun.equip(MAIN, chosen))}
         {button(t('muun.equipSub'), !chosen, () => chosen && Muun.equip(SUB, chosen))}
+        {button(t('muun.merge'), !chosen || !copy, () => chosen && copy && Muun.merge(chosen, copy))}
       </div>
       <div className="muun-label" style={{ top: 292 }}>{t('muun.carried')}</div>
       <div className="muun-list muun-carried" data-no-drag="true" onPointerLeave={() => setHover(null)}>

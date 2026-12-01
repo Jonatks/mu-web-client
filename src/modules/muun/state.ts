@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { t } from '@/i18n';
 import { addNotification } from '../chat';
-import { askState, type CarriedMuun, decodeState, equipRequest, MAIN, type MuunRow, STORE_FULL, STORE_OK, storeRequest, SUB } from './wire';
+import { askState, type CarriedMuun, decodeState, equipRequest, MAIN, MERGE_MAXED, MERGE_OK, mergeRequest, type MuunRow, STORE_FULL, STORE_OK, storeRequest, SUB } from './wire';
 
 /** The Muun inventory of the hero and the two slots (the server half is S19Muun.cs). */
 class MuunState {
@@ -38,6 +38,11 @@ class MuunState {
     this.send?.(storeRequest(carried.slot));
   }
 
+  /** Spends the level 1 copy `source` to raise `target` one level (the same Muun, the server checks the rest). */
+  merge(target: MuunRow, source: MuunRow): void {
+    this.send?.(mergeRequest(target.id, source.id));
+  }
+
   /** An answer from the server (`wire.ts`). */
   receive(payload: Uint8Array): void {
     if (payload[0] === 0) {
@@ -50,6 +55,9 @@ class MuunState {
     } else if (payload[0] === 1) {
       if (payload[1] === STORE_OK) addNotification(t('muun.stored'));
       else addNotification(t(payload[1] === STORE_FULL ? 'muun.full' : 'muun.notMuun'), 'error');
+    } else if (payload[0] === 2) {
+      if (payload[1] === MERGE_OK) addNotification(t('muun.merged'));
+      else addNotification(t(payload[1] === MERGE_MAXED ? 'muun.maxed' : 'muun.mergeRefused'), 'error');
     }
   }
 }

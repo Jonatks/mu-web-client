@@ -493,3 +493,7 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   Provisional (el servidor no lo documenta): un sorteo por grupo; las filas Sort 1 y 2 (armadura o set al azar, 413 filas), el ancient y los
   objetos con plazo no se dan todavia; la Caja de la Suerte (14/11) sigue con la de OpenMU y las de Ruud con la tienda de Ruud.
   Prueba: `/item 14 441` (Earring Box 01 da la Piedra Lapidaria), `/item 14 442` y `/item 14 443` (pendiente izquierdo y derecho).
+
+## Muun: subir de nivel (fase S16)
+- Se fusiona una copia igual de nivel 1, sin equipar, dentro del Muun elegido: siempre sube un nivel (100 %) hasta rango + 1 (payload 3 de S19Muun.cs, botón Subir nivel en la ventana).
+- Pendiente por falta de datos en los archivos: evolución (piedra por Muun y probabilidad), Convertidor de Energía (energía máxima), canje de Monica (MuunExchange.xml, Elbeland 24,229), el Muun siguiendo al personaje.

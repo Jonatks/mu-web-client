@@ -109,6 +109,29 @@ public sealed class S19MuunStore
         return id == 0 || Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
     }
 
+    /// <summary>
+    /// Merges the Muun <paramref name="source"/> (level 1, not equipped, alive) into <paramref name="target"/> (same item, alive, below
+    /// <paramref name="maxLevel"/>): the source is deleted and the target gains a level, in one statement. False when nothing changed.
+    /// </summary>
+    public async ValueTask<bool> MergeAsync(Guid character, int target, int source, short number, int maxLevel)
+    {
+        await using var command = await this.CommandAsync("""
+            WITH gone AS (
+                DELETE FROM mu_plugins.muun
+                WHERE id = @s AND @t <> @s AND character_id = @c AND number = @n AND level = 1 AND slot = 0 AND expires_at > now()
+                  AND EXISTS (SELECT 1 FROM mu_plugins.muun WHERE id = @t AND character_id = @c AND number = @n AND level < @max AND expires_at > now())
+                RETURNING id),
+            raised AS (UPDATE mu_plugins.muun SET level = level + 1 WHERE id = @t AND EXISTS (SELECT 1 FROM gone) RETURNING id)
+            SELECT count(*) FROM raised
+            """).ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("t", target);
+        command.Parameters.AddWithValue("s", source);
+        command.Parameters.AddWithValue("n", number);
+        command.Parameters.AddWithValue("max", maxLevel);
+        return Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
+    }
+
     private async ValueTask<NpgsqlCommand> CommandAsync(string sql)
     {
         await (this._created ??= this.CreateAsync()).ConfigureAwait(false);
@@ -306,6 +329,9 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
             case 2 when payload.Length >= 2:
                 await StoreAsync(player, character, payload.Span[1]).ConfigureAwait(false);
                 break;
+            case 3 when payload.Length >= 9:
+                await MergeAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4)), BitConverter.ToInt32(payload.Span.Slice(5, 4))).ConfigureAwait(false);
+                break;
         }
 
         await RefreshAsync(player, character).ConfigureAwait(false);
@@ -359,6 +385,26 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
         }
 
         byte[] reply = [1, result];
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+
+    /// <summary>Level up: a level 1 copy of the same Muun is spent to raise the target one level, always (100 %), up to its rank plus one.</summary>
+    private static async ValueTask MergeAsync(Player player, Character character, int target, int source)
+    {
+        byte result = 1;
+        var rows = await S19MuunStore.Instance.ListAsync(character.Id).ConfigureAwait(false);
+        var to = rows.FirstOrDefault(r => r.Id == target);
+        var from = rows.FirstOrDefault(r => r.Id == source);
+        if (to.Id != 0 && from.Id != 0 && to.Id != from.Id && to.Number == from.Number
+            && S19MuunCatalog.Muuns.TryGetValue(to.Number, out var muun) && !muun.Evolved && from.Level == 1 && from.Slot == 0)
+        {
+            var max = muun.Rank + 1;
+            result = to.Level >= max
+                ? (byte)2
+                : await S19MuunStore.Instance.MergeAsync(character.Id, target, source, to.Number, max).ConfigureAwait(false) ? (byte)0 : (byte)1;
+        }
+
+        byte[] reply = [2, result];
         await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
     }
 }

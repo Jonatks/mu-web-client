@@ -17,5 +17,9 @@ export default {
   'muun.over': 'Terminado',
   'muun.stored': 'Muun guardado en el inventario de Muun.',
   'muun.full': 'El inventario de Muun está lleno.',
+  'muun.merge': 'Subir nivel',
+  'muun.merged': 'El Muun subió un nivel.',
+  'muun.maxed': 'Ese Muun ya está en su nivel máximo.',
+  'muun.mergeRefused': 'Necesita otra copia del mismo Muun, de nivel 1 y sin equipar.',
   'muun.notMuun': 'Ese objeto no es un Muun.',
 } satisfies Partial<Record<keyof typeof en, string>>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askState, decodeState, equipRequest, storeRequest } from './wire';
+import { askState, decodeState, equipRequest, mergeRequest, storeRequest } from './wire';
 
 describe('muun wire', () => {
   it('reads the Muuns and the carried ones', () => {
@@ -19,5 +19,6 @@ describe('muun wire', () => {
     expect(Array.from(askState())).toEqual([0]);
     expect(Array.from(equipRequest(2, 265))).toEqual([1, 2, 9, 1, 0, 0]);
     expect(Array.from(storeRequest(30))).toEqual([2, 30]);
+    expect(Array.from(mergeRequest(7, 265))).toEqual([3, 7, 0, 0, 0, 9, 1, 0, 0]);
   });
 });

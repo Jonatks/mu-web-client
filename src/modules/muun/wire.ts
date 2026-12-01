@@ -2,7 +2,8 @@
  * The Season 19 Muun, on module id `muun`: the server half is `S19Muun.cs` (openmu/plugins). Out: `0` asks for the state,
  * `1, slot (1 main, 2 sub), id (4, little endian)` equips a Muun (id 0 empties the slot), `2, inventory slot` stores the Muun
  * of the inventory in the Muun inventory. In: `0, count (2)` then per Muun `id (4), number (2), level, slot, seconds left (4, signed)`,
- * then `count (1)` and per Muun in the inventory `slot, number (2)`; `1, result` of a store: 0 stored, 1 full, 2 not a Muun.
+ * then `count (1)` and per Muun in the inventory `slot, number (2)`; `1, result` of a store: 0 stored, 1 full, 2 not a Muun;
+ * `2, result` of a merge: 0 raised, 1 refused, 2 already at its top level. Out `3, target id (4), source id (4)` merges a level 1 copy into the target.
  * Muuns are items of group 15 (the Season 19 group 16, see ops/faseS/s19_remap.json).
  */
 export type MuunRow = { id: number; num: number; level: number; slot: number; seconds: number };
@@ -12,12 +13,17 @@ export const MAIN = 1;
 export const SUB = 2;
 export const STORE_OK = 0;
 export const STORE_FULL = 1;
+export const MERGE_OK = 0;
+export const MERGE_MAXED = 2;
 
 const ROW_BYTES = 12;
 
 export const askState = (): Uint8Array => Uint8Array.of(0);
 export const equipRequest = (slot: number, id: number): Uint8Array => Uint8Array.of(1, slot, id & 0xff, (id >> 8) & 0xff, (id >> 16) & 0xff, (id >>> 24) & 0xff);
 export const storeRequest = (inventorySlot: number): Uint8Array => Uint8Array.of(2, inventorySlot);
+
+export const mergeRequest = (target: number, source: number): Uint8Array =>
+  Uint8Array.of(3, target & 0xff, (target >> 8) & 0xff, (target >> 16) & 0xff, (target >>> 24) & 0xff, source & 0xff, (source >> 8) & 0xff, (source >> 16) & 0xff, (source >>> 24) & 0xff);
 
 const u16 = (b: Uint8Array, at: number): number => b[at] | (b[at + 1] << 8);
 const i32 = (b: Uint8Array, at: number): number => b[at] | (b[at + 1] << 8) | (b[at + 2] << 16) | (b[at + 3] << 24);

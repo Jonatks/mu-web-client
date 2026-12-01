@@ -15,6 +15,10 @@ const en = {
   'muun.over': 'Ended',
   'muun.stored': 'Muun stored in the Muun inventory.',
   'muun.full': 'The Muun inventory is full.',
+  'muun.merge': 'Level up',
+  'muun.merged': 'The Muun gained a level.',
+  'muun.maxed': 'That Muun is already at its top level.',
+  'muun.mergeRefused': 'It needs another copy of the same Muun, at level 1 and not equipped.',
   'muun.notMuun': 'That item is not a Muun.',
 };
 
