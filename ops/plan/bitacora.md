@@ -475,3 +475,11 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   guia de Webzen). Provisional: un fallo de mejora pierde piedras y zen y deja el nivel; el nivel pedido es nivel mas nivel maestro; el
   ataque base no sube con el nivel. Cliente: `src/modules/earring`, ventanas `earring` y `earring_button`. Prueba: `/item 12 450 5` y
   `/item 13 510` como GM. Pendiente: combinacion al siguiente nivel de pendiente (MasteryItemMix.xml), moldes, cajas y la defensa elemental.
+- Pentagramas, tanda 1 (fase S14, alcance elegido: pentagrama y errtel con bonos, sin combate elemental): 24 pentagramas (12/200 a 218,
+  306 a 308, 500, 503) y 13 errtel (12/221 a 261, 505 a 508) con `gen_items_s19.py --equipo`; catalogo de `gen_pentagram.py` en
+  `Season19/S19PentagramCatalog.cs`. `Season19/S19Pentagram.cs` (tablas `mu_plugins.pentagram` y `mu_plugins.errtel`, tope 32 de cada):
+  un pentagrama puesto (pide nivel mas nivel maestro) con un errtel de cada tipo (Ira, Bendicion, Integridad, Divinidad; Resplandor
+  bloqueado); su dano elemental cuenta como ataque y su defensa elemental como defensa. Cliente: `src/modules/pentagram`, ventanas
+  `pentagram` y `pentagram_button`. Prueba: `/item 12 215` y `/item 12 221` como GM. Pendiente (necesita el ejecutable o decidir): el
+  elemento de cada monstruo y la matriz de ventajas, las opciones de PentagramOption.xml (piden rango y nivel del errtel), subir rango y
+  nivel y quitar en Adniel, la expansion de Resplandor y cuantas ranuras trae cada pentagrama (aqui siempre cuatro).

@@ -1,0 +1,138 @@
+// The pentagram: the worn pentagram and four errtel slots on top, two lists below, inside the 190x429 item frame.
+.pentagram {
+  font-size: 11px;
+
+  .window-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: bold;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .pentagram-top {
+    position: absolute;
+    left: 12px;
+    top: 36px;
+    width: 166px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .pentagram-slot {
+    flex: none;
+    width: 64px;
+    height: 68px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+    cursor: pointer;
+  }
+
+  .pentagram-slot-name { color: #9a9a9a; line-height: 14px; font-size: 10px; }
+
+  .pentagram-slot-icon {
+    position: relative;
+    margin: 2px auto 0;
+    width: 40px;
+    height: 40px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .pentagram-errtels {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .pentagram-errtel {
+    height: 32px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .pentagram-errtel-icon {
+    position: relative;
+    margin: 0 auto;
+    width: 16px;
+    height: 16px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .pentagram-totals {
+    position: absolute;
+    left: 14px;
+    top: 108px;
+    width: 162px;
+    font-size: 10px;
+    color: #d4af37;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .pentagram-label {
+    position: absolute;
+    left: 14px;
+    color: #cfcfcf;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .pentagram-list {
+    position: absolute;
+    left: 12px;
+    width: 166px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #3a3a3a;
+  }
+
+  .pentagram-kept { top: 142px; height: 124px; }
+  .pentagram-carried { top: 318px; height: 66px; }
+
+  .pentagram-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px;
+    cursor: pointer;
+    color: #cfcfcf;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+    &.picked { background: rgba(212, 175, 55, 0.25); }
+    &.over { color: #8a6a6a; }
+  }
+
+  .pentagram-icon {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+
+    .item-icon { max-width: 100%; max-height: 100%; }
+  }
+
+  .pentagram-text { flex: 1; min-width: 0; line-height: 1.2; }
+  .pentagram-meta { color: #9a9a9a; }
+  .pentagram-empty { padding: 8px; color: #999; text-align: center; }
+
+  .pentagram-buttons {
+    position: absolute;
+    left: 40px;
+    top: 272px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .pentagram-store {
+    position: absolute;
+    left: 68px;
+    top: 392px;
+  }
+}
