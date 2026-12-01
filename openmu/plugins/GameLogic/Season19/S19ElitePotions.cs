@@ -15,7 +15,7 @@ using MUnique.OpenMU.PlugIns;
 /// The 100 % is what the public item guides say; the server files do not carry it. The Medium Elite Healing Potion (14/94) has no
 /// published value and is not here.
 /// </summary>
-public abstract class S19ElitePotionConsumeHandler : RecoverConsumeHandlerPlugIn, IItemConsumeHandlerPlugIn
+public abstract class S19ElitePotionConsumeHandler : RecoverConsumeHandlerPlugIn
 {
     /// <inheritdoc />
     public sealed override object CreateDefaultConfig() => new RecoverConsumeHandlerConfiguration
