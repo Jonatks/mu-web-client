@@ -511,3 +511,10 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   (recuperan el 100 % del maximo de golpe, con la espera de 0,5 s de toda pocion de OpenMU). El 100 % sale de las guias publicas (muonlinefanz), no
   de los archivos del servidor. Se venden en la In-Game Shop (paquetes 21 a 23, 100 por compra, `tienda/s16_elite_tienda.sql` en mu-assets).
 - Fuera: la Medium Elite Healing Potion (14/94): ninguna fuente dice cuanto cura.
+
+## Elixires (fase S16)
+- 14/78 a 14/82 (Strength, Agility, Health, Energy, Control): `BuffTemplate.xml` buffs 50 a 54, efectos 9 a 13 = +50 al stat, 864000 s (10 dias). `gen_cash_items.py <Data> <salida> elixir`
+  escribe solo ellos (`s19_elixires.sql` en mu-assets): suman al atributo Total del stat. Se beben del inventario con `Season19/S19Elixirs.cs`; el tiempo va al almacen de buffs
+  de la tienda (`CashShopBuffStore`) y el buff vuelve a correr al entrar al mundo. Uno que ya corre no se bebe de nuevo.
+- Provisional: los cinco comparten el grupo 26 en `BuffTemplate`; aqui cada uno tiene su SubType (su numero) para que sumen. El dato no dice si el original los deja sumar.
+- Solo salen de la Boss Battle Bonus Box (`ItemBag`); no hay producto de tienda. Apilan 50, no se tiran ni se comercian (`ItemList`). Prueba: `/item 14 78` y beberlo.
