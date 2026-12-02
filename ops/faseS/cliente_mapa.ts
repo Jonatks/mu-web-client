@@ -53,6 +53,8 @@ export function writeMoveList(moves: readonly Move[]): Uint8Array {
 export function setGates(file: Uint8Array, gates: readonly GateRow[]): Uint8Array {
   const out = file.slice();
   for (const g of gates) {
+    // gate.bmd of the web client holds `MAX_GATES` 512 records; the Season 19 gates 512 and up (Deep Dungeon on) have no room.
+    if ((g.n + 1) * GATE > out.length) continue;
     const rec = new Uint8Array(GATE);
     const d = new DataView(rec.buffer);
     rec.set([g.flag, g.map, g.x1, g.y1, g.x2, g.y2]);
