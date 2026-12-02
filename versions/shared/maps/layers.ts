@@ -45,6 +45,7 @@ import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
 import { narsLayer } from './nars';
 import { deepDungeon5Layer } from './deepdungeon5';
+import { fereaLayer } from './ferea';
 
 /**
  * Every map the client can load. The only place maps are enumerated: no
@@ -98,4 +99,5 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   deepDungeon2Layer,
   narsLayer,
   deepDungeon5Layer,
+  fereaLayer,
 ];

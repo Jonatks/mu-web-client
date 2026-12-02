@@ -161,6 +161,8 @@ export enum ENUM_WORLD {
   /** Deep Dungeon 2 (Season 15, `World118`). Season 19 art (versions/shared/maps/deepdungeon2). */
   /** Nars (Season 14, `World111`). Season 19 art (versions/shared/maps/nars). */
   WD_110NARS = 110,
+  /** Ferea (Season 19 art, versions/shared/maps/ferea). */
+  WD_112FEREA = 112,
   WD_117DEEPDUNGEON2 = 117,
   /** Deep Dungeon 5 (Season 15, `World121`). Season 19 art (versions/shared/maps/deepdungeon5). */
   WD_120DEEPDUNGEON5 = 120,

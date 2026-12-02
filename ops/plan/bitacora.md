@@ -566,3 +566,6 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 
 ## Nars (mapa 110, fase S21)
 - World111/Object111 (152 modelos), monstruos 713 a 716 (Monster274 a 277), 209 apariciones, 14 pasajes con Acheron (todos caben en gate.bmd). Al morir vuelve a Acheron (puerta 417). Sin sonido propio en el cliente S19.
+
+## Ferea (mapa 112, fase S21)
+- World113/Object113 (163 modelos), monstruos 730 a 732 y 735 a 738 (Monster286 a 288 y 291), 401 apariciones, 11 pasajes. /move con 400 de nivel. Sin sonido propio en el cliente S19.
