@@ -166,6 +166,12 @@ export enum ENUM_WORLD {
   WD_117DEEPDUNGEON2 = 117,
   /** Deep Dungeon 5 (Season 15, `World121`). Season 19 art (versions/shared/maps/deepdungeon5). */
   WD_120DEEPDUNGEON5 = 120,
+  /** Abyss of Atlans 2 (Season 19 art, versions/shared/maps/abyssofatlans2). */
+  WD_129ABYSSOFATLANS2 = 129,
+  /** Abyss of Atlans 1 (Season 19 art, versions/shared/maps/abyssofatlans1). */
+  WD_128ABYSSOFATLANS1 = 128,
+  /** Swamp of Darkness (Season 19 art, versions/shared/maps/swampofdarkness). */
+  WD_122SWAMPOFDARKNESS = 122,
   NUM_WD,
 }
 

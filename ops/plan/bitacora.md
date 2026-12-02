@@ -569,3 +569,6 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 
 ## Ferea (mapa 112, fase S21)
 - World113/Object113 (163 modelos), monstruos 730 a 732 y 735 a 738 (Monster286 a 288 y 291), 401 apariciones, 11 pasajes. /move con 400 de nivel. Sin sonido propio en el cliente S19.
+
+## Swamp of Darkness y Abyss of Atlans 1 y 2 (mapas 122, 128, 129, fase S21)
+- 122 (World123/Object123, 152 modelos, monstruos 786 a 789 = Monster324 a 327, 190 apariciones, 24 pasajes). 128 (World129, monstruos 832 y 833 = Monster349 y 350, 200 apariciones) y 129 (World130 sin objetos, monstruos 834 y 835 = Monster351 y 352, 205 apariciones). Cada uno con su /move.

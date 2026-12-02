@@ -45,6 +45,9 @@ import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
 import { narsLayer } from './nars';
 import { deepDungeon5Layer } from './deepdungeon5';
+import { abyssofatlans2Layer } from './abyssofatlans2';
+import { abyssofatlans1Layer } from './abyssofatlans1';
+import { swampofdarknessLayer } from './swampofdarkness';
 import { fereaLayer } from './ferea';
 
 /**
@@ -100,4 +103,7 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   narsLayer,
   deepDungeon5Layer,
   fereaLayer,
+  swampofdarknessLayer,
+  abyssofatlans1Layer,
+  abyssofatlans2Layer,
 ];
