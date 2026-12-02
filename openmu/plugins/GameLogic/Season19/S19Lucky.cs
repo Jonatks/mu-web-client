@@ -202,6 +202,9 @@ public class S19LuckyWearPlugIn : IPeriodicTaskPlugIn
 
     private readonly ConditionalWeakTable<Item, StrongBox<DateTime>> _due = new();
 
+    /// <summary>Initializes a new instance of the <see cref="S19LuckyWearPlugIn"/> class; the fork's hits don't wear a Lucky Item (patch 0010).</summary>
+    public S19LuckyWearPlugIn() => ItemHooks.NoHitWear = item => item.Definition is { } d && S19LuckyCatalog.IsLucky(d.Group, d.Number);
+
     /// <inheritdoc />
     public async ValueTask ExecuteTaskAsync(GameContext gameContext)
     {

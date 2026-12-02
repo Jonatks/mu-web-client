@@ -535,3 +535,6 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 ## Master Seal of Wealth (fase S17)
 - 13/94 (buff 102 de BuffTemplate: EXP +100%, objetos +50%, 30 min) con el mismo SubType 61 del Seal of Wealth. Producto de periodo del paquete 6 de la tienda (12 h, 1 y 3 dias), ahora enlazado a su objeto y a la venta. Plugin `MasterSealOfWealthDeliveryPlugIn`, SQL `s19_master_seal.sql` en mu-assets.
 - Sin datos y sin hacer: Party EXP Scroll y las auras de AG y SD (13/103-105: los valores 10, 1 y 10 no dicen su unidad), Talisman of Ascension III (13/179: duracion 0, no dice como termina), Dark Transformation Ring, Conqueror's Badge, Garuda's Feather, Golden Crest y los dos Panda Ring.
+
+## Lucky Items: sin desgaste por golpes (fase S18)
+- Parche 0010 del fork (`ItemHooks.NoHitWear`, version 0.10.1-mu11) y el plugin S19Lucky lo llena con el catalogo Lucky: un golpe recibido ya no gasta estas piezas, solo el tiempo (1 cada 40 minutos). Orden: base_openmu 0.10.1-mu11 y despues desplegar_plugins.
