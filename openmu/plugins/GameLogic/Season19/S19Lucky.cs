@@ -28,7 +28,7 @@ public abstract class S19LuckyTicketConsumeHandler : BaseConsumeHandlerPlugIn
     public override async ValueTask<bool> ConsumeItemAsync(Player player, Item item, Item? targetItem, FruitUsage fruitUsage)
     {
         if (!this.CheckPreconditions(player, item) || player.SelectedCharacter?.CharacterClass is not { } characterClass
-            || !S19LuckyCatalog.Tickets.TryGetValue(this.Key.Number, out var ticket))
+            || !S19LuckyCatalog.Tickets.TryGetValue(this.Key.Number ?? 0, out var ticket))
         {
             return false;
         }
