@@ -7,6 +7,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MONSTERS = os.path.join(ROOT, 'versions/shared/monsters')
 # Object.Scale por numero, cuando el modelo a 1.0 no queda del tamano del personaje (mirado en el juego).
 SCALE = {}
+# Modelos con nombre propio (Monster/<nombre>.bmd): no tienen numero, asi que toman un tipo propio desde 500 y el archivo
+# se guarda como Monster<tipo+1>.glb (el cliente arma el nombre asi). Un tipo por modelo.
+NAMED = {'DarkSkeletonWarrior': 500, 'DarkSkeletonArcher': 501, 'DarkSkeletonWarriorGeneral': 502}
 CONF = {'alta': 'high', 'media': 'medium', 'baja': 'low'}
 
 
@@ -46,7 +49,10 @@ def main():
         if os.path.exists(folder):
             print('ya existe', folder); continue
         model = row['modelo']
-        if model.startswith('s6:'):
+        if (m := re.fullmatch(r'Monster/(\w+)\.bmd', model)) and m.group(1) in NAMED:
+            draw = f'  model: {{ type: {NAMED[m.group(1)]}, scale: {SCALE.get(i, 1)} }},\n'
+            src_note = f'Data/{model} (file Monster{NAMED[m.group(1)] + 1}.glb)'
+        elif model.startswith('s6:'):
             t, s = s6_type(int(model[3:]))
             draw = f'  model: {{ type: {t}, scale: {SCALE.get(i, s)} }},\n'
             src_note = f'the model of Season 6 monster {model[3:]}'

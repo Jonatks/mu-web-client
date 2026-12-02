@@ -166,6 +166,18 @@ export enum ENUM_WORLD {
   WD_117DEEPDUNGEON2 = 117,
   /** Deep Dungeon 5 (Season 15, `World121`). Season 19 art (versions/shared/maps/deepdungeon5). */
   WD_120DEEPDUNGEON5 = 120,
+  /** Abyss of Atlans 3 (Season 19 art, versions/shared/maps/abyssofatlans3). */
+  WD_130ABYSSOFATLANS3 = 130,
+  /** Deep Dungeon 4 (Season 19 art, versions/shared/maps/deepdungeon4). */
+  WD_119DEEPDUNGEON4 = 119,
+  /** Deep Dungeon 3 (Season 19 art, versions/shared/maps/deepdungeon3). */
+  WD_118DEEPDUNGEON3 = 118,
+  /** Deep Dungeon 1 (Season 19 art, versions/shared/maps/deepdungeon1). */
+  WD_116DEEPDUNGEON1 = 116,
+  /** Nixies Lake (Season 19 art, versions/shared/maps/nixieslake). */
+  WD_113NIXIESLAKE = 113,
+  /** Uruk Mountain 1 (Season 19 art, versions/shared/maps/urukmountain1). */
+  WD_100URUKMOUNTAIN1 = 100,
   /** Abyss of Atlans 2 (Season 19 art, versions/shared/maps/abyssofatlans2). */
   WD_129ABYSSOFATLANS2 = 129,
   /** Abyss of Atlans 1 (Season 19 art, versions/shared/maps/abyssofatlans1). */

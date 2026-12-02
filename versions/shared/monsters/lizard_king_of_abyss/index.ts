@@ -1,0 +1,9 @@
+import { defineMonster } from '@/controllers/monsters';
+
+export default defineMonster({
+  Numb: 837,
+  Name: 'Lizard King of Abyss',
+  // Season 19 (MonsterList 837): Data/Monster/Monster354.bmd, ops/s19/monster_models.tsv (high).
+  model: { type: 353, scale: 1 },
+  maxHealth: 1830000,
+});

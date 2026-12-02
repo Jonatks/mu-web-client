@@ -572,3 +572,7 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 
 ## Swamp of Darkness y Abyss of Atlans 1 y 2 (mapas 122, 128, 129, fase S21)
 - 122 (World123/Object123, 152 modelos, monstruos 786 a 789 = Monster324 a 327, 190 apariciones, 24 pasajes). 128 (World129, monstruos 832 y 833 = Monster349 y 350, 200 apariciones) y 129 (World130 sin objetos, monstruos 834 y 835 = Monster351 y 352, 205 apariciones). Cada uno con su /move.
+
+## Uruk Mountain 1, Nixies Lake, Deep Dungeon 1, 3 y 4, Abyss of Atlans 3 (mapas 100, 113, 116, 118, 119, 130, fase S21)
+- 100: World101, monstruos 670 a 673 (Monster260 a 263), 223 apariciones, 10 pasajes con Acheron, sin /move. 113: World114, 743 a 745 y el NPC 748 (SpiritNixie), 290. 116, 118, 119: World117/119/120, 166, 174 y 174 apariciones; sus esqueletos tienen modelo con nombre (DarkSkeletonWarrior, Archer, WarriorGeneral): toman los tipos 500 a 502 y el glb se guarda como Monster501 a 503. 130: World131, 836 a 840 y la bandera de zona elite (obj_flag), 261.
+- La Flame Trap (689) no tiene modelo identificado: se spawnea sin definicion de cliente (no se dibuja).

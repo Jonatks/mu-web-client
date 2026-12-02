@@ -45,6 +45,12 @@ import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
 import { narsLayer } from './nars';
 import { deepDungeon5Layer } from './deepdungeon5';
+import { abyssofatlans3Layer } from './abyssofatlans3';
+import { deepdungeon4Layer } from './deepdungeon4';
+import { deepdungeon3Layer } from './deepdungeon3';
+import { deepdungeon1Layer } from './deepdungeon1';
+import { nixieslakeLayer } from './nixieslake';
+import { urukmountain1Layer } from './urukmountain1';
 import { abyssofatlans2Layer } from './abyssofatlans2';
 import { abyssofatlans1Layer } from './abyssofatlans1';
 import { swampofdarknessLayer } from './swampofdarkness';
@@ -106,4 +112,10 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   swampofdarknessLayer,
   abyssofatlans1Layer,
   abyssofatlans2Layer,
+  urukmountain1Layer,
+  nixieslakeLayer,
+  deepdungeon1Layer,
+  deepdungeon3Layer,
+  deepdungeon4Layer,
+  abyssofatlans3Layer,
 ];
