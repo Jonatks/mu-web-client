@@ -561,5 +561,5 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 - Sin sonido propio en el cliente S19. Los pasajes a Deep Dungeon 1 y 3 se agregarán cuando esos mapas existan; mientras tanto se entra con /move (770 de nivel, 50000 zen).
 
 ## Deep Dungeon 5 (mapa 120, fase S21)
-- Mismo camino que Deep Dungeon 2: World121/Object121, monstruos 775 a 778 (Monster320 a 323), 185 apariciones, /move con 770 de nivel. `bons` y `deep_wall01` salen de Object2 y varias texturas de monstruo (`npc_a_*`, baron, boss, wizard_*) del cliente S19; el script que las busca por nombre en el zip es provisional (`/tmp/fixtex.py`, no se guardó).
+- Mismo camino que Deep Dungeon 2: World121/Object121, monstruos 775 a 778 (Monster320 a 323), 185 apariciones, /move con 770 de nivel. `bons` y `deep_wall01` salen de Object2 y varias texturas de monstruo (`npc_a_*`, baron, boss, wizard_*) del cliente S19; las busca `ops/faseS/buscar_texturas.py`.
 - Orden en la VM: `aplicar_s12` (pruebas, luego PROD), `publicar_cliente` y después `copiar_assets_s19`, nunca a la vez; reiniciar OpenMU al final.
