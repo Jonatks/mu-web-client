@@ -43,6 +43,7 @@ import { karutan2Layer } from './karutan2';
 import { acheronLayer } from './acheron';
 import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
+import { deepDungeon5Layer } from './deepdungeon5';
 
 /**
  * Every map the client can load. The only place maps are enumerated: no
@@ -94,4 +95,5 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   acheronLayer,
   debenterLayer,
   deepDungeon2Layer,
+  deepDungeon5Layer,
 ];

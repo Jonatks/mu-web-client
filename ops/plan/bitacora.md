@@ -559,3 +559,7 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 - Terreno y objetos de World118/Object118 con `stage_client_s19.py`; `bons` y `deep_wall01` no están en Object118: se copiaron de Object2. Las texturas de los monstruos (ogre, eagle) se tomaron del cliente S19 sin cambios.
 - `gen_mapa_nuevo.py` ahora acepta los Spot tipo 4 "Elemental Monster Spawn" de los mapas nuevos (son sus monstruos normales): 171 apariciones. El elemento de cada aparición sigue sin llegar al cliente.
 - Sin sonido propio en el cliente S19. Los pasajes a Deep Dungeon 1 y 3 se agregarán cuando esos mapas existan; mientras tanto se entra con /move (770 de nivel, 50000 zen).
+
+## Deep Dungeon 5 (mapa 120, fase S21)
+- Mismo camino que Deep Dungeon 2: World121/Object121, monstruos 775 a 778 (Monster320 a 323), 185 apariciones, /move con 770 de nivel. `bons` y `deep_wall01` salen de Object2 y varias texturas de monstruo (`npc_a_*`, baron, boss, wizard_*) del cliente S19; el script que las busca por nombre en el zip es provisional (`/tmp/fixtex.py`, no se guardó).
+- Orden en la VM: `aplicar_s12` (pruebas, luego PROD), `publicar_cliente` y después `copiar_assets_s19`, nunca a la vez; reiniciar OpenMU al final.
