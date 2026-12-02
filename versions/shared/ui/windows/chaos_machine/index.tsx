@@ -90,6 +90,7 @@ const TITLE: Readonly<Record<number, TextKey>> = {
   [MIX_TYPE.seedSphere]: 'chaos.assembly',
   [MIX_TYPE.attachSocket]: 'chaos.application',
   [MIX_TYPE.detachSocket]: 'chaos.destruction',
+  [MIX_TYPE.luckyRefine]: 'chaos.luckyRefine',
 };
 const titleOf = (type: number) => t(TITLE[type] ?? 'chaos.regular');
 
@@ -232,6 +233,17 @@ const CardText = observer(() => (
     </div>
     {(['chaosCard.once', 'chaosCard.space', 'chaosCard.special'] as const).map((key, i) => (
       <div key={key} className="chaos-line chaos-card-note" style={{ left: TEXT_X - 10, width: 200, top: CARD_TEXT_Y + (6 + i) * CARD_TEXT_LINE }}>
+        {t(key)}
+      </div>
+    ))}
+  </>
+));
+
+/** David's Lucky Item refinery: what goes in, what comes out and what is lost on a failure. */
+const LuckyText = observer(() => (
+  <>
+    {(['chaos.luckyStone1', 'chaos.luckyStone2', 'chaos.luckyDisappear'] as const).map((key, i) => (
+      <div key={key} className="chaos-line chaos-card-note" style={{ left: TEXT_X - 10, width: 200, top: CARD_TEXT_Y + (4 + i * 2) * CARD_TEXT_LINE }}>
         {t(key)}
       </div>
     ))}
@@ -427,6 +439,7 @@ export const ChaosMachine = observer(() => {
   const picked = Bag.pickedItem;
   const type = Economy.mixInventoryType;
   const card = type === MIX_TYPE.chaosCard;
+  const lucky = type === MIX_TYPE.luckyRefine;
   const goblin = isGoblin(type);
   const title = titleOf(type);
   // MIX_FINISHED: only the title (and tax) stay up (`RenderFrame` returns early).
@@ -454,8 +467,9 @@ export const ChaosMachine = observer(() => {
           onClick={() => Economy.closeMix()}
         />
 
-        {!finished && !Economy.mixMenuOpen && <RecipeText check={Economy.mixCheck} type={type} />}
+        {!finished && !lucky && !Economy.mixMenuOpen && <RecipeText check={Economy.mixCheck} type={type} />}
         {card && <CardText />}
+        {lucky && !finished && <LuckyText />}
         {isSocketTray(type) && <SocketList type={type} />}
 
         <ItemGrid
@@ -483,7 +497,7 @@ export const ChaosMachine = observer(() => {
             disabled={Economy.mixPending || finished}
             onClick={() => Economy.mix()}
           >
-            <span className="button-tooltip">{type >= MIX_TYPE.extractSeed ? title : t(MIX_TOOLTIP)}</span>
+            <span className="button-tooltip">{type >= MIX_TYPE.extractSeed ? (lucky ? t('chaos.refine') : title) : t(MIX_TOOLTIP)}</span>
           </MuButton>
         </div>
       </MuItemWindow>

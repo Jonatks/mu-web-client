@@ -39,6 +39,12 @@ export const PET_TRAINER_WIRE_STORAGE = 5;
  */
 export const SEED_WIRE_STORAGES: readonly number[] = [11, 12, 13, 14];
 
+/**
+ * OpenMU `Storages.LuckyItemRefinery` (16): David's Lucky Item refinery tray, the chaos machine's
+ * grid here like the card one.
+ */
+export const LUCKY_REFINE_WIRE_STORAGE = 16;
+
 /** `COLUMN_*_INVENTORY` / `ROW_*_INVENTORY` (_define.h:150-155). */
 export const VAULT_COLUMNS = InventoryConstants.RowSize;
 export const VAULT_ROWS = InventoryConstants.WarehouseRows;

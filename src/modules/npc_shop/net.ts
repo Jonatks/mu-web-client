@@ -50,6 +50,11 @@ export function installNet(): void {
         Merchant.dropNpcTalk();
         Economy.openMix('petTrainer');
         break;
+      // David's Lucky Item refinery.
+      case NpcWindowResponseNpcWindowEnum.CombineLuckyItem:
+        Merchant.dropNpcTalk();
+        Economy.openMix('lucky');
+        break;
       case NpcWindowResponseNpcWindowEnum.ChaosCardCombination:
         Merchant.dropNpcTalk();
         Economy.openMix('chaosCard');

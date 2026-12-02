@@ -19,6 +19,7 @@ import { checkMix, isMixSource, recipeNameLines, type MixCheck } from '../chaos_
 import { socketsOf } from '@/controllers/item_rules';
 import {
   CHAOS_CARD_WIRE_STORAGE,
+  LUCKY_REFINE_WIRE_STORAGE,
   PET_TRAINER_WIRE_STORAGE,
   SEED_WIRE_STORAGES,
   MIX_SLOTS,
@@ -99,11 +100,17 @@ export const MIX_TYPE = {
   seedSphere: 11,
   attachSocket: 12,
   detachSocket: 13,
+  /** David's Lucky Item refinery (S19 server only, no `Mix.bmd` list). */
+  luckyRefine: 14,
 } as const;
+
+/** The `ItemCrafting` number of David's refinery (`s19_lucky_refine.sql`). */
+export const LUCKY_REFINE_MIX_ID = 52;
 
 /** `GetMixStorageType` (MixMgr.cpp:1153-1186): the storage byte a tray moves items under; 3 otherwise. */
 const MIX_STORAGE: Readonly<Record<number, number>> = {
   [MIX_TYPE.chaosCard]: CHAOS_CARD_WIRE_STORAGE,
+  [MIX_TYPE.luckyRefine]: LUCKY_REFINE_WIRE_STORAGE,
   [MIX_TYPE.trainer]: PET_TRAINER_WIRE_STORAGE,
   [MIX_TYPE.extractSeed]: SEED_WIRE_STORAGES[0],
   [MIX_TYPE.seedSphere]: SEED_WIRE_STORAGES[1],
@@ -112,6 +119,15 @@ const MIX_STORAGE: Readonly<Record<number, number>> = {
 };
 
 /** `GetSeedShpereSeedID` (SocketSystem.cpp:80-112): a seed sphere's seed, its kind's first seed plus its level. */
+/**
+ * The Lucky pieces David refines (`S19LuckyCatalog`): armor groups 7-11, numbers 62-72 and the later
+ * class sets.
+ */
+const LUCKY_NUMBERS = new Set([62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 96, 97, 124, 125, 186, 187, 218, 219, 249, 250, 267, 268, 315, 316]);
+export function isLuckyPiece(item: Item): boolean {
+  return item.group >= 7 && item.group <= 11 && LUCKY_NUMBERS.has(item.num);
+}
+
 const SPHERE_FIRST_SEED = [0, 10, 16, 21, 29, 34];
 function sphereSeed(item: Item): number | null {
   if (item.group !== 12 || item.num < 100 || item.num > 129) return null;
@@ -539,8 +555,16 @@ export const Economy = new (class _Economy {
   // =========================================================================
 
   /** `NpcWindowResponse(ChaosMachine / ChaosCardCombination)` → `OpeningProcess`. */
-  openMix(kind: 'chaosMachine' | 'chaosCard' | 'petTrainer' = 'chaosMachine'): void {
-    this.openTray(kind === 'chaosCard' ? MIX_TYPE.chaosCard : kind === 'petTrainer' ? MIX_TYPE.trainer : MIX_TYPE.regular);
+  openMix(kind: 'chaosMachine' | 'chaosCard' | 'petTrainer' | 'lucky' = 'chaosMachine'): void {
+    this.openTray(
+      kind === 'chaosCard'
+        ? MIX_TYPE.chaosCard
+        : kind === 'petTrainer'
+          ? MIX_TYPE.trainer
+          : kind === 'lucky'
+            ? MIX_TYPE.luckyRefine
+            : MIX_TYPE.regular
+    );
   }
 
   /** `SetMixType` + `Show(INTERFACE_MIXINVENTORY)` + `OpeningProcess` (NewUIMixInventory.cpp:118-128). */
@@ -613,6 +637,7 @@ export const Economy = new (class _Economy {
    */
   mixAccepts(item: Item): boolean {
     if (this.mixResult || this.mixPending) return false;
+    if (this.mixInventoryType === MIX_TYPE.luckyRefine) return isLuckyPiece(item) && !this.mixItems.some(Boolean);
     return isMixSource(mixRecipes()?.[this.mixInventoryType] ?? [], item, this.mixCheck);
   }
 
@@ -685,6 +710,17 @@ export const Economy = new (class _Economy {
 
     if (Session.isOffline) {
       addNotification(t('notify.chaosNeedsServer'), 'info');
+      return;
+    }
+
+    if (this.mixInventoryType === MIX_TYPE.luckyRefine) {
+      // One Lucky piece, and the server does the rest (S19LuckyRefineCrafting).
+      const pieces = this.mixItems.filter(Boolean);
+      if (pieces.length !== 1 || !isLuckyPiece(pieces[0]!)) {
+        Social.errorMessage(t('chaos.luckyOnePiece'));
+        return;
+      }
+      MsgBox.popUpMsgWin(MsgWinCode.ConfirmMix, t('chaos.luckyRefine'), () => this.sendMix(LUCKY_REFINE_MIX_ID, 0));
       return;
     }
 
