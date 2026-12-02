@@ -142,7 +142,7 @@ public abstract class S19ItemBoxConsumeHandler : BaseConsumeHandlerPlugIn
         }
     }
 
-    private static async ValueTask GiveAsync(Player player, Item created)
+    internal static async ValueTask GiveAsync(Player player, Item created)
     {
         if (player.Inventory is { } inventory && inventory.CheckInvSpace(created) is { } slot
             && await inventory.AddItemAsync(slot, created).ConfigureAwait(false) && inventory.GetItem(slot) is { } added)

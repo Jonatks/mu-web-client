@@ -518,3 +518,16 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   de la tienda (`CashShopBuffStore`) y el buff vuelve a correr al entrar al mundo. Uno que ya corre no se bebe de nuevo.
 - Provisional: los cinco comparten el grupo 26 en `BuffTemplate`; aqui cada uno tiene su SubType (su numero) para que sumen. El dato no dice si el original los deja sumar.
 - Solo salen de la Boss Battle Bonus Box (`ItemBag`); no hay producto de tienda. Apilan 50, no se tiran ni se comercian (`ItemList`). Prueba: `/item 14 78` y beberlo.
+
+## Lucky Items (fase S16)
+- Datos: `Mix/MixLuckyTemplate.xml` (10 tickets 13/135-144, 123 piezas, `Duration` 3600 sin explicar), `ItemList.xml`, `ItemSetType.xml` / `ItemSetOption.xml` (ids ancient 39 a 49).
+  El servidor solo tiene 7 clases: se importan 53 de las 123 piezas (las de Grow Lancer, Rune Wizard, Slayer, Gun Crusher, Light Wizard, Lemuria Mage, Illusion Knight y Alchemist esperan a esas clases).
+- `ops/faseS/gen_lucky.py` clona la armadura S6 de la clase (como Bloodangel) con la defensa, tamano y permisos del S19 y escribe items, sets (`lucky_sets.json`), el catalogo
+  `S19LuckyCatalog.cs` y los defineItem. Tickets y Jewel of Extension/Elevation van con `gen_items_s19.py`. Sets: `gen_lucky_sets.ts` (reusa gen_mastery_sets.ts; ids 0x8f en adelante, cliente 132 a 142).
+  Aplicar: accion `aplicar_s16` (probe sin args, produccion con `PROD=1`; escribe tambien los archivos de sets del cliente, `.bak16`).
+- Bonos de set: los de ItemSetOption (2 piezas vida, 3 habilidad o defensa, 4 defensa o doble, 5 el resto); coinciden con la guia de muonlinefanz. Stat del bono de pieza ancient por clase: provisional (DK/MG fuerza, DW/Sum/DL energia, Elf agilidad, RF vitalidad).
+- `Season19/S19Lucky.cs`: el ticket se usa desde el inventario (el original lo canjea con David en Elbeland): da una pieza al azar de su ranura que la clase puede llevar, con el bono ancient del set,
+  nivel 0 y durabilidad completa. La Jewel of Extension soltada sobre una pieza la deja al 100 % (si no esta en 0); cada pieza puesta pierde 1 de durabilidad cada 40 minutos (se cuenta desde que
+  el servidor la ve puesta). Sin dato y sin hacer: nivel al azar y opciones extra (Jewel of Life, suerte), la Jewel of Elevation (ninguna fuente dice que hace), refinar un Lucky Item en
+  Jewel of Extension (60 % con durabilidad completa, 10 % si no; necesita la ventana de David) y que el desgaste por golpes no toque estas piezas.
+- Los tickets salen de las cajas de Imperial Fortress, Golden Chest y Dungeon Race (`ItemBag`), que ya abre `S19ItemBox`; no hay producto de tienda.
