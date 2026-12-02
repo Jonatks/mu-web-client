@@ -1,0 +1,28 @@
+diff --git a/src/GameLogic/ItemHooks.cs b/src/GameLogic/ItemHooks.cs
+index 324d666..ff9374f 100644
+--- a/src/GameLogic/ItemHooks.cs
++++ b/src/GameLogic/ItemHooks.cs
+@@ -14,4 +14,10 @@ public static class ItemHooks
+     /// as a pet it doesn't lose durability ("Pets purchased from the Cash Item Shop do not lose HP").
+     /// </summary>
+     public static Func<Item, bool>? IsPeriodItem { get; set; }
++
++    /// <summary>
++    /// Gets or sets the check of an equipped defensive item that doesn't lose durability when its owner is hit (the Lucky
++    /// items of the Season 19 only wear out with time).
++    /// </summary>
++    public static Func<Item, bool>? NoHitWear { get; set; }
+ }
+diff --git a/src/GameLogic/Player.cs b/src/GameLogic/Player.cs
+index bd0459e..e482a5b 100644
+--- a/src/GameLogic/Player.cs
++++ b/src/GameLogic/Player.cs
+@@ -2281,7 +2281,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
+ 
+     private async ValueTask DecreaseDefenseItemDurabilityAsync(Item targetItem, float damage)
+     {
+-        if (targetItem.Durability == 0 || this.Attributes is not { } attributes)
++        if (targetItem.Durability == 0 || ItemHooks.NoHitWear?.Invoke(targetItem) == true || this.Attributes is not { } attributes)
+         {
+             return;
+         }

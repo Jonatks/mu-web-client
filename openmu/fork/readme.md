@@ -15,6 +15,7 @@ VERSION                 nombre de nuestra version (0.10.1-mu10); subirlo al camb
 0007-objetos-de-periodo.patch   ItemHooks: objetos que vencen (sin comercio, venta ni desgaste de mascota)
 0008-bit-de-periodo.patch   el objeto serializado lleva el bit de periodo (byte 5, 0x02) para el cliente
 0009-recompensas-de-minijuegos.patch   MiniGameHooks: un plugin recibe los objetos de recompensa de los eventos
+0010-sin-desgaste-por-golpe.patch   ItemHooks.NoHitWear: objetos de defensa que no se gastan cuando golpean al personaje
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -72,3 +73,8 @@ llega aparte, en D2 12 (plugin CashShopPeriodItems). Vacio el gancho, el byte qu
 En el S19 los premios de Blood Castle, Chaos Castle, Devil Square y los demas eventos van al Gremory Case y no al inventario ni
 al suelo. `MiniGameRewardService.GiveItemRewardAsync` los daba directo. `MiniGameHooks.RewardItem` recibe el jugador, el objeto
 generado y el minijuego, y devuelve true cuando se lo quedo (el plugin S19Gremory). Vacio, OpenMU queda igual.
+
+## 0010: objetos que no se gastan con los golpes
+Los Lucky Items del S19 solo pierden durabilidad con el tiempo (1 cada 40 minutos puestos, plugin S19Lucky). OpenMU gasta una
+armadura puesta al azar en cada golpe recibido (`DecreaseDefenseItemDurabilityAsync`). `ItemHooks.NoHitWear` marca los que no
+se gastan; el plugin S19Lucky lo llena con el catalogo Lucky. Vacio, OpenMU queda igual.
