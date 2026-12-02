@@ -50,6 +50,7 @@ export const GM_MAPS: readonly GmMap[] = [
   { number: 81, name: 'Karutan 2', kind: 'field' },
   { number: 91, name: 'Acheron', kind: 'field' },
   { number: 95, name: 'Debenter', kind: 'field' },
+  { number: 110, name: 'Nars', kind: 'field' },
   { number: 117, name: 'Deep Dungeon 2', kind: 'field' },
   { number: 120, name: 'Deep Dungeon 5', kind: 'field' },
 

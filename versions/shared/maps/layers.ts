@@ -43,6 +43,7 @@ import { karutan2Layer } from './karutan2';
 import { acheronLayer } from './acheron';
 import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
+import { narsLayer } from './nars';
 import { deepDungeon5Layer } from './deepdungeon5';
 
 /**
@@ -95,5 +96,6 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   acheronLayer,
   debenterLayer,
   deepDungeon2Layer,
+  narsLayer,
   deepDungeon5Layer,
 ];
