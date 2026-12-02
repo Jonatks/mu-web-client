@@ -37,22 +37,23 @@ const hex = (n: number, w = 4) => n.toString(16).padStart(w, '0');
 const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const STAT_ATTR = { str: 'Total Strength', agi: 'Total Agility', ene: 'Total Energy', vit: 'Total Vitality' };
 
-function sql(sets: SetS19[]): string {
+/** `firstHi` y `firstNumber`: donde empiezan los ids del servidor y los numeros del cliente (los Lucky siguen a los Mastery). */
+export function sql(sets: SetS19[], firstHi = FIRST_HI, firstNumber = FIRST_NUMBER, label = 'Mastery (Darkangel a Lightning)', file = 's10_sets.sql', after = 's10_mastery.sql'): string {
   const bloodSql = readFileSync(join(import.meta.dir, '../bloodangel/sets.sql'), 'utf8');
   const fn = bloodSql.slice(bloodSql.indexOf('CREATE FUNCTION'), bloodSql.indexOf('DO $$'));
-  const his = sets.map((_, i) => `'${hex(FIRST_HI + i)}'`).join(',');
+  const his = sets.map((_, i) => `'${hex(firstHi + i)}'`).join(',');
   const body = sets.map((s, i) => {
     const opts = [...s.tiers.flat(), ...s.full].flatMap(([c, v]) => serverAttrs(c, v));
-    return `  -- ${s.name} (S19 ${s.s19}, cliente ${FIRST_NUMBER + i})\n`
-      + `  PERFORM pg_temp.add_set(${FIRST_HI + i}, ${lit(s.name + "'s")}::text, ${lit(STAT_ATTR[s.stat])}::text,\n`
+    return `  -- ${s.name} (S19 ${s.s19}, cliente ${firstNumber + i})\n`
+      + `  PERFORM pg_temp.add_set(${firstHi + i}, ${lit(s.name + "'s")}::text, ${lit(STAT_ATTR[s.stat])}::text,\n`
       + `    ARRAY[${s.pieces.map(([g, n]) => `'00000080-${hex(g)}-${hex(n)}-0000-000000000000'`).join(', ')}]::uuid[],\n`
       + `    ARRAY[${opts.map(o => lit(o.attr)).join(', ')}]::text[],\n`
       + `    ARRAY[${opts.map(o => o.value).join(', ')}]::numeric[],\n`
       + `    ARRAY[${opts.map(o => o.aggregate).join(', ')}]::int[]);\n`;
   }).join('');
   const mine = (k: string) => `substr("Id"::text, 1, 18) IN (${his.split(',').map(h => `'0000ba5e-${k}-${h.slice(1, -1)}'`).join(',')})`;
-  return `-- Fase S10: ${sets.length} sets Mastery (Darkangel a Lightning). Generado por gen_mastery_sets.ts: no se edita a mano.
--- Aplica con \`psql -v ON_ERROR_STOP=1 -f s10_sets.sql\` despues de s10_mastery.sql; revierte con \`-v undo=1\`.
+  return `-- Fase S10: ${sets.length} sets ${label}. Generado por gen_mastery_sets.ts: no se edita a mano.
+-- Aplica con \`psql -v ON_ERROR_STOP=1 -f ${file}\` despues de ${after}; revierte con \`-v undo=1\`.
 \\set ON_ERROR_STOP on
 BEGIN;
 \\if :{?undo}
@@ -67,13 +68,13 @@ DELETE FROM config."PowerUpDefinitionValue" WHERE ${mine('0004')};
 ${fn}DO $$
 BEGIN
 ${body}END $$;
-SELECT count(*) || ' sets Mastery' FROM config."ItemSetGroup" WHERE ${mine('0001')};
+SELECT count(*) || ' sets ${label}' FROM config."ItemSetGroup" WHERE ${mine('0001')};
 \\endif
 COMMIT;
 `;
 }
 
-function client(sets: SetS19[], root: string): void {
+export function client(sets: SetS19[], root: string, firstNumber = FIRST_NUMBER, backup = '.bak10'): void {
   const walk = (d: string, out: string[] = []): string[] => {
     for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p, out); else out.push(p); }
     return out;
@@ -86,15 +87,15 @@ function client(sets: SetS19[], root: string): void {
     if (name === 'itemsettype.bmd') {
       sets.forEach((s, i) => {
         for (const [g, n] of s.pieces) {
-          const code = itemCode(g, n), have = itemSetNumbers(bytes, code), number = FIRST_NUMBER + i;
+          const code = itemCode(g, n), have = itemSetNumbers(bytes, code), number = firstNumber + i;
           const slot = have[0] === number ? 0 : have[1] === number ? 1 : free(have[0]) ? 0 : free(have[1]) ? 1 : null;
           if (slot === null) throw new Error(`${g}:${n} ya esta en los sets ${have[0]} y ${have[1]}`);
           bytes = setItemSetNumber(bytes, code, slot, number);
         }
       });
-    } else if (/^itemsetoption(_[a-z]+)?\.bmd$/.test(name)) sets.forEach((s, i) => (bytes = setSetOption(bytes, FIRST_NUMBER + i, record(s))));
+    } else if (/^itemsetoption(_[a-z]+)?\.bmd$/.test(name)) sets.forEach((s, i) => (bytes = setSetOption(bytes, firstNumber + i, record(s))));
     else continue;
-    if (!existsSync(p + '.bak10')) writeFileSync(p + '.bak10', new Uint8Array(readFileSync(p)));
+    if (!existsSync(p + backup)) writeFileSync(p + backup, new Uint8Array(readFileSync(p)));
     writeFileSync(p, bytes);
     if (existsSync(p + '.gz')) writeFileSync(p + '.gz', new Uint8Array(gzipSync(bytes, { level: 9 })));
     process.stdout.write(`ok ${p}\n`);

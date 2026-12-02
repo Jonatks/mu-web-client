@@ -306,6 +306,7 @@ ACCIONES = {
     'copiar_assets_s19': 'Copia los assets S19 de mu-assets sobre el cliente (apply_client_s19.sh). `args`: rollback.',
     'aplicar_s10': 'ops/faseS/s10_apply.sh en `sha`. `args`: PROD=1, UNDO=1, RESTORE=1.',
     'aplicar_s12': 'ops/faseS/s12_apply.sh en `sha` (mapas nuevos). `args`: MAPA=91, PROD=1, UNDO=1, RESTORE=1.',
+    'aplicar_s16': 'ops/faseS/s16_apply.sh en `sha` (Lucky Items y sus sets). `args`: PROD=1, UNDO=1, RESTORE=1.',
     'reiniciar_openmu': 'Reinicia el contenedor openmu.',
     'respaldar_base': 'Copia de todas las bases (mu-db-backup run).',
     'actualizar_mu_assets': 'git pull de mu-assets.',
@@ -319,7 +320,7 @@ ACCIONES = {
 def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: bool = False) -> str:
     """Una accion de la lista cerrada; corre en segundo plano y devuelve el id para trabajo(). Lista:
     desplegar_plugins, volver_plugins, publicar_cliente, copiar_assets_s19, aplicar_s10, aplicar_s12,
-    reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
+    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
     if nombre not in ACCIONES:
         return 'acciones: ' + '; '.join(f'{k}: {v}' for k, v in ACCIONES.items())
     env = {}
@@ -339,6 +340,7 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
         'copiar_assets_s19': lambda: f'bash ~/apply_client_s19.sh {"rollback" if "rollback" in env else ""}',
         'aplicar_s10': lambda: f'{fetch(sha, "ops/faseS/s10_apply.sh")} && SHA={sha} bash "$F"',
         'aplicar_s12': lambda: f'{fetch(sha, "ops/faseS/s12_apply.sh")} && SHA={sha} bash "$F"',
+        'aplicar_s16': lambda: f'{fetch(sha, "ops/faseS/s16_apply.sh")} && SHA={sha} bash "$F"',
         'reiniciar_openmu': lambda: 'sudo docker restart openmu',
         'respaldar_base': lambda: '/usr/local/bin/mu-db-backup run',
         'actualizar_mu_assets': lambda: PULL,
