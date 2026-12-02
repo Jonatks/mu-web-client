@@ -1,0 +1,112 @@
+diff --git a/src/GameLogic/IStorage.cs b/src/GameLogic/IStorage.cs
+index 4b78ac3..41dcf96 100644
+--- a/src/GameLogic/IStorage.cs
++++ b/src/GameLogic/IStorage.cs
+@@ -87,6 +87,16 @@ public enum Storages
+     /// The storage of the seed unmount crafting dialog.
+     /// </summary>
+     SeedUnmountCrafting,
++
++    /// <summary>
++    /// The storage of the lucky item exchange dialog.
++    /// </summary>
++    LuckyItemTrade,
++
++    /// <summary>
++    /// The storage of the lucky item refinery dialog.
++    /// </summary>
++    LuckyItemRefinery,
+ }
+ 
+ /// <summary>
+diff --git a/src/GameLogic/PlayerActions/Items/ItemCraftAction.cs b/src/GameLogic/PlayerActions/Items/ItemCraftAction.cs
+index b73be7d..c3fbab3 100644
+--- a/src/GameLogic/PlayerActions/Items/ItemCraftAction.cs
++++ b/src/GameLogic/PlayerActions/Items/ItemCraftAction.cs
+@@ -46,11 +46,16 @@ public class ItemCraftAction
+ 
+         var itemList = player.TemporaryStorage?.Items.ToList() ?? new List<Item>();
+         await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(result.Item1, itemList.Count > 1 ? null : result.Item2)).ConfigureAwait(false);
+-        await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(
+-            p => p.ShowMerchantStoreItemListAsync(
+-                itemList,
+-                npcStats!.NpcWindow == NpcWindow.PetTrainer && result.Item1 != CraftingResult.Success ? StoreKind.ResurrectionFailed : StoreKind.ChaosMachine))
+-            .ConfigureAwait(false);
++        if (npcStats!.NpcWindow != NpcWindow.CombineLuckyItem)
++        {
++            // The lucky item dialog gets its result item with the crafting result. The item list would put the
++            // items into the chaos machine dialog of the client instead.
++            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(
++                p => p.ShowMerchantStoreItemListAsync(
++                    itemList,
++                    npcStats.NpcWindow == NpcWindow.PetTrainer && result.Item1 != CraftingResult.Success ? StoreKind.ResurrectionFailed : StoreKind.ChaosMachine))
++                .ConfigureAwait(false);
++        }
+         await this.ShowCraftingPreviewAsync(player).ConfigureAwait(false);
+     }
+ 
+diff --git a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+index cdb7616..094db15 100644
+--- a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
++++ b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+@@ -279,6 +279,8 @@ public class MoveItemAction
+             case Storages.SeedSphereCrafting:
+             case Storages.SeedMountCrafting:
+             case Storages.SeedUnmountCrafting:
++            case Storages.LuckyItemTrade:
++            case Storages.LuckyItemRefinery:
+                 if (player.TemporaryStorage is not null)
+                 {
+                     result = new StorageInfo(player.TemporaryStorage, TemporaryStorageRows, 0, TemporaryStorageSize);
+@@ -480,6 +482,8 @@ public class MoveItemAction
+             Storages.SeedSphereCrafting => state == PlayerState.NpcDialogOpened && openedWindow == NpcWindow.SeedMaster,
+             Storages.SeedMountCrafting => state == PlayerState.NpcDialogOpened && openedWindow == NpcWindow.SeedResearcher,
+             Storages.SeedUnmountCrafting => state == PlayerState.NpcDialogOpened && openedWindow == NpcWindow.SeedResearcher,
++            Storages.LuckyItemTrade => state == PlayerState.NpcDialogOpened && openedWindow == NpcWindow.CombineLuckyItem,
++            Storages.LuckyItemRefinery => state == PlayerState.NpcDialogOpened && openedWindow == NpcWindow.CombineLuckyItem,
+             _ => false,
+         };
+     }
+diff --git a/src/GameServer/RemoteView/Inventory/EnumExtensions.cs b/src/GameServer/RemoteView/Inventory/EnumExtensions.cs
+index ba3c047..d20dffd 100644
+--- a/src/GameServer/RemoteView/Inventory/EnumExtensions.cs
++++ b/src/GameServer/RemoteView/Inventory/EnumExtensions.cs
+@@ -39,6 +39,8 @@ public static class EnumExtensions
+             Storages.SeedSphereCrafting => ItemStorageKind.SeedSphereCrafting,
+             Storages.SeedMountCrafting => ItemStorageKind.SeedMountCrafting,
+             Storages.SeedUnmountCrafting => ItemStorageKind.SeedUnmountCrafting,
++            Storages.LuckyItemTrade => ItemStorageKind.LuckyItemTrade,
++            Storages.LuckyItemRefinery => ItemStorageKind.LuckyItemRefinery,
+             _ => throw new NotImplementedException($"Unhandled case {storage}."),
+         };
+     }
+@@ -67,6 +69,8 @@ public static class EnumExtensions
+             ItemStorageKind.SeedSphereCrafting => Storages.SeedSphereCrafting,
+             ItemStorageKind.SeedMountCrafting => Storages.SeedMountCrafting,
+             ItemStorageKind.SeedUnmountCrafting => Storages.SeedUnmountCrafting,
++            ItemStorageKind.LuckyItemTrade => Storages.LuckyItemTrade,
++            ItemStorageKind.LuckyItemRefinery => Storages.LuckyItemRefinery,
+             _ => throw new NotImplementedException($"Unhandled case {storage}."),
+         };
+     }
+diff --git a/src/Network/Packets/CommonEnums.cs b/src/Network/Packets/CommonEnums.cs
+index 84d0cc4..776018b 100644
+--- a/src/Network/Packets/CommonEnums.cs
++++ b/src/Network/Packets/CommonEnums.cs
+@@ -92,6 +92,16 @@ using static System.Buffers.Binary.BinaryPrimitives;    /// <summary>
+         /// The storage of the seed sphere unmount dialog.
+         /// </summary>
+             SeedUnmountCrafting = 14,
++
++        /// <summary>
++        /// The storage of the lucky item exchange dialog of the david npc.
++        /// </summary>
++            LuckyItemTrade = 15,
++
++        /// <summary>
++        /// The storage of the lucky item refinery dialog of the david npc.
++        /// </summary>
++            LuckyItemRefinery = 16,
+     }
+ 
+     /// <summary>
