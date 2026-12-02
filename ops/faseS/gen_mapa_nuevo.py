@@ -30,9 +30,11 @@ warp = next((t for t in attrs('Teleport', read('World/TeleportTemplate.xml')) if
 mons = {int(m['ID']): m for m in attrs('Monster', read('Monster/MonsterList.xml'))}
 body = re.search(rf'<Map Number="{mapnr}" [^>]*>(.*?)</Map>', read('Monster/MonsterSpawn.xml'), re.S).group(1)
 spawns = []
-for kind, spot in re.findall(r'<Spot Type="(\d+)"[^>]*>(.*?)</Spot>', body, re.S):
-    if kind not in ('0', '1', '2', '3'):
-        continue  # 3: los monstruos elementales del mapa (Acheron), cada uno con su elemento; 4: eventos
+for kind, head, spot in re.findall(r'<Spot Type="(\d+)"([^>]*)>(.*?)</Spot>', body, re.S):
+    # 3: los monstruos elementales del mapa (Acheron), cada uno con su elemento; 4: eventos, salvo los "Elemental
+    # Monster Spawn" de los mapas nuevos (Deep Dungeon en adelante), que son los monstruos normales del mapa.
+    if kind not in ('0', '1', '2', '3') and not (kind == '4' and 'Elemental Monster Spawn' in head):
+        continue
     for a in re.findall(r'<Spawn ([^/]*)/>', spot):
         d = {k: int(v) for k, v in re.findall(r'(\w+)="(-?\d+)"', a)}
         spawns.append((d['Index'], d['StartX'], d['StartY'], d.get('EndX', d['StartX']), d.get('EndY', d['StartY']),

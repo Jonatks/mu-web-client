@@ -158,6 +158,8 @@ export enum ENUM_WORLD {
   WD_91ACHERON = 91,
   /** Debenter (Season 13, `World96`), reached from Acheron. Season 19 art (versions/shared/maps/debenter). */
   WD_95DEBENTER = 95,
+  /** Deep Dungeon 2 (Season 15, `World118`). Season 19 art (versions/shared/maps/deepdungeon2). */
+  WD_117DEEPDUNGEON2 = 117,
   NUM_WD,
 }
 

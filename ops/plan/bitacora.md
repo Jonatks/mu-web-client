@@ -553,3 +553,9 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 - Pendiente: Convertidor de Energía y canje de Monica (MuunExchange.xml).
 - Canje de Monica (provisional): los 6 canjes de `MuunExchange.xml`. Las bolsas `Muun_Exchange (1..6)` dan el Muun en los campos Socket1Rate (grupo 16) y Socket2Rate (número). `MuunList.xml` usa otros números que el catálogo, por eso las entradas se buscaron por nombre: 2 Present por Rose Spirit, 2 Rocking Horse por Freesia Spirit, 3 Hydra por Treat, 2 Repen por Muty (Evolved), 2 Pon por Mantis (Evolved), 2 Griffs por Scolpi (Evolved). Se gastan las copias de menor nivel, sin equipar y vivas; el Muun nuevo vive 30 días.
 - Monica (Elbeland 24,229, NPC 682) no está puesta: el canje es un botón de la ventana Muun hasta tener su modelo y su ventana. Servidor: payload 5 de `S19Muun.cs`.
+
+## Deep Dungeon 2 (mapa 117, fase S21)
+- Primer mapa de la serie nueva del S19 (Deep Dungeon, nivel 770). Se eligió porque sus 2 monstruos (771 Cyclops, 772 Ghost) llevan modelo numerado (Monster316, Monster317). Los de Deep Dungeon 1, 3 y 4 usan un modelo con nombre (DarkSkeletonWarrior, etc.) y `gen_monster_defs.py` aún no lo soporta.
+- Terreno y objetos de World118/Object118 con `stage_client_s19.py`; `bons` y `deep_wall01` no están en Object118: se copiaron de Object2. Las texturas de los monstruos (ogre, eagle) se tomaron del cliente S19 sin cambios.
+- `gen_mapa_nuevo.py` ahora acepta los Spot tipo 4 "Elemental Monster Spawn" de los mapas nuevos (son sus monstruos normales): 171 apariciones. El elemento de cada aparición sigue sin llegar al cliente.
+- Sin sonido propio en el cliente S19. Los pasajes a Deep Dungeon 1 y 3 se agregarán cuando esos mapas existan; mientras tanto se entra con /move (770 de nivel, 50000 zen).
