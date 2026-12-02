@@ -1,12 +1,12 @@
 #!/bin/bash
 # Fase S16 en la VM: los Lucky Items de armadura (53 piezas), sus tickets y gemas, y los 11 sets (servidor y archivos de sets del cliente).
-# Primero en openmu_probe; con PROD=1 tambien en openmu. Reversa: UNDO=1 (servidor) y RESTORE=1 (archivos de sets).
+# Primero en openmu_probe (sin PROD); con PROD=1 solo en openmu, con copia de la base antes. Reversa: UNDO=1 (servidor) y RESTORE=1 (archivos de sets).
 #   SHA=<commit de mu-web-client> bash s16_apply.sh
 set -euo pipefail
 SHA=${SHA:?commit de mu-web-client}
 A=~/mu-assets/s19/server/faseS
 GIT_SSH_COMMAND="ssh -i ~/.ssh/mu_assets -o IdentitiesOnly=yes" git -C ~/mu-assets pull -q
-DBS=openmu_probe; [ "${PROD:-}" = 1 ] && DBS="openmu_probe openmu"
+DBS=openmu_probe; [ "${PROD:-}" = 1 ] && { DBS=openmu; /usr/local/bin/mu-db-backup run; }
 psql() { sudo docker exec -i database psql -U postgres -d "$1" -q -v ON_ERROR_STOP=1 "${@:2}"; }
 for d in $DBS; do
   if [ "${UNDO:-}" = 1 ]; then
