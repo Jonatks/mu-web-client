@@ -531,3 +531,7 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
   el servidor la ve puesta). Sin dato y sin hacer: nivel al azar y opciones extra (Jewel of Life, suerte), la Jewel of Elevation (ninguna fuente dice que hace), refinar un Lucky Item en
   Jewel of Extension (60 % con durabilidad completa, 10 % si no; necesita la ventana de David) y que el desgaste por golpes no toque estas piezas.
 - Los tickets salen de las cajas de Imperial Fortress, Golden Chest y Dungeon Race (`ItemBag`), que ya abre `S19ItemBox`; no hay producto de tienda.
+
+## Master Seal of Wealth (fase S17)
+- 13/94 (buff 102 de BuffTemplate: EXP +100%, objetos +50%, 30 min) con el mismo SubType 61 del Seal of Wealth. Producto de periodo del paquete 6 de la tienda (12 h, 1 y 3 dias), ahora enlazado a su objeto y a la venta. Plugin `MasterSealOfWealthDeliveryPlugIn`, SQL `s19_master_seal.sql` en mu-assets.
+- Sin datos y sin hacer: Party EXP Scroll y las auras de AG y SD (13/103-105: los valores 10, 1 y 10 no dicen su unidad), Talisman of Ascension III (13/179: duracion 0, no dice como termina), Dark Transformation Ring, Conqueror's Badge, Garuda's Feather, Golden Crest y los dos Panda Ring.

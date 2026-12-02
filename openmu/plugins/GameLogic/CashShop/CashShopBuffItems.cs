@@ -165,3 +165,16 @@ public class SealOfDivinityDeliveryPlugIn : CashShopBuffDeliveryPlugIn
     /// <inheritdoc />
     protected override short Effect => 88;
 }
+
+/// <summary>Uses the Master Seal of Wealth (13/94): Season 19 buff 102.</summary>
+[PlugIn]
+[Display(Name = "Cash Shop: Master Seal of Wealth", Description = "Starts the Master Seal of Wealth buff for the bought period.")]
+[Guid("c4a7e1d9-6b3f-5d28-9e0a-1f5b72c8d3a4")]
+public class MasterSealOfWealthDeliveryPlugIn : CashShopBuffDeliveryPlugIn
+{
+    /// <inheritdoc />
+    public override ItemIdentifier Key => new(94, 13);
+
+    /// <inheritdoc />
+    protected override short Effect => 102;
+}

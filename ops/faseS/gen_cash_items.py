@@ -10,8 +10,8 @@
 import re, sys
 
 data, out = sys.argv[1], sys.argv[2]
-only = sys.argv[3] if len(sys.argv) > 3 else None  # p. ej. "elixir": solo ese tipo, a cash_items_s19_<tipo>.sql (lo ya aplicado no se repite)
-suffix = f'_{only}' if only else ''
+only = sys.argv[3] if len(sys.argv) > 3 else None  # p. ej. "elixir" (un tipo) o "13/94" (un objeto), a cash_items_s19_<tipo>.sql (lo ya aplicado no se repite)
+suffix = '_' + only.replace('/', '_') if only else ''
 
 rd = lambda p: open(f'{data}/{p}', encoding='latin-1').read()
 attrs = lambda s: dict(re.findall(r'(\w+)="([^"]*)"', s))
@@ -43,7 +43,7 @@ EFFECTS = {
 ITEMS = {(13, 62): (87, 'period'), (13, 180): (193, 'period'), (13, 181): (194, 'period'), (14, 72): (44, 'period'),
          (14, 73): (45, 'period'), (14, 74): (46, 'period'), (14, 75): (47, 'period'), (14, 76): (48, 'period'),
          (14, 77): (49, 'period'), (14, 140): (121, 'period'), (14, 224): (195, 'consume'),
-         (13, 44): (30, 'period'), (13, 63): (88, 'period'),
+         (13, 44): (30, 'period'), (13, 63): (88, 'period'), (13, 94): (102, 'period'),
          (14, 78): (50, 'elixir'), (14, 79): (51, 'elixir'), (14, 80): (52, 'elixir'), (14, 81): (53, 'elixir'), (14, 82): (54, 'elixir')}
 
 buffs = {int(b['ID']): b for b in map(attrs, re.findall(r'<Buff ([^>]+)/>', rd('BuffTemplate.xml')))}
@@ -64,7 +64,7 @@ if not only:
                f'where not exists (select 1 from config."AttributeDefinition" where "Id" = {q(DROP)});')
 undo = ['-- Deshace cash_items_s19.sql (antes, deshacer y volver a aplicar cashshop_s19.sql sin estos objetos).', 'begin;']
 for (g, n), (number, use) in ITEMS.items():
-    if only and use != only:
+    if only and only not in (use, f'{g}/{n}'):
         continue
     buff, it = buffs[number], items[(g, n)]
     assert int(buff['ItemCat']) == g and int(buff['ItemIndex']) == n, (g, n)
