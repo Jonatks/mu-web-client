@@ -21,5 +21,10 @@ export default {
   'muun.merged': 'El Muun subió un nivel.',
   'muun.maxed': 'Ese Muun ya está en su nivel máximo.',
   'muun.mergeRefused': 'Necesita otra copia del mismo Muun, de nivel 1 y sin equipar.',
+  'muun.evolve': 'Evolucionar',
+  'muun.evolved': 'El Muun evolucionó.',
+  'muun.noStone': 'Necesitas una Piedra de Evolución en el inventario.',
+  'muun.noEnergy': 'Faltan copias del mismo Muun, sin equipar, para llenar su energía.',
+  'muun.evolveRefused': 'Ese Muun no puede evolucionar.',
   'muun.notMuun': 'Ese objeto no es un Muun.',
 } satisfies Partial<Record<keyof typeof en, string>>;

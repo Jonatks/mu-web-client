@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { t } from '@/i18n';
 import { addNotification } from '../chat';
-import { askState, type CarriedMuun, decodeState, equipRequest, MAIN, MERGE_MAXED, MERGE_OK, mergeRequest, type MuunRow, STORE_FULL, STORE_OK, storeRequest, SUB } from './wire';
+import { askState, type CarriedMuun, decodeState, equipRequest, EVOLVE_NO_ENERGY, EVOLVE_NO_STONE, EVOLVE_OK, evolveRequest, MAIN, MERGE_MAXED, MERGE_OK, mergeRequest, type MuunRow, STORE_FULL, STORE_OK, storeRequest, SUB } from './wire';
 
 /** The Muun inventory of the hero and the two slots (the server half is S19Muun.cs). */
 class MuunState {
@@ -43,6 +43,11 @@ class MuunState {
     this.send?.(mergeRequest(target.id, source.id));
   }
 
+  /** Evolves `target` with copies of it and an Evolution Stone (the server picks the copies and checks the rest). */
+  evolve(target: MuunRow): void {
+    this.send?.(evolveRequest(target.id));
+  }
+
   /** An answer from the server (`wire.ts`). */
   receive(payload: Uint8Array): void {
     if (payload[0] === 0) {
@@ -58,6 +63,9 @@ class MuunState {
     } else if (payload[0] === 2) {
       if (payload[1] === MERGE_OK) addNotification(t('muun.merged'));
       else addNotification(t(payload[1] === MERGE_MAXED ? 'muun.maxed' : 'muun.mergeRefused'), 'error');
+    } else if (payload[0] === 3) {
+      if (payload[1] === EVOLVE_OK) addNotification(t('muun.evolved'));
+      else addNotification(t(payload[1] === EVOLVE_NO_STONE ? 'muun.noStone' : payload[1] === EVOLVE_NO_ENERGY ? 'muun.noEnergy' : 'muun.evolveRefused'), 'error');
     }
   }
 }

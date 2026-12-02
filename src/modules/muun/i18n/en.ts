@@ -19,6 +19,11 @@ const en = {
   'muun.merged': 'The Muun gained a level.',
   'muun.maxed': 'That Muun is already at its top level.',
   'muun.mergeRefused': 'It needs another copy of the same Muun, at level 1 and not equipped.',
+  'muun.evolve': 'Evolve',
+  'muun.evolved': 'The Muun evolved.',
+  'muun.noStone': 'You need an Evolution Stone in the inventory.',
+  'muun.noEnergy': 'You need more copies of the same Muun, not equipped, to fill its energy.',
+  'muun.evolveRefused': 'That Muun cannot evolve.',
   'muun.notMuun': 'That item is not a Muun.',
 };
 

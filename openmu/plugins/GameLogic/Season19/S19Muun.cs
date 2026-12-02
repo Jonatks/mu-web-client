@@ -132,6 +132,31 @@ public sealed class S19MuunStore
         return Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
     }
 
+    /// <summary>
+    /// Evolves <paramref name="target"/> into the item <paramref name="to"/> and deletes the copies <paramref name="sources"/> (same item, not equipped, alive),
+    /// in one statement. False when nothing changed.
+    /// </summary>
+    public async ValueTask<bool> EvolveAsync(Guid character, int target, int[] sources, short from, short to)
+    {
+        await using var command = await this.CommandAsync("""
+            WITH gone AS (
+                DELETE FROM mu_plugins.muun
+                WHERE id = ANY(@s) AND id <> @t AND character_id = @c AND number = @n AND slot = 0 AND expires_at > now()
+                  AND (SELECT count(*) FROM mu_plugins.muun WHERE id = ANY(@s) AND id <> @t AND character_id = @c AND number = @n AND slot = 0 AND expires_at > now()) = @count
+                  AND EXISTS (SELECT 1 FROM mu_plugins.muun WHERE id = @t AND character_id = @c AND number = @n AND expires_at > now())
+                RETURNING id),
+            evolved AS (UPDATE mu_plugins.muun SET number = @to WHERE id = @t AND EXISTS (SELECT 1 FROM gone) RETURNING id)
+            SELECT count(*) FROM evolved
+            """).ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("t", target);
+        command.Parameters.AddWithValue("s", sources);
+        command.Parameters.AddWithValue("count", sources.Length);
+        command.Parameters.AddWithValue("n", from);
+        command.Parameters.AddWithValue("to", to);
+        return Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
+    }
+
     private async ValueTask<NpgsqlCommand> CommandAsync(string sql)
     {
         await (this._created ??= this.CreateAsync()).ConfigureAwait(false);
@@ -332,6 +357,9 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
             case 3 when payload.Length >= 9:
                 await MergeAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4)), BitConverter.ToInt32(payload.Span.Slice(5, 4))).ConfigureAwait(false);
                 break;
+            case 4 when payload.Length >= 5:
+                await EvolveAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4))).ConfigureAwait(false);
+                break;
         }
 
         await RefreshAsync(player, character).ConfigureAwait(false);
@@ -407,4 +435,63 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
         byte[] reply = [2, result];
         await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Evolution (provisional, the files only give the energies): copies of the same Muun, not equipped, give their energy (<see cref="S19MuunEnergy"/>)
+    /// until it reaches the evolution energy of the rank, the biggest first; an Evolution Stone (15/486, 15/489 Tempest) is spent and the Muun
+    /// becomes its evolved item, always (100 %), keeping its level.
+    /// </summary>
+    private static async ValueTask EvolveAsync(Player player, Character character, int target)
+    {
+        byte result = 1;
+        var rows = await S19MuunStore.Instance.ListAsync(character.Id).ConfigureAwait(false);
+        var to = rows.FirstOrDefault(r => r.Id == target);
+        var stone = player.Inventory?.Items.FirstOrDefault(i => i.Definition is { Group: 15 } d && (d.Number == 486 || d.Number == 489));
+        if (to.Id != 0 && to.SecondsLeft > 0 && S19MuunCatalog.Muuns.TryGetValue(to.Number, out var muun) && !muun.Evolved && muun.EvolvesTo >= 0
+            && S19MuunEnergy.Table.TryGetValue(muun.Rank, out var energy))
+        {
+            var copies = rows.Where(r => r.Id != to.Id && r.Number == to.Number && r.Slot == 0 && r.SecondsLeft > 0)
+                .OrderByDescending(r => S19MuunEnergy.Of(muun.Rank, r.Level)).ToList();
+            var chosen = new List<int>();
+            var total = 0;
+            foreach (var copy in copies.TakeWhile(_ => total < energy.Evolution))
+            {
+                total += S19MuunEnergy.Of(muun.Rank, copy.Level);
+                chosen.Add(copy.Id);
+            }
+
+            if (stone is null)
+            {
+                result = 2;
+            }
+            else if (total < energy.Evolution)
+            {
+                result = 3;
+            }
+            else if (await S19MuunStore.Instance.EvolveAsync(character.Id, to.Id, chosen.ToArray(), to.Number, muun.EvolvesTo).ConfigureAwait(false))
+            {
+                await player.DestroyInventoryItemAsync(stone).ConfigureAwait(false);
+                result = 0;
+            }
+        }
+
+        byte[] reply = [3, result];
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+}
+
+/// <summary>The energy of the Muuns (MuunEnergy.xml): per rank the energy a copy gives by level (1 to 5) and the energy that evolves the Muun.</summary>
+internal static class S19MuunEnergy
+{
+    /// <summary>Energy by rank: levels 1 to 5 and evolution.</summary>
+    public static readonly Dictionary<int, (int[] Levels, int Evolution)> Table = new()
+    {
+        [1] = ([3, 6, 0, 0, 0], 8),
+        [2] = ([6, 12, 18, 0, 0], 24),
+        [3] = ([9, 18, 27, 36, 0], 48),
+        [4] = ([12, 24, 36, 48, 60], 80),
+    };
+
+    /// <summary>Gets the energy a copy of the rank and level gives.</summary>
+    public static int Of(int rank, int level) => Table.TryGetValue(rank, out var e) && level >= 1 && level <= 5 ? e.Levels[level - 1] : 0;
 }

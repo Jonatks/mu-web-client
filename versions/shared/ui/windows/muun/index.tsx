@@ -13,7 +13,7 @@ import { timeLeft } from '@/modules/gremory';
 
 const WINDOW_ID = 'muun';
 const button = (label: string, disabled: boolean, onClick: () => void) => (
-  <MuButton file="newui_btn_empty.OZT" width={50} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
+  <MuButton file="newui_btn_empty.OZT" width={44} height={22} frames={{ up: 0, active: 1, down: 2 }} label={label} labelStyle={{ fontSize: 10 }} disabled={disabled} onClick={onClick} />
 );
 
 /**
@@ -72,6 +72,7 @@ export const MuunWindow = observer(() => {
         {button(t('muun.equipMain'), !chosen, () => chosen && Muun.equip(MAIN, chosen))}
         {button(t('muun.equipSub'), !chosen, () => chosen && Muun.equip(SUB, chosen))}
         {button(t('muun.merge'), !chosen || !copy, () => chosen && copy && Muun.merge(chosen, copy))}
+        {button(t('muun.evolve'), !chosen, () => chosen && Muun.evolve(chosen))}
       </div>
       <div className="muun-label" style={{ top: 292 }}>{t('muun.carried')}</div>
       <div className="muun-list muun-carried" data-no-drag="true" onPointerLeave={() => setHover(null)}>

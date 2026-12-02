@@ -545,3 +545,9 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 - Dato provisional: si falla, la pieza se destruye. Los archivos del servidor no lo dicen y hay que confirmarlo en juego.
 - Cliente: bandeja del chaos_machine con tipo 14, almacén 16 y mezcla 52, abierta al hablar con David.
 - SQL: `s19/server/faseS/s19_lucky_refine.sql` en mu-assets (deshacer con `-v undo=1`).
+
+## Muun: evolución (fase S20, provisional)
+- Los archivos solo dan la energía (`MuunEnergy.xml`: por rango y nivel, y el umbral de evolución 8/24/48/80). No dicen de quién sale la energía, cuántas piedras cuesta ni la probabilidad.
+- Regla puesta por decisión del dueño: copias del mismo Muun, sin equipar y vivas, aportan su energía (las de más nivel primero) hasta llegar al umbral del rango; se gasta una Piedra de Evolución (15/486, o 15/489 Tempest) y el Muun pasa a su forma evolucionada, siempre, conservando el nivel.
+- Servidor: payload 4 de `S19Muun.cs` y `S19MuunStore.EvolveAsync`. Cliente: botón Evolucionar en la ventana Muun.
+- Pendiente: Convertidor de Energía y canje de Monica (MuunExchange.xml).
