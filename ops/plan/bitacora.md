@@ -538,3 +538,10 @@ Orden: importador de objetos, Ruud, Gremory Case, Muun, Earrings, Pentagramas.
 
 ## Lucky Items: sin desgaste por golpes (fase S18)
 - Parche 0010 del fork (`ItemHooks.NoHitWear`, version 0.10.1-mu11) y el plugin S19Lucky lo llena con el catalogo Lucky: un golpe recibido ya no gasta estas piezas, solo el tiempo (1 cada 40 minutos). Orden: base_openmu 0.10.1-mu11 y despues desplegar_plugins.
+
+## Refinería de Lucky Items de David (fase S19)
+
+- Servidor: parche 0011 del fork (ventana CombineLuckyItem y almacén 16) y `S19LuckyRefineCrafting` (mezcla 52, una pieza Lucky; éxito 60% con durabilidad llena y 10% gastada; da la joya 14/160).
+- Dato provisional: si falla, la pieza se destruye. Los archivos del servidor no lo dicen y hay que confirmarlo en juego.
+- Cliente: bandeja del chaos_machine con tipo 14, almacén 16 y mezcla 52, abierta al hablar con David.
+- SQL: `s19/server/faseS/s19_lucky_refine.sql` en mu-assets (deshacer con `-v undo=1`).
