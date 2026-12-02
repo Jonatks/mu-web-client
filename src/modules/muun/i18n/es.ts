@@ -26,5 +26,9 @@ export default {
   'muun.noStone': 'Necesitas una Piedra de Evolución en el inventario.',
   'muun.noEnergy': 'Faltan copias del mismo Muun, sin equipar, para llenar su energía.',
   'muun.evolveRefused': 'Ese Muun no puede evolucionar.',
+  'muun.exchange': 'Canje',
+  'muun.exchangeDo': 'Canjear',
+  'muun.exchanged': 'Muun canjeado.',
+  'muun.exchangeRefused': 'Faltan copias (sin equipar y vivas) o el inventario Muun está lleno.',
   'muun.notMuun': 'Ese objeto no es un Muun.',
 } satisfies Partial<Record<keyof typeof en, string>>;

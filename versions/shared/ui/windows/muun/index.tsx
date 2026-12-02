@@ -8,7 +8,7 @@ import { MuButton } from '@/controllers/interface/components/mu_button';
 import { ItemIcon } from '@/controllers/interface/components/item_icon';
 import { ItemTooltip } from '../../components/item_tooltip';
 import { itemBaseName } from '@versions/shared/items/itemsDatabase';
-import { MAIN, Muun, muunItem, SUB, type MuunRow } from '@/modules/muun';
+import { EXCHANGES, MAIN, Muun, muunItem, SUB, type MuunRow } from '@/modules/muun';
 import { timeLeft } from '@/modules/gremory';
 
 const WINDOW_ID = 'muun';
@@ -24,6 +24,8 @@ export const MuunWindow = observer(() => {
   const open = MuWindows.isOpen('muun');
   const [picked, setPicked] = useState<number | null>(null);
   const [carried, setCarried] = useState<number | null>(null);
+  const [trading, setTrading] = useState(false);
+  const [deal, setDeal] = useState<number | null>(null);
   const [hover, setHover] = useState<{ num: number; x: number; y: number } | null>(null);
   useEffect(() => {
     if (open) Muun.refresh();
@@ -53,6 +55,24 @@ export const MuunWindow = observer(() => {
         {slotBox(SUB, Muun.sub, t('muun.sub'))}
       </div>
       <div className="muun-label" style={{ top: 112 }}>{t('muun.inventory')}</div>
+      <div className="muun-trade-toggle" data-no-drag="true">{button(t('muun.exchange'), false, () => setTrading(!trading))}</div>
+      {trading ? (
+        <>
+          <div className="muun-list muun-kept" data-no-drag="true" onPointerLeave={() => setHover(null)}>
+            {EXCHANGES.map(x => (
+              <div key={x.id} className={`muun-row${x.id === deal ? ' picked' : ''}`} onPointerDown={() => setDeal(x.id)} {...hoverOf(x.output)}>
+                <div className="muun-icon"><ItemIcon item={muunItem(x.input)} /></div>
+                <div className="muun-text">{`${x.count} × ${itemBaseName(15, x.input)}`}</div>
+                <div className="muun-icon"><ItemIcon item={muunItem(x.output)} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="muun-buttons" data-no-drag="true">
+            {button(t('muun.exchangeDo'), deal === null, () => deal !== null && Muun.exchange(deal))}
+          </div>
+        </>
+      ) : (
+      <>
       <div className="muun-list muun-kept" data-no-drag="true" onPointerLeave={() => setHover(null)}>
         {Muun.rows.length === 0 && <div className="muun-empty">{t('muun.empty')}</div>}
         {Muun.rows.map(r => (
@@ -74,6 +94,8 @@ export const MuunWindow = observer(() => {
         {button(t('muun.merge'), !chosen || !copy, () => chosen && copy && Muun.merge(chosen, copy))}
         {button(t('muun.evolve'), !chosen, () => chosen && Muun.evolve(chosen))}
       </div>
+      </>
+      )}
       <div className="muun-label" style={{ top: 292 }}>{t('muun.carried')}</div>
       <div className="muun-list muun-carried" data-no-drag="true" onPointerLeave={() => setHover(null)}>
         {Muun.carried.map(c => (

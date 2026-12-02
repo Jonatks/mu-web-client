@@ -24,6 +24,10 @@ const en = {
   'muun.noStone': 'You need an Evolution Stone in the inventory.',
   'muun.noEnergy': 'You need more copies of the same Muun, not equipped, to fill its energy.',
   'muun.evolveRefused': 'That Muun cannot evolve.',
+  'muun.exchange': 'Exchange',
+  'muun.exchangeDo': 'Trade',
+  'muun.exchanged': 'Muun exchanged.',
+  'muun.exchangeRefused': 'You lack the copies (not equipped, alive) or the Muun inventory is full.',
   'muun.notMuun': 'That item is not a Muun.',
 };
 

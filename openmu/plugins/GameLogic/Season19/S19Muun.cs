@@ -157,6 +157,38 @@ public sealed class S19MuunStore
         return Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
     }
 
+    /// <summary>
+    /// Exchanges <paramref name="count"/> copies of <paramref name="input"/> (not equipped, alive, the lowest levels first) for one new <paramref name="output"/>
+    /// that lives <paramref name="days"/> days, in one statement. False when the character lacks the copies or the Muun inventory would overflow.
+    /// </summary>
+    public async ValueTask<bool> ExchangeAsync(Guid character, short input, int count, short output, int days)
+    {
+        await using var command = await this.CommandAsync("""
+            WITH chosen AS (
+                SELECT id FROM mu_plugins.muun
+                WHERE character_id = @c AND number = @i AND slot = 0 AND expires_at > now()
+                ORDER BY level, id LIMIT @count),
+            gone AS (
+                DELETE FROM mu_plugins.muun
+                WHERE id IN (SELECT id FROM chosen)
+                  AND (SELECT count(*) FROM chosen) = @count
+                  AND (SELECT count(*) FROM mu_plugins.muun WHERE character_id = @c) - @count < @limit
+                RETURNING id),
+            added AS (
+                INSERT INTO mu_plugins.muun (character_id, number, expires_at)
+                SELECT @c, @o, now() + make_interval(days => @d) WHERE (SELECT count(*) FROM gone) = @count
+                RETURNING id)
+            SELECT count(*) FROM added
+            """).ConfigureAwait(false);
+        command.Parameters.AddWithValue("c", character);
+        command.Parameters.AddWithValue("i", input);
+        command.Parameters.AddWithValue("count", count);
+        command.Parameters.AddWithValue("o", output);
+        command.Parameters.AddWithValue("d", days);
+        command.Parameters.AddWithValue("limit", Limit);
+        return Convert.ToInt64(await command.ExecuteScalarAsync().ConfigureAwait(false)) > 0;
+    }
+
     private async ValueTask<NpgsqlCommand> CommandAsync(string sql)
     {
         await (this._created ??= this.CreateAsync()).ConfigureAwait(false);
@@ -357,6 +389,9 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
             case 3 when payload.Length >= 9:
                 await MergeAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4)), BitConverter.ToInt32(payload.Span.Slice(5, 4))).ConfigureAwait(false);
                 break;
+            case 5 when payload.Length >= 2:
+                await ExchangeAsync(player, character, payload.Span[1]).ConfigureAwait(false);
+                break;
             case 4 when payload.Length >= 5:
                 await EvolveAsync(player, character, BitConverter.ToInt32(payload.Span.Slice(1, 4))).ConfigureAwait(false);
                 break;
@@ -478,6 +513,39 @@ public class S19Muun : IModulePacketPlugIn, IPlayerStateChangedPlugIn, IPeriodic
         byte[] reply = [3, result];
         await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Monica's exchange (MuunExchange.xml and the bags Muun_Exchange 1 to 6, where the Muun that comes out is written in the socket rates of the bag item):
+    /// a few copies of a Muun for another one. Provisional: it is a button of the Muun window, because Monica (Elbeland 24, 229) is not placed yet.
+    /// </summary>
+    private static async ValueTask ExchangeAsync(Player player, Character character, int id)
+    {
+        byte result = 1;
+        if (id >= 0 && id < S19MuunExchange.All.Length)
+        {
+            var (input, count, output) = S19MuunExchange.All[id];
+            var days = S19MuunCatalog.Muuns.TryGetValue(output, out var muun) ? muun.Days : 30;
+            result = await S19MuunStore.Instance.ExchangeAsync(character.Id, input, count, output, days).ConfigureAwait(false) ? (byte)0 : (byte)1;
+        }
+
+        byte[] reply = [4, result];
+        await player.InvokeViewPlugInAsync<IModulePacketViewPlugIn>(p => p.SendModulePacketAsync(ModuleId, reply)).ConfigureAwait(false);
+    }
+}
+
+/// <summary>Monica's exchanges, by their id in MuunExchange.xml: the Muun given, how many, and the Muun received.</summary>
+internal static class S19MuunExchange
+{
+    /// <summary>The exchanges.</summary>
+    public static readonly (short Input, int Count, short Output)[] All =
+    [
+        (383, 2, 411), // Present -> Rose Spirit
+        (385, 2, 413), // Rocking Horse -> Freesia Spirit
+        (227, 3, 409), // Hydra -> Treat
+        (375, 2, 326), // Repen -> Muty (Evolved)
+        (377, 2, 328), // Pon -> Mantis (Evolved)
+        (379, 2, 330), // Griffs -> Scolpi (Evolved)
+    ];
 }
 
 /// <summary>The energy of the Muuns (MuunEnergy.xml): per rank the energy a copy gives by level (1 to 5) and the energy that evolves the Muun.</summary>
