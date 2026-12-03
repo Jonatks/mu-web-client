@@ -45,6 +45,18 @@ import { debenterLayer } from './debenter';
 import { deepDungeon2Layer } from './deepdungeon2';
 import { narsLayer } from './nars';
 import { deepDungeon5Layer } from './deepdungeon5';
+import { kardamahalundergroundtempleLayer } from './kardamahalundergroundtemple';
+import { twistedkarutanLayer } from './twistedkarutan';
+import { tormentaislandLayer } from './tormentaisland';
+import { bloodytarkanLayer } from './bloodytarkan';
+import { ignisvolcanoLayer } from './ignisvolcano';
+import { kanturuundergroundsLayer } from './kanturuundergrounds';
+import { blazekethotumLayer } from './blazekethotum';
+import { oldkethotumLayer } from './oldkethotum';
+import { ashenaidaLayer } from './ashenaida';
+import { areniltempleLayer } from './areniltemple';
+import { redsmokeicarusLayer } from './redsmokeicarus';
+import { scorchedcanyonLayer } from './scorchedcanyon';
 import { abyssofatlans3Layer } from './abyssofatlans3';
 import { deepdungeon4Layer } from './deepdungeon4';
 import { deepdungeon3Layer } from './deepdungeon3';
@@ -118,4 +130,16 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   deepdungeon3Layer,
   deepdungeon4Layer,
   abyssofatlans3Layer,
+  scorchedcanyonLayer,
+  redsmokeicarusLayer,
+  areniltempleLayer,
+  ashenaidaLayer,
+  oldkethotumLayer,
+  blazekethotumLayer,
+  kanturuundergroundsLayer,
+  ignisvolcanoLayer,
+  bloodytarkanLayer,
+  tormentaislandLayer,
+  twistedkarutanLayer,
+  kardamahalundergroundtempleLayer,
 ];

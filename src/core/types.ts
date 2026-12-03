@@ -166,6 +166,30 @@ export enum ENUM_WORLD {
   WD_117DEEPDUNGEON2 = 117,
   /** Deep Dungeon 5 (Season 15, `World121`). Season 19 art (versions/shared/maps/deepdungeon5). */
   WD_120DEEPDUNGEON5 = 120,
+  /** Kardamahal UnderGround Temple (Season 19 art, versions/shared/maps/kardamahalundergroundtemple). */
+  WD_143KARDAMAHALUNDERGROUNDTEMPLE = 143,
+  /** Twisted Karutan (Season 19 art, versions/shared/maps/twistedkarutan). */
+  WD_142TWISTEDKARUTAN = 142,
+  /** Tormenta Island (Season 19 art, versions/shared/maps/tormentaisland). */
+  WD_141TORMENTAISLAND = 141,
+  /** Bloody Tarkan (Season 19 art, versions/shared/maps/bloodytarkan). */
+  WD_140BLOODYTARKAN = 140,
+  /** Ignis Volcano (Season 19 art, versions/shared/maps/ignisvolcano). */
+  WD_138IGNISVOLCANO = 138,
+  /** Kanturu Undergrounds (Season 19 art, versions/shared/maps/kanturuundergrounds). */
+  WD_137KANTURUUNDERGROUNDS = 137,
+  /** Blaze Kethotum (Season 19 art, versions/shared/maps/blazekethotum). */
+  WD_136BLAZEKETHOTUM = 136,
+  /** Old Kethotum (Season 19 art, versions/shared/maps/oldkethotum). */
+  WD_135OLDKETHOTUM = 135,
+  /** Ashen Aida (Season 19 art, versions/shared/maps/ashenaida). */
+  WD_134ASHENAIDA = 134,
+  /** Arenil Temple (Season 19 art, versions/shared/maps/areniltemple). */
+  WD_133ARENILTEMPLE = 133,
+  /** Red Smoke Icarus (Season 19 art, versions/shared/maps/redsmokeicarus). */
+  WD_132REDSMOKEICARUS = 132,
+  /** Scorched Canyon (Season 19 art, versions/shared/maps/scorchedcanyon). */
+  WD_131SCORCHEDCANYON = 131,
   /** Abyss of Atlans 3 (Season 19 art, versions/shared/maps/abyssofatlans3). */
   WD_130ABYSSOFATLANS3 = 130,
   /** Deep Dungeon 4 (Season 19 art, versions/shared/maps/deepdungeon4). */

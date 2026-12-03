@@ -9,8 +9,8 @@ import { monsters } from './all';
  * same commit.
  */
 const ROWS_HASH = 'cbc3b18e1d37dae687d72a4ecce02342c2a82173e200340ed727392ead339c7d';
-const HEALTH_HASH = 'e922c3305331d252e85926bda276f7d0714bec83bea48fc146af47dd4fef4232';
-const MODELS_HASH = 'c9de76c7ef9ca7624b92708008ffa3a0bb68fd385218b8a82f72118579955700';
+const HEALTH_HASH = '5564ed11bb000682e423951f36aa9a26c89550b5a946e7b67e9b10a19cb4da3a';
+const MODELS_HASH = 'e473014c61cc82985d9cc06c0c7a10c6c8a3fb33d729dba417cd7775bd139305';
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const sortedKeys = (o: object) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -24,13 +24,13 @@ describe('monster folders', () => {
 
   it('hold the server health, unchanged', () => {
     const health = Object.fromEntries(monsters.all().filter(d => d.maxHealth !== undefined).map(d => [d.Numb, d.maxHealth]));
-    expect(Object.keys(health)).toHaveLength(498);
+    expect(Object.keys(health)).toHaveLength(571);
     expect(hash(health)).toBe(HEALTH_HASH);
   });
 
   it('hold the model table (Setting_Monster), unchanged', () => {
     const models = monsters.all().flatMap(d => (d.model ? [[d.Numb, d.model.type, d.model.scale]] : []));
-    expect(models).toHaveLength(455);
+    expect(models).toHaveLength(526);
     expect(hash(models)).toBe(MODELS_HASH);
     const hidden = monsters.all().flatMap(d => (d.model?.hiddenMesh !== undefined ? [[d.Numb, d.model.hiddenMesh]] : []));
     expect(hidden).toEqual([[0, 0], [1, 0], [5, 1]]);
