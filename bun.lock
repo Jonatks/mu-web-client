@@ -5,9 +5,9 @@
     "": {
       "name": "OpenMuJSClient",
       "dependencies": {
-        "@babylonjs/core": "7.51.1",
-        "@babylonjs/loaders": "7.51.1",
-        "@babylonjs/materials": "7.51.1",
+        "@babylonjs/core": "9.36.0",
+        "@babylonjs/loaders": "9.36.0",
+        "@babylonjs/materials": "9.36.0",
         "bcryptjs": "^3.0.3",
         "miniplex": "2.0.0",
         "mitt": "3.0.1",
@@ -85,11 +85,11 @@
 
     "@babel/types": ["@babel/types@7.28.0", "", { "dependencies": { "@babel/helper-string-parser": "^7.27.1", "@babel/helper-validator-identifier": "^7.27.1" } }, "sha512-jYnje+JyZG5YThjHiF28oT4SIZLnYOcSBb6+SDaFIyzDVSkXQmQQYclJ2R+YxcdmK0AX6x1E5OQNtuh3jHDrUg=="],
 
-    "@babylonjs/core": ["@babylonjs/core@7.51.1", "", {}, "sha512-YSw9CzM2NnkWS305W2Ir1yLgVt8xxasucFL29D2D3GNXMWnzijhTE/Qk1u46KBqt+yXU7B6dpkk7h6Az2aQ14A=="],
+    "@babylonjs/core": ["@babylonjs/core@9.36.0", "", {}, "sha512-PCrCshQ6hhvyxsp/FAq7GMPrmX8asloy+fXs1+mF2SCREx0hqCb4xtfbIoyID43rqX8+1UTw5RtodixXowRp7w=="],
 
-    "@babylonjs/loaders": ["@babylonjs/loaders@7.51.1", "", { "peerDependencies": { "@babylonjs/core": "^7.0.0", "babylonjs-gltf2interface": "^7.0.0" } }, "sha512-lhoQhwelY4FGq272/TEHyb/ST+YujT04uu8A4PV3iWtjZxOxHNKTM4tmkZ0bb87YtXgkSqe2JRcaVXFaGRekUQ=="],
+    "@babylonjs/loaders": ["@babylonjs/loaders@9.36.0", "", { "peerDependencies": { "@babylonjs/core": "^9.0.0", "babylonjs-gltf2interface": "^9.0.0" } }, "sha512-jjTbfUztgiuBQ4I2lX4JJHJmZ8oB9yLVq8NLn9HVq8VGzn5HdpKQmK0knw4wCX+Nq+QYAT/WXmHbopyOAHk2CA=="],
 
-    "@babylonjs/materials": ["@babylonjs/materials@7.51.1", "", { "peerDependencies": { "@babylonjs/core": "^7.0.0" } }, "sha512-+EnMqJRYUf4ShK0pp8821db0Frl/dtEM4i0/E1oEryAqB/D1ox4/WuoUf9yDeO0JNKPEtHifqo2535+joLvmXA=="],
+    "@babylonjs/materials": ["@babylonjs/materials@9.36.0", "", { "peerDependencies": { "@babylonjs/core": "^9.0.0" } }, "sha512-VxJ0KWLzmchzFz2CIb/+ESUFcD26xzkX9//V2gO1LXLD/0Um8eLlcm713RHAU/ke4afM1Y1XbbGMqUZosctgrQ=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.4.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-pBPWdu6MLKROBX05wSNKcNb++m5Er+KQ9QkB+WVM+pW2Kx9hoSrVTnu3BdkI5eBLZoKu/J6mW/B6i6bJB2ytXQ=="],
 
@@ -345,7 +345,7 @@
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
-    "babylonjs-gltf2interface": ["babylonjs-gltf2interface@7.54.3", "", {}, "sha512-ZAWYFyE+SOczfWT19O4e3YRkCZ5i57SiD2eK2kqc+Tow/t9X1S45xgSFNuHZff++dd5BlVIEQDSnFV+McFLSnQ=="],
+    "babylonjs-gltf2interface": ["babylonjs-gltf2interface@9.38.1", "", {}, "sha512-IDUfOcByzysakmNRQE4FohtSLDxmf3aqdayfW7NL6++qkq5skivUVw4/Nms+ZQxP+4dNy5AQFFHMmlrsYiMj3Q=="],
 
     "balanced-match": ["balanced-match@1.0.2", "", {}, "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="],
 

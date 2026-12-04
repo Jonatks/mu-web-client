@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+import { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import {
   ArcRotateCamera,
   BoundingInfo,
@@ -63,7 +64,9 @@ describe('the Babylon surface the box stands on', () => {
   });
 });
 
-describe('receiver box', () => {
+// Babylon 9 sweeps only the casters (the receivers' half was dropped), so this box, which mirrors 7.51.1 bit for bit, has
+// nothing to match there: `csmBoundsMode` hands the box back to Babylon on any other version.
+describe.skipIf(AbstractEngine.Version !== '7.51.1')('receiver box', () => {
   let engine: NullEngine;
   let scene: Scene;
   let rng: () => number;

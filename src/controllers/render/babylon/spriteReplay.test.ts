@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { SpriteRenderer } from '@babylonjs/core/Sprites/spriteRenderer';
 import type { IMatrixLike } from '@babylonjs/core/Maths/math.like';
 import { ThinSprite } from '@babylonjs/core/Sprites/thinSprite';
@@ -174,7 +175,8 @@ function drawBoth(a: Rig, b: Rig, custom: ((sprite: ThinSprite) => void) | null 
 
 const withoutUpload = (log: string[]) => log.filter(entry => entry !== 'bufferSubData');
 
-describe('renderWithReplay', () => {
+// The replay copies 7.51.1's `render`; on any other Babylon `installSpriteReplay` leaves Babylon's own in place.
+describe.skipIf(AbstractEngine.Version !== '7.51.1')('renderWithReplay', () => {
   it('matches Babylon on the first draw and drops only the upload on the second', () => {
     const a = makeRig('babylon');
     const b = makeRig('replay');
@@ -286,7 +288,7 @@ describe('renderWithReplay', () => {
 });
 
 describe('installSpriteReplay', () => {
-  it('wraps Babylon 7.51.1 render once', () => {
+  it.skipIf(AbstractEngine.Version !== '7.51.1')('wraps Babylon 7.51.1 render once', () => {
     installSpriteReplay();
     const patched = SpriteRenderer.prototype.render;
     installSpriteReplay();

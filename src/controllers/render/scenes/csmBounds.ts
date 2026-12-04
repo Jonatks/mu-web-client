@@ -7,6 +7,7 @@ import {
   type Scene,
   type TransformNode,
 } from '../babylon/exports';
+import { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { devQuery } from '@/core/devSeams';
 
 /**
@@ -23,6 +24,9 @@ type CsmBoundsMode = 'babylon' | 'own' | 'check';
  * function every frame (`mismatches` in the stats).
  */
 export function csmBoundsMode(): CsmBoundsMode {
+  // Babylon 9 no longer sweeps the receivers into this box, so ours (which copies 7.51.1's) has nothing to match.
+  if (AbstractEngine.Version !== '7.51.1') return 'babylon';
+
   const raw = devQuery('csmBounds');
 
   if (raw === 'babylon' || raw === '0') return 'babylon';

@@ -1,3 +1,4 @@
+import { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import type { AbstractMesh, Effect, Scene } from '../render/babylon/exports';
 import { frameSnapshot } from '../render/frameSnapshot';
 import {
@@ -68,6 +69,10 @@ export const PBR_LOOKS_METAL_GLSL = `
   metallicRoughness.g = mix(metallicRoughness.g, ${LOOKS_A_UNIFORM}.z, metallicRoughness.r);
 `;
 
+/** Babylon 9 keeps the value in `subSurfaceOut`; 7.x had it as a plain local. */
+const SPECULAR_ENV_REFLECTANCE =
+  AbstractEngine.Version.startsWith('7.') ? 'specularEnvironmentReflectance' : 'subSurfaceOut.specularEnvironmentReflectance';
+
 /** `Fragment_Before_Fog`, added to `finalColor` and scaled by the detail slider's `detail`. */
 export const pbrLooksGlsl = (detail: string) => `
   {
@@ -78,7 +83,7 @@ export const pbrLooksGlsl = (detail: string) => `
     float sunDot = dot(normalW, -${ENV_SUN_DIR_UNIFORM});
     float scatter = max((sunDot + 0.5) / 1.5, 0.0) - max(sunDot, 0.0);
     finalColor.rgb += (
-      env * specularEnvironmentReflectance
+      env * ${SPECULAR_ENV_REFLECTANCE}
       + diffuseBase * surfaceAlbedo * pow(edge, 4.0) * ${SURFACE_UNIFORM}.y * ${LOOKS_A_UNIFORM}.w
       + ${ENV_SUN_UNIFORM} * surfaceAlbedo * vec3(0.35, 0.16, 0.1) * ${LOOKS_B_UNIFORM}.x * scatter * lookShadow * ${SURFACE_UNIFORM}.z
       + ${ENV_SKY_UNIFORM} * pow(edge, 6.0) * max(-sunDot, 0.0) * ${SURFACE_UNIFORM}.w * ${LOOKS_B_UNIFORM}.y
