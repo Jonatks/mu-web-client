@@ -17,6 +17,7 @@ VERSION                 nombre de nuestra version (0.10.1-mu10); subirlo al camb
 0009-recompensas-de-minijuegos.patch   MiniGameHooks: un plugin recibe los objetos de recompensa de los eventos
 0010-sin-desgaste-por-golpe.patch   ItemHooks.NoHitWear: objetos de defensa que no se gastan cuando golpean al personaje
 0011-ventana-lucky-item.patch   los almacenes del dialogo Lucky Item de David (15 canje, 16 refinado) y su resultado con el objeto
+0012-limite-pool-conexiones.patch   cada rol limita su pool de Npgsql (Maximum Pool Size, DB_MAX_POOL, 6 por defecto)
 apply-vm.sh             en la VM: baja el release, lo pone como base (mu-openmu-admin:pre-fase0) y guarda la anterior
                         como :pre-fork; `rollback` vuelve a ella
 ```
@@ -30,6 +31,11 @@ El S19 tiene items con nivel de aparicion de hasta 1500 (178 pasan de 255; los M
 guardaba como byte: con mas de 255 no arranca, y con el valor recortado cambian el precio de venta y reparacion y los
 bonos excelentes y ancient (`ItemPowerUpFactory` divide por ese nivel). La columna ya es `smallint` en la base, asi que no
 hay migracion: cambian el modelo, su modelo compilado de EF y la instantanea. OpenMU ignora `PendingModelChangesWarning`.
+
+## 0012: limite del pool de conexiones
+Cada rol (postgres, config, account, friend, guild) tiene su propio pool de Npgsql y su maximo por defecto es 100, mas que las
+conexiones que admite Postgres. Con un jugador conectado la base se llenaba y el login fallaba (53300). Ahora
+`DatabaseConnectionStringHelper` agrega `Maximum Pool Size=6` si la cadena no lo trae; `DB_MAX_POOL` lo cambia.
 
 ## 0002: el MapInitializer listo antes de las tareas periodicas
 GameContext arranca su temporizador de tareas (Crywolf, Raklion) a 1 s, pero GameServer le pasa el PlugInManager al
