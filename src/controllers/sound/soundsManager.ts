@@ -147,7 +147,11 @@ export class SoundsManager {
     this.effectsVolume = effects;
 
     if (this.musicTrack) {
-      this.musicTrack.dispose();
+      try {
+        this.musicTrack.dispose();
+      } catch {
+        /* a sound without a voice yet */
+      }
     }
     // `SoundTrack.id` is the track's index into `scene.soundTracks`;
     // `Sound.dispose` looks the track up by it. Never overwrite it.
@@ -156,7 +160,11 @@ export class SoundsManager {
     });
 
     if (this.effectsTrack) {
-      this.effectsTrack.dispose();
+      try {
+        this.effectsTrack.dispose();
+      } catch {
+        /* a sound without a voice yet */
+      }
     }
     this.effectsTrack = new SoundTrack(scene, { volume: this.effectsVolume });
     this.syncTrackGains();
@@ -268,7 +276,13 @@ export class SoundsManager {
       const used = lastUsed.get(key) ?? 0;
       if (mapEpoch - used < EVICT_AFTER_MAPS) continue;
 
-      s.dispose();
+      // Babylon 9 builds the audio voice asynchronously; disposing a sound that never got
+      // one throws and, from a map change, aborted the whole world load.
+      try {
+        s.dispose();
+      } catch {
+        /* nothing left to free */
+      }
       sounds.delete(key);
       lastUsed.delete(key);
     }
