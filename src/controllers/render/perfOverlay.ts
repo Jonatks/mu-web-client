@@ -144,6 +144,8 @@ let graph: HTMLCanvasElement | null = null;
 
 const GRAPH_H = 68;
 
+const SMALL_SCREEN = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600;
+
 function ensureElement(): HTMLPreElement {
   if (element) return element;
 
@@ -153,7 +155,12 @@ function ensureElement(): HTMLPreElement {
     'top:8px',
     'right:8px',
     'z-index:9999',
-    'padding:8px 10px',
+    // A phone in landscape is about 390 css px tall: shrink the type and cap the box
+    // so the readout does not cover the game.
+    SMALL_SCREEN ? 'padding:3px 5px' : 'padding:8px 10px',
+    SMALL_SCREEN ? 'max-width:46vw' : 'max-width:none',
+    'max-height:96vh',
+    'overflow:hidden',
     'background:rgba(0,0,0,0.72)',
     'color:#b9f6c9',
     'pointer-events:none',
@@ -174,7 +181,7 @@ function ensureElement(): HTMLPreElement {
   element = document.createElement('pre');
   element.style.cssText = [
     'margin:0',
-    'font:11px/1.35 ui-monospace,Consolas,monospace',
+    SMALL_SCREEN ? 'font:7px/1.2 ui-monospace,Consolas,monospace' : 'font:11px/1.35 ui-monospace,Consolas,monospace',
     'white-space:pre',
   ].join(';');
 
