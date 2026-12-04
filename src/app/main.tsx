@@ -8,6 +8,7 @@
  * whole app graph behind it read `gameVersion` at module scope, so they are
  * imported only after it is assigned.
  */
+import './errorPanel';
 import { ServerConfig } from '../modules/servers/serverConfig';
 import { loadGameVersion, versionIdForTag } from '../version';
 // Imported for its one side effect: the `mu-mobile` root class has to be on
