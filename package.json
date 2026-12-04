@@ -62,9 +62,9 @@
     "vitest": "2.1.9"
   },
   "dependencies": {
-    "@babylonjs/core": "9.36.0",
-    "@babylonjs/loaders": "9.36.0",
-    "@babylonjs/materials": "9.36.0",
+    "@babylonjs/core": "7.51.1",
+    "@babylonjs/loaders": "7.51.1",
+    "@babylonjs/materials": "7.51.1",
     "bcryptjs": "^3.0.3",
     "miniplex": "2.0.0",
     "mitt": "3.0.1",
