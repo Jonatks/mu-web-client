@@ -675,13 +675,7 @@ function render(scene: Scene): void {
  * startup; the overlay stays dormant until the chord is pressed.
  */
 export function installPerfOverlay(scene: Scene): void {
-  window.addEventListener('keydown', ev => {
-    // Shift+Ctrl+Alt+P - same shape as the Babylon inspector chord.
-    if (!ev.shiftKey || !ev.ctrlKey || !ev.altKey) return;
-    if (ev.code !== 'KeyP') return;
-
-    ev.preventDefault();
-
+  const toggle = () => {
     visible = !visible;
 
     if (!visible) {
@@ -703,7 +697,23 @@ export function installPerfOverlay(scene: Scene): void {
 
     ensureElement();
     if (wrapper) wrapper.style.display = 'block';
+  };
+
+  window.addEventListener('keydown', ev => {
+    // Shift+Ctrl+Alt+P - same shape as the Babylon inspector chord.
+    if (!ev.shiftKey || !ev.ctrlKey || !ev.altKey) return;
+    if (ev.code !== 'KeyP') return;
+
+    ev.preventDefault();
+    toggle();
   });
+
+  // A phone has no such chord: `?perf` opens the overlay when the page loads.
+  try {
+    if (new URLSearchParams(location.search).has('perf')) toggle();
+  } catch {
+    /* no location in tests */
+  }
 
   let sinceRefresh = 0;
 

@@ -11,6 +11,14 @@ const enabled = (() => {
   }
 })();
 
+const safeJson = (v: unknown): string => {
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return String(v);
+  }
+};
+
 if (enabled) {
   const lines: string[] = [];
   let box: HTMLPreElement | undefined;
@@ -36,7 +44,7 @@ if (enabled) {
     const orig = console[level].bind(console);
     console[level] = (...a: unknown[]) => {
       orig(...a);
-      push(`${level}: ${a.map(x => (x instanceof Error ? `${x.message} | ${(x.stack ?? '').split('\n').slice(1, 6).map(l => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '')).join(' < ')}` : String(x))).join(' ')}`);
+      push(`${level}: ${a.map(x => (x !== null && typeof x === 'object' && !(x instanceof Error) ? safeJson(x) : x instanceof Error ? `${x.message} | ${(x.stack ?? '').split('\n').slice(1, 6).map(l => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '')).join(' < ')}` : String(x))).join(' ')}`);
     };
   }
   window.addEventListener('error', e => push(`PAGE: ${e.message} ${e.filename?.split('/').pop() ?? ''}:${e.lineno}`));
