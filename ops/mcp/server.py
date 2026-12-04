@@ -312,6 +312,7 @@ ACCIONES = {
     'actualizar_mu_assets': 'git pull de mu-assets.',
     'base_openmu': 'Pone como base el OpenMU con nuestros cambios (openmu/fork, release de GitHub) y guarda la anterior; '
                    'luego desplegar_plugins. `args`: rollback vuelve a la anterior.',
+    'ajustar_postgres': 'Cambia max_connections de Postgres en el compose y recrea la base y openmu (ops/fase0/postgres_conexiones.sh). `args`: CONEXIONES=100.',
     'actualizar_mcp': 'Este mismo servidor y su servicio desde ops/mcp en `sha` (install.sh; guarda server.py.prev).',
 }
 
@@ -320,16 +321,16 @@ ACCIONES = {
 def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: bool = False) -> str:
     """Una accion de la lista cerrada; corre en segundo plano y devuelve el id para trabajo(). Lista:
     desplegar_plugins, volver_plugins, publicar_cliente, copiar_assets_s19, aplicar_s10, aplicar_s12,
-    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
+    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, ajustar_postgres, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
     if nombre not in ACCIONES:
         return 'acciones: ' + '; '.join(f'{k}: {v}' for k, v in ACCIONES.items())
     env = {}
     for kv in args.split():
         k, _, v = kv.partition('=')
-        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'rollback') or not re.match(r'^\w*$', v):
+        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'rollback') or not re.match(r'^\w*$', v):
             return f'argumento no permitido: {kv}'
         env[k] = v
-    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu') \
+    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'ajustar_postgres') \
         or env.get('PROD') == '1'
     if prod and not confirmar_produccion:
         return f'{nombre} cambia lo que usan los jugadores: repetir con confirmar_produccion=true'
@@ -346,6 +347,7 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
         'actualizar_mu_assets': lambda: PULL,
         'base_openmu': lambda: f'{fetch(sha, "openmu/fork/apply-vm.sh")} && bash "$F" '
                                + ('rollback' if 'rollback' in env else f'$(curl -fsSL {REPO}/{need_sha(sha)}/openmu/fork/VERSION)'),
+        'ajustar_postgres': lambda: f'{fetch(sha, "ops/fase0/postgres_conexiones.sh")} && sh "$F" {env.get("CONEXIONES", "")}',
         'actualizar_mcp': lambda: f'{fetch(sha, "ops/mcp/server.py")} && /opt/mu-mcp/venv/bin/python -m py_compile "$F" '
                                   f'&& cp /opt/mu-mcp/server.py /opt/mu-mcp/server.py.prev '
                                   f'&& curl -fsSL {REPO}/{need_sha(sha)}/ops/mcp/install.sh -o ~/mcp-install.sh '
