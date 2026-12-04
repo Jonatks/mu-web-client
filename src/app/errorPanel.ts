@@ -24,19 +24,19 @@ if (enabled) {
       document.body.appendChild(box);
     }
     if (!box.isConnected) document.body.appendChild(box);
-    box.textContent = `[toca para cerrar] ${lines.length} mensajes\n` + lines.slice(-14).join('\n');
+    box.textContent = `[toca para cerrar] ${lines.length} mensajes\n` + lines.slice(-8).join('\n');
   };
   const push = (s: string) => {
     if (/i18n/.test(s)) return;
     if (lines[lines.length - 1] === s) return;
-    lines.push(s.slice(0, 600));
+    lines.push(s.slice(0, 900));
     if (document.body) render();
   };
   for (const level of ['error', 'warn'] as const) {
     const orig = console[level].bind(console);
     console[level] = (...a: unknown[]) => {
       orig(...a);
-      push(`${level}: ${a.map(x => (x instanceof Error ? `${x.message}` : String(x))).join(' ')}`);
+      push(`${level}: ${a.map(x => (x instanceof Error ? `${x.message} | ${(x.stack ?? '').split('\n').slice(1, 6).map(l => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '')).join(' < ')}` : String(x))).join(' ')}`);
     };
   }
   window.addEventListener('error', e => push(`PAGE: ${e.message} ${e.filename?.split('/').pop() ?? ''}:${e.lineno}`));
