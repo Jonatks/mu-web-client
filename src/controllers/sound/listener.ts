@@ -163,7 +163,13 @@ export function playSfx(
   sound.setVolume(volume);
 
   // Optional call: the verification probes stand a stub in for the Sound.
-  const seconds = sound.getAudioBuffer?.()?.duration;
+  // Babylon 9 throws here until the buffer is decoded.
+  let seconds: number | undefined;
+  try {
+    seconds = sound.getAudioBuffer?.()?.duration;
+  } catch {
+    seconds = undefined;
+  }
   const ms = seconds ? seconds * 1000 : UNDECODED_HOLD_MS;
   if (channel >= 0) channelEnds.get(key)![channel] = now + ms;
   return ms;
