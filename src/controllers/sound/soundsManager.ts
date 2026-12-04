@@ -1,3 +1,4 @@
+import '@babylonjs/core/Audio/audioEngine';
 import '@babylonjs/core/Audio/audioSceneComponent';
 import { Sound } from '@babylonjs/core/Audio/sound';
 import { SoundTrack } from '@babylonjs/core/Audio/soundTrack';

@@ -1,3 +1,6 @@
+// Babylon 9 no longer registers the audio engine through audioSceneComponent: without this
+// `Engine.audioEngine` stays undefined and every Sound is silently never created.
+import '@babylonjs/core/Audio/audioEngine';
 import { Engine, Scene } from './exports';
 import { devQuery } from '@/core/devSeams';
 import { installBitmapDecode } from './bitmapDecode';
