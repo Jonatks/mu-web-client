@@ -166,7 +166,7 @@ There is no `index.ts` facade; other folders import the modules directly.
 - `babylon/bitmapDecode.test.ts`: decode options, bitmap closing, the install probe.
 - `babylon/compileWait.test.ts`: a compiling shader is not given up while the page is hidden; shown,
   Babylon's 30 s wait stands and a compile error is reported at once.
-- `babylon/spriteReplay.test.ts`: `renderWithReplay` reuses the frame's upload, and when it rebuilds.
+- `babylon/spriteReplay.test.ts`: the wrapper over Babylon 9 `render` skips the build on a same-frame redraw, and when it builds again.
 - `scenes/csmBounds.test.ts`: the kept receiver box matches Babylon's sweep.
 - `scenes/csmCache.test.ts`: the pinned Babylon private methods, map size and margin, `isStaticCaster`.
 - `scenes/gbufferFormats.test.ts`: R32F depth and RGBA16F normals, defaults otherwise.

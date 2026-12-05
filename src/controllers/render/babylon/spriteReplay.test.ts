@@ -1,299 +1,122 @@
 import { describe, expect, it } from 'vitest';
-import { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
-import { SpriteRenderer } from '@babylonjs/core/Sprites/spriteRenderer';
-import type { IMatrixLike } from '@babylonjs/core/Maths/math.like';
-import { ThinSprite } from '@babylonjs/core/Sprites/thinSprite';
-import { installSpriteReplay, renderWithReplay, type Renderer } from './spriteReplay';
+import type { ThinSprite } from '@babylonjs/core/Sprites/thinSprite';
+import { renderWithReplay, type Renderer } from './spriteReplay';
 
 /**
- * Babylon's own `render` and the replay run side by side on the same fake
- * engine: the first draw of a frame must match call for call, and a second
- * draw in that frame must be Babylon's minus the upload, drawing the same
- * bytes.
+ * A fake `SpriteRenderer.render` that animates, appends and uploads like Babylon's:
+ * the replay must run it once per frame for those three steps and let any other
+ * draw through whole.
  */
-
-type RenderFn = (
-  this: Renderer,
-  sprites: ThinSprite[],
-  deltaTime: number,
-  viewMatrix: unknown,
-  projectionMatrix: unknown,
-  customSpriteUpdate?: ((sprite: ThinSprite) => void) | null
-) => void;
-
-const babylonRender = SpriteRenderer.prototype.render as unknown as RenderFn;
-
-const VIEW = { m: [] } as unknown as IMatrixLike;
-const PROJECTION = { m: [] } as unknown as IMatrixLike;
 
 type Rig = {
   renderer: Renderer;
   sprites: ThinSprite[];
-  log: string[];
-  appends: () => number;
+  counts: { uploads: number; draws: number };
   setFrame: (frame: number) => void;
-  draw: (custom?: ((sprite: ThinSprite) => void) | null) => void;
+  draw: (custom?: unknown) => void;
 };
 
-function makeSprites(n: number): ThinSprite[] {
-  const sprites: ThinSprite[] = [];
-  for (let i = 0; i < n; i++) {
-    const sprite = new ThinSprite();
-    sprite.position = { x: i, y: i * 2, z: i * 3 };
-    sprite.width = 1 + i;
-    sprite.height = 2 + i;
-    sprite.angle = i / 10;
-    sprite.color = { r: 0.5, g: 0.25, b: i / 8, a: 1 };
-    sprite.cellIndex = i % 4;
-    sprites.push(sprite);
-  }
-  return sprites;
-}
-
-function makeRig(
-  mode: 'babylon' | 'replay',
-  { instancing = true, shaderLanguage = 0, count = 5 } = {}
-): Rig {
-  const log: string[] = [];
+function makeRig(): Rig {
   let frame = 1;
-  let gpu = new Float32Array(0);
-  const glBuffer = { name: 'sprites' };
-  const size = instancing ? 16 : 18;
-  const capacity = 16;
+  const counts = { uploads: 0, draws: 0 };
+  const sprites = [{ animationStarted: false }, { animationStarted: false }] as unknown as ThinSprite[];
 
-  const dump = (floats: number) => Array.from(gpu.subarray(0, floats)).join();
-
-  const engine = {
-    depthCullingState: { cull: false, zOffset: 0, zOffsetUnits: 0, depthFunc: null },
-    useReverseDepthBuffer: false,
-    setState: (...a: unknown[]) => log.push(`setState:${a.join()}`),
-    enableEffect: (w: unknown) => log.push(`enableEffect:${w === base ? 'base' : 'depth'}`),
-    recordVertexArrayObject: () => (log.push('recordVAO'), { vao: true }),
-    bindVertexArrayObject: () => log.push('bindVAO'),
-    bindBuffers: () => log.push('bindBuffers'),
-    setColorWrite: (e: boolean) => log.push(`colorWrite:${e}`),
-    setAlphaMode: (m: number) => log.push(`alpha:${m}`),
-    drawArraysType: (m: number, s: number, c: number, n: number) =>
-      log.push(`drawArrays:${m},${s},${c},${n}|${dump(n * size)}`),
-    drawElementsType: (m: number, s: number, c: number) =>
-      log.push(`drawElements:${m},${s},${c}|${dump((c / 6) * 4 * size)}`),
-    unbindInstanceAttributes: () => log.push('unbindInstances'),
-    bindArrayBuffer: (b: unknown) => log.push(`bindArrayBuffer:${b === glBuffer ? 'sprites' : b}`),
-    _resetVertexBufferBinding: () => log.push('resetVertexBinding'),
-  };
-
-  const effect = {
-    isReady: () => true,
-    setTexture: (n: string) => log.push(`texture:${n}`),
-    setMatrix: (n: string, m: unknown) => log.push(`matrix:${n}:${m === VIEW || m === PROJECTION}`),
-    setFloat4: (n: string) => log.push(`float4:${n}`),
-    setColor3: (n: string) => log.push(`color3:${n}`),
-    setBool: (n: string, v: boolean) => log.push(`bool:${n}:${v}`),
-  };
-  const base = { effect, defines: null };
-  const depth = { effect, defines: null };
-
-  const scene = {
-    getFrameId: () => frame,
-    useRightHandedSystem: false,
-    fogEnabled: false,
-    fogMode: 0,
-    getEngine: () => engine,
-  };
-
-  const renderer = Object.create(SpriteRenderer.prototype) as Renderer & Record<string, unknown>;
-  Object.assign(renderer, {
-    blendMode: 1,
-    autoResetAlpha: true,
-    disableDepthWrite: false,
+  const renderer = {
+    texture: { id: 'tex' },
     cellWidth: 64,
     cellHeight: 64,
-    texture: { isReady: () => true, getBaseSize: () => ({ width: 256, height: 256 }) },
-    _fogEnabled: true,
-    _useLogarithmicDepth: false,
-    _shaderLanguage: shaderLanguage,
-    _shadersLoaded: true,
-    _drawWrapperBase: base,
-    _drawWrapperDepth: depth,
-    _engine: engine,
-    _scene: scene,
-    _capacity: capacity,
-    _epsilon: 0.01,
-    _useInstancing: instancing,
-    _useVAO: true,
-    _vertexBufferSize: size,
-    _vertexData: new Float32Array(capacity * size * (instancing ? 1 : 4)),
+    _scene: { getFrameId: () => frame },
+    _previousBuffer: null,
     _buffer: {
-      update(data: Float32Array) {
-        engine.bindArrayBuffer(glBuffer);
-        gpu = data.slice();
-        log.push('bufferSubData');
-        engine._resetVertexBufferBinding();
+      update() {
+        counts.uploads++;
       },
-      getBuffer: () => glBuffer,
     },
-    _vertexBuffers: {},
-    _indexBuffer: instancing ? undefined : { index: true },
-  });
+  } as unknown as Renderer;
 
-  let appended = 0;
-  const append = (SpriteRenderer.prototype as unknown as Record<string, (...a: unknown[]) => void>)
-    ._appendSpriteVertex;
-  renderer._appendSpriteVertex = function (this: Renderer, ...args: unknown[]) {
-    appended++;
-    append.apply(this, args);
-  } as Renderer['_appendSpriteVertex'];
-
-  const sprites = makeSprites(count);
+  // Babylon's render: the build uploads, then it draws.
+  const original = function (this: Renderer) {
+    this._buffer.update(new Float32Array(0));
+    counts.draws++;
+  };
 
   return {
     renderer,
     sprites,
-    log,
-    appends: () => appended,
-    setFrame: next => {
-      frame = next;
+    counts,
+    setFrame: (f) => {
+      frame = f;
     },
-    draw: (custom = null) => {
-      if (mode === 'babylon') {
-        babylonRender.call(renderer, sprites, 16, VIEW, PROJECTION, custom);
-      } else {
-        renderWithReplay.call(renderer, babylonRender as never, sprites, 16, VIEW, PROJECTION, custom);
-      }
-    },
+    draw: (custom = null) => renderWithReplay.call(renderer, original, sprites, 16, {}, {}, custom),
   };
 }
 
-/** Both rigs draw; returns each one's calls for that draw. */
-function drawBoth(a: Rig, b: Rig, custom: ((sprite: ThinSprite) => void) | null = null) {
-  a.log.length = 0;
-  b.log.length = 0;
-  a.draw(custom);
-  b.draw(custom);
-  return { babylon: [...a.log], replay: [...b.log] };
-}
+describe('renderWithReplay', () => {
+  it('builds the first draw of a frame and replays the second', () => {
+    const rig = makeRig();
+    rig.draw();
+    rig.draw();
 
-const withoutUpload = (log: string[]) => log.filter(entry => entry !== 'bufferSubData');
-
-// The replay copies 7.51.1's `render`; on any other Babylon `installSpriteReplay` leaves Babylon's own in place.
-describe.skipIf(AbstractEngine.Version !== '7.51.1')('renderWithReplay', () => {
-  it('matches Babylon on the first draw and drops only the upload on the second', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-
-    const first = drawBoth(a, b);
-    expect(first.replay).toEqual(first.babylon);
-    expect(first.babylon).toContain('bufferSubData');
-
-    const builds = b.appends();
-    const second = drawBoth(a, b);
-    expect(second.babylon).toContain('bufferSubData');
-    expect(second.replay).toEqual(withoutUpload(second.babylon));
-    expect(b.appends()).toBe(builds);
+    expect(rig.counts).toEqual({ uploads: 1, draws: 2 });
+    expect(rig.renderer._muReplaying).toBe(false);
   });
 
-  it('replays the indexed path with the same element count', () => {
-    const a = makeRig('babylon', { instancing: false });
-    const b = makeRig('replay', { instancing: false });
+  it('builds again on the next frame', () => {
+    const rig = makeRig();
+    rig.draw();
+    rig.setFrame(2);
+    rig.draw();
 
-    drawBoth(a, b);
-    const second = drawBoth(a, b);
-
-    expect(second.replay).toEqual(withoutUpload(second.babylon));
-    expect(second.replay.some(entry => entry.startsWith('drawElements:0,0,30|'))).toBe(true);
+    expect(rig.counts.uploads).toBe(2);
   });
 
-  it('rebuilds on a new frame', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-    drawBoth(a, b);
+  it('does not replay while a sprite animation runs', () => {
+    const rig = makeRig();
+    (rig.sprites[1] as unknown as { animationStarted: boolean }).animationStarted = true;
+    rig.draw();
+    rig.draw();
 
-    for (const rig of [a, b]) {
-      rig.setFrame(2);
-      rig.sprites[1].position = { x: 40, y: 50, z: 60 };
-    }
-
-    const next = drawBoth(a, b);
-    expect(next.replay).toEqual(next.babylon);
-    expect(next.replay).toContain('bufferSubData');
+    expect(rig.counts.uploads).toBe(2);
   });
 
-  it('rebuilds when a sprite is running an animation', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-    for (const rig of [a, b]) rig.sprites[2].playAnimation(0, 3, true, 10, null);
+  it('does not replay when the sprite list or its size changed', () => {
+    const rig = makeRig();
+    rig.draw();
+    rig.sprites.push({ animationStarted: false } as unknown as ThinSprite);
+    rig.draw();
 
-    drawBoth(a, b);
-    const second = drawBoth(a, b);
-
-    expect(second.replay).toEqual(second.babylon);
-    expect(second.replay).toContain('bufferSubData');
-    expect(b.sprites[2].cellIndex).toBe(a.sprites[2].cellIndex);
+    expect(rig.counts.uploads).toBe(2);
   });
 
-  it('rebuilds when the list changed length between the draws', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-    drawBoth(a, b);
+  it('does not replay when the texture changed', () => {
+    const rig = makeRig();
+    rig.draw();
+    rig.renderer.texture = { id: 'other' } as never;
+    rig.draw();
 
-    for (const rig of [a, b]) rig.sprites.push(makeSprites(7)[6]);
-
-    const second = drawBoth(a, b);
-    expect(second.replay).toEqual(second.babylon);
-    expect(second.replay.some(entry => entry.startsWith('drawArrays:7,0,4,6|'))).toBe(true);
+    expect(rig.counts.uploads).toBe(2);
   });
 
-  it('rebuilds under a custom update', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-    const custom = (sprite: ThinSprite) => {
-      sprite._xOffset = 0;
-      sprite._yOffset = 0;
-      sprite._xSize = 64;
-      sprite._ySize = 64;
+  it('builds every draw with a per-sprite callback or a velocity buffer', () => {
+    const rig = makeRig();
+    rig.draw(() => undefined);
+    rig.draw(() => undefined);
+    expect(rig.counts.uploads).toBe(2);
+
+    rig.renderer._previousBuffer = {};
+    rig.draw();
+    rig.draw();
+    expect(rig.counts.uploads).toBe(4);
+  });
+
+  it('does not replay a draw that uploaded nothing', () => {
+    const rig = makeRig();
+    const empty = function () {
+      rig.counts.draws++;
     };
+    renderWithReplay.call(rig.renderer, empty, rig.sprites, 16, {}, {});
+    rig.draw();
 
-    drawBoth(a, b, custom);
-    const second = drawBoth(a, b, custom);
-
-    expect(second.replay).toEqual(second.babylon);
-    expect(second.replay).toContain('bufferSubData');
-  });
-
-  it('draws nothing when nothing is visible, like Babylon', () => {
-    const a = makeRig('babylon');
-    const b = makeRig('replay');
-    for (const rig of [a, b]) for (const sprite of rig.sprites) sprite.isVisible = false;
-
-    const first = drawBoth(a, b);
-    const second = drawBoth(a, b);
-
-    expect(first.replay).toEqual([]);
-    expect(first.babylon).toEqual([]);
-    expect(second.replay).toEqual(second.babylon);
-  });
-
-  it('leaves WGSL renderers to Babylon', () => {
-    const b = makeRig('replay', { shaderLanguage: 1 });
-    let calls = 0;
-    const original = function () {
-      calls++;
-    };
-
-    renderWithReplay.call(b.renderer, original, b.sprites, 16, VIEW, PROJECTION);
-
-    expect(calls).toBe(1);
-    expect(b.log).toEqual([]);
-  });
-});
-
-describe('installSpriteReplay', () => {
-  it.skipIf(AbstractEngine.Version !== '7.51.1')('wraps Babylon 7.51.1 render once', () => {
-    installSpriteReplay();
-    const patched = SpriteRenderer.prototype.render;
-    installSpriteReplay();
-
-    expect(patched).not.toBe(babylonRender);
-    expect(SpriteRenderer.prototype.render).toBe(patched);
+    expect(rig.counts.uploads).toBe(1);
   });
 });
