@@ -625,7 +625,32 @@ function settingsLine(): string {
   );
 }
 
+// Round trip of a small request to the game's own host, every 5 s while the overlay shows.
+let rttLast = -1;
+let rttWorst = 0;
+let rttAt = 0;
+let rttBusy = false;
+
+function probeRtt(): void {
+  const now = performance.now();
+  if (rttBusy || now - rttAt < 5000) return;
+  rttBusy = true;
+  rttAt = now;
+  fetch(`/server.json?rtt=${Date.now()}`, { cache: 'no-store' })
+    .then(() => {
+      rttLast = performance.now() - now;
+      rttWorst = Math.max(rttLast, rttWorst * 0.7);
+    })
+    .catch(() => {
+      rttLast = -1;
+    })
+    .finally(() => {
+      rttBusy = false;
+    });
+}
+
 function render(scene: Scene): void {
+  probeRtt();
   const slowest = [...systemMs.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, SYSTEM_ROWS);
@@ -664,6 +689,7 @@ function render(scene: Scene): void {
     `particles  ${scene.particleSystems.length}`,
     `lights     ${scene.lights.length}`,
     settingsLine(),
+    `latency    ${rttLast < 0 ? '?' : rttLast.toFixed(0)} ms   worst ${rttWorst.toFixed(0)} ms`,
     netLine(),
     propLine(),
     `materials  ${scene.materials.length}   textures ${scene.textures.length}`,
