@@ -9,8 +9,9 @@ if [ "${2:-}" = "borrar" ]; then
   echo "cuenta zbotmed borrada"
   exit 0
 fi
-PW=$(openssl rand -hex 5)
+PW=$(openssl rand -hex 4)
 HASH=$(sudo docker run --rm -e PW="$PW" oven/bun:1 bun -e 'console.log(await Bun.password.hash(process.env.PW,{algorithm:"bcrypt",cost:10}))')
+sudo docker run --rm -e PW="$PW" -e H="$HASH" oven/bun:1 bun -e 'console.log("hash verificado:", await Bun.password.verify(process.env.PW, process.env.H))'
 $DB -v h="$HASH" <<'SQL'
 update data."Account" set "PasswordHash"=:'h' where "LoginName"='zbotmed';
 SQL
