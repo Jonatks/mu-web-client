@@ -5,7 +5,7 @@ import {
   CreateCharacterPacket, HitRequestPacket, LoginShortPasswordPacket, MuHelperStatusChangeRequestPacket,
   RequestCharacterListPacket, SelectCharacterPacket, WarpCommandRequestPacket, ClientReadyAfterMapChangePacket,
 } from '../../versions/shared/packets/ClientToServerPackets';
-import { CharacterListPacket } from '../../versions/shared/packets/ServerToClientPackets';
+import { CharacterListPacket, LoginResponsePacket } from '../../versions/shared/packets/ServerToClientPackets';
 import { Xor3Byte } from '../../src/controllers/net/encryption/xor3';
 import { getSizeOfPacketType, stringToBytes } from '../../src/controllers/net/wireUtils';
 import { CharacterClassNumber } from '../../src/core/types';
@@ -19,7 +19,10 @@ const is = (p: Uint8Array, code: number, sub?: number) => {
   return p[at] === code && (sub === undefined || p[at + 1] === sub);
 };
 const rows: [string, string][] = [];
-const note = (what: string, ms: number | null) => rows.push([what, ms === null ? 'sin respuesta' : `${ms.toFixed(0)} ms`]);
+const note = (what: string, ms: number | null) => {
+  rows.push([what, ms === null ? 'sin respuesta' : `${ms.toFixed(0)} ms`]);
+  console.log(`${what.padEnd(46)} ${rows[rows.length - 1][1]}`);
+};
 
 /** Sends a packet and times the first matching answer, or null when none comes. */
 async function ask(c: GameClient, packet: Uint8Array, match: (p: Uint8Array) => boolean, ms = 5000): Promise<number | null> {
@@ -43,7 +46,11 @@ Xor3Byte(n); Xor3Byte(s);
 const lp = LoginShortPasswordPacket.createPacket();
 lp.setUsername(n, n.length); lp.setPassword(s, s.length);
 lp.setClientVersion(gameVersion.clientVersionBytes); lp.setClientSerial(gameVersion.serialBytes);
-note('iniciar sesion', await ask(client, bytesOf(lp), p => is(p, 0xf1, 0x01)));
+const tin = performance.now();
+client.send(bytesOf(lp));
+const answer = await client.next(p => is(p, 0xf1, 0x01), 'LoginResponse', 20000);
+note('iniciar sesion', performance.now() - tin);
+console.log('resultado del inicio de sesion:', new LoginResponsePacket(new DataView(answer.buffer)).Success);
 
 const req = RequestCharacterListPacket.createPacket();
 req.Language = 0;
@@ -95,4 +102,3 @@ note('teletransporte (warp) hasta MapChanged', await ask(client, bytesOf(warp), 
 
 void inbox;
 client.close();
-console.log(rows.map(([a, b]) => `${a.padEnd(46)} ${b}`).join('\n'));
