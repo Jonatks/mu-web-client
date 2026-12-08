@@ -314,6 +314,8 @@ ACCIONES = {
                    'luego desplegar_plugins. `args`: rollback vuelve a la anterior.',
     'ajustar_postgres': 'Cambia max_connections de Postgres en el compose y recrea la base y openmu (ops/fase0/postgres_conexiones.sh). `args`: CONEXIONES=100.',
     'medir_bot': 'Mide los tiempos de respuesta del servidor con la cuenta temporal zbotmed (ops/fase0/medir_bot.sh). `args`: WARP=2, PUERTO=45901, BORRAR=1 borra la cuenta.',
+    'diagnosticar_memoria': 'Solo lectura: quien usa la memoria y el swap, presion y espera de disco (ops/fase0/memoria.sh).',
+    'ajustar_swappiness': 'vm.swappiness persistente (ops/fase0/swappiness.sh). `args`: SWAPPINESS=10, o UNDO=1 para volver a 60.',
     'actualizar_mcp': 'Este mismo servidor y su servicio desde ops/mcp en `sha` (install.sh; guarda server.py.prev).',
 }
 
@@ -322,16 +324,16 @@ ACCIONES = {
 def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: bool = False) -> str:
     """Una accion de la lista cerrada; corre en segundo plano y devuelve el id para trabajo(). Lista:
     desplegar_plugins, volver_plugins, publicar_cliente, copiar_assets_s19, aplicar_s10, aplicar_s12,
-    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, ajustar_postgres, medir_bot, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
+    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, ajustar_postgres, medir_bot, diagnosticar_memoria, ajustar_swappiness, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
     if nombre not in ACCIONES:
         return 'acciones: ' + '; '.join(f'{k}: {v}' for k, v in ACCIONES.items())
     env = {}
     for kv in args.split():
         k, _, v = kv.partition('=')
-        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'WARP', 'PUERTO', 'BORRAR', 'rollback') or not re.match(r'^\w*$', v):
+        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'WARP', 'PUERTO', 'BORRAR', 'SWAPPINESS', 'rollback') or not re.match(r'^\w*$', v):
             return f'argumento no permitido: {kv}'
         env[k] = v
-    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'ajustar_postgres', 'medir_bot') \
+    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'ajustar_postgres', 'medir_bot', 'ajustar_swappiness') \
         or env.get('PROD') == '1'
     if prod and not confirmar_produccion:
         return f'{nombre} cambia lo que usan los jugadores: repetir con confirmar_produccion=true'
@@ -350,6 +352,8 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
                                + ('rollback' if 'rollback' in env else f'$(curl -fsSL {REPO}/{need_sha(sha)}/openmu/fork/VERSION)'),
         'ajustar_postgres': lambda: f'{fetch(sha, "ops/fase0/postgres_conexiones.sh")} && sh "$F" {env.get("CONEXIONES", "")}',
         'medir_bot': lambda: f'{fetch(sha, "ops/fase0/medir_bot.sh")} && sh "$F" {need_sha(sha)} {"borrar" if env.get("BORRAR") else ""}',
+        'diagnosticar_memoria': lambda: f'{fetch(sha, "ops/fase0/memoria.sh")} && sh "$F"',
+        'ajustar_swappiness': lambda: f'{fetch(sha, "ops/fase0/swappiness.sh")} && sh "$F" {"volver" if env.get("UNDO") else env.get("SWAPPINESS", "")}',
         'actualizar_mcp': lambda: f'{fetch(sha, "ops/mcp/server.py")} && /opt/mu-mcp/venv/bin/python -m py_compile "$F" '
                                   f'&& cp /opt/mu-mcp/server.py /opt/mu-mcp/server.py.prev '
                                   f'&& curl -fsSL {REPO}/{need_sha(sha)}/ops/mcp/install.sh -o ~/mcp-install.sh '
