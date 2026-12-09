@@ -70,7 +70,7 @@ describe('checkDirectLogin', () => {
 });
 
 describe('a link with ?cs= or ?ws=', () => {
-  it('wins over the direct login: whoever followed it asked for that world', async () => {
+  it('is the world the direct login opens on: whoever followed it asked for that one', async () => {
     vi.resetModules();
     vi.stubGlobal('location', {
       search: '?cs=127.0.0.1:44415&ws=wss://rs.example.com',
@@ -81,7 +81,8 @@ describe('a link with ?cs= or ?ws=', () => {
       const direct = await import('./directLogin');
       const { ServerConfig: config } = await import('./serverConfig');
       await direct.checkDirectLogin(served({ 'server.json': '{"version":1,"settings":{},"directLogin":true}', 'serverlist.md': LIST }));
-      expect(direct.DirectLogin.on).toBe(false);
+      expect(direct.DirectLogin.on).toBe(true);
+      expect(config.all).toHaveLength(1);
       expect(config.active.csPort).toBe(44415);
       expect(config.active.wsUrl).toBe('wss://rs.example.com');
     } finally {
