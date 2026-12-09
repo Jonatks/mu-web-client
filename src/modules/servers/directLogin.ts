@@ -66,11 +66,11 @@ export const DirectLogin = new (class {
   }
 })();
 
-/** Called once from `app/boot.tsx`. A `?cs=` / `?ws=` link names its own world, so it is not pinned over. */
+/** Called once from `app/boot.tsx`. A `?cs=` / `?ws=` link names its own world: that one opens on its login. */
 export async function checkDirectLogin(read = besideThePage): Promise<void> {
-  const world = ServerConfig.lockedByUrl ? null : await readDirectLogin(read);
+  const world = await readDirectLogin(read);
   runInAction(() => {
-    if (world) ServerConfig.pin(world);
+    if (world) ServerConfig.pin(ServerConfig.urlProfile ?? world);
     DirectLogin.checked = true;
   });
 }
