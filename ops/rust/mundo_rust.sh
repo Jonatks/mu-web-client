@@ -2,8 +2,11 @@
 # En la VM: el servidor Rust como mundo aparte. No toca OpenMU, su base ni el proxy: escucha solo en 127.0.0.1
 # (connect 44415, juego 55911, websocket 8191) y guarda en su propia SQLite en /opt/mu-rs/data.
 # El binario y los datos vienen de la rama mu-rs-dist de mu-assets (compilados fuera: la VM no compila Rust).
+# Al subir copia de OpenMU solo login y hash de cada cuenta (misma clave) y publica wss://rs.<host> en Caddy.
 # Uso: sh mundo_rust.sh subir | medir <sha de mu-web-client> | memoria | quitar
 set -eu
+HOST=155-181-133-84.sslip.io
+CADDY=/opt/caddy/Caddyfile
 DIR=/opt/mu-rs
 NAME=mu-rs
 PORTS="44415 55911 8191"
@@ -21,6 +24,25 @@ memoria() {
   if [ -n "$O" ]; then
     echo "== proceso OpenMU, para comparar (KB)"; sudo grep -E 'VmRSS|VmHWM|VmSwap|Threads' /proc/$O/status
   fi
+}
+
+# El Caddyfile esta montado como archivo: se reescribe con tee (mismo inodo) para que el contenedor lo vea.
+caddy_sin_ruta() {
+  sudo sed '/^# mu-rs inicio/,/^# mu-rs fin/d' $CADDY > /tmp/Caddyfile.mu-rs
+  sudo tee $CADDY < /tmp/Caddyfile.mu-rs >/dev/null
+}
+
+publicar() {
+  sudo cp $CADDY "$CADDY.bak-mu-rs"
+  caddy_sin_ruta
+  printf '# mu-rs inicio\nrs.%s {\n  reverse_proxy 127.0.0.1:8191\n}\n# mu-rs fin\n' "$HOST" | sudo tee -a $CADDY >/dev/null
+  if ! sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+    echo "caddy no acepto la ruta: vuelvo el Caddyfile anterior"
+    sudo tee $CADDY < "$CADDY.bak-mu-rs" >/dev/null
+    sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+    exit 1
+  fi
+  echo "publicado: wss://rs.$HOST (el certificado puede tardar un minuto la primera vez)"
 }
 
 case "${1:?subir|medir|memoria|quitar}" in
@@ -45,6 +67,11 @@ subir)
     ./mu-host --datos s19.bin --base data/mu.db --host 127.0.0.1 --escuchar 127.0.0.1 \
     --puerto-connect 44415 --puerto-juego 55911 --puerto-ws 8191 >/dev/null
   sleep 3
+  echo "== cuentas de OpenMU (solo login y hash, nada se imprime)"
+  sudo docker exec database psql -U postgres -d openmu -At -F "$(printf '\t')" \
+    -c 'select "LoginName", "PasswordHash" from data."Account"' \
+    | sudo docker exec -i $NAME ./mu-host --base data/mu.db --importar-cuentas -
+  publicar
   echo "version $(cat $DIR/VERSION)"
   sudo docker ps --filter name=$NAME --format '{{.Names}} {{.Status}}'
   sudo docker logs $NAME 2>&1 | tail -5
@@ -71,6 +98,11 @@ memoria)
   memoria
   ;;
 quitar)
+  if sudo grep -q '^# mu-rs inicio' $CADDY; then
+    caddy_sin_ruta
+    sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+    echo "ruta wss://rs.$HOST quitada"
+  fi
   sudo docker rm -f $NAME 2>/dev/null || true
   echo "mu-rs quitado; los datos quedan en $DIR/data"
   ;;
