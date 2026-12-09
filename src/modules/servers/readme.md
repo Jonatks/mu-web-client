@@ -45,7 +45,8 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
   `combat/net.ts`.
 - At boot `checkDirectLogin` reads the `server.json` served beside the client; with `directLogin: true`
   the first world of the `serverlist.md` beside it becomes the only one and the client opens on its
-  login (Notes, directLogin.ts).
+  login (Notes, directLogin.ts). A link with `?cs=` or `?ws=` skips it: it names its own world (a test
+  world beside the published one), and pinning over it sent the player to the published world instead.
 - `ServerProbe` checks two worlds at a time, only those on screen, and reuses a verdict for 60 s.
 - `registerRules.ts` and `reservedNames.ts` are engine-free: `register/server/main.ts` and
   `register/src/registerPage.tsx` import them too.
