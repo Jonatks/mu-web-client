@@ -86,9 +86,9 @@ medir)
   curl -fsSL "https://codeload.github.com/Jonatks/mu-web-client/tar.gz/$SHA" | tar xz -C "$D" --strip-components=1
   sudo docker run --rm -v "$D":/app -w /app oven/bun:1 sh -c "bun install --cwd install >/dev/null 2>&1; bun install >/dev/null 2>&1"
   echo "== antes"; memoria
-  echo "== bot contra el servidor Rust"
+  echo "== bot contra el servidor Rust, por la ruta publica wss://rs.$HOST (Caddy)"
   sudo docker run --rm --network host -e MU_BOT_PASS="$PW" -e MU_BOT_WARP=2 -v "$D":/app -w /app oven/bun:1 \
-    bun install/cli/medir.ts "ws://127.0.0.1:8191/?host=127.0.0.1&port=55911" zbotmed || true
+    bun install/cli/medir.ts "wss://rs.$HOST/?host=127.0.0.1&port=55911" zbotmed || true
   echo "== despues"; memoria
   echo "== paquetes que el servidor Rust aun no contesta"
   sudo docker logs $NAME 2>&1 | grep 'sin manejar' | sort | uniq -c | sort -rn | head -15
