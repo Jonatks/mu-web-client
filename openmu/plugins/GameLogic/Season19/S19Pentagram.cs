@@ -208,9 +208,7 @@ public sealed class S19PentagramStore
     private async ValueTask<NpgsqlCommand> CommandAsync(string sql)
     {
         await (this._created ??= this.CreateAsync()).ConfigureAwait(false);
-        var connection = new NpgsqlConnection(this.ConnectionString);
-        await connection.OpenAsync().ConfigureAwait(false);
-        return new NpgsqlCommand(sql, connection);
+        return await OwnedCommand.OpenAsync(this.ConnectionString, sql).ConfigureAwait(false);
     }
 
     private async Task CreateAsync()
