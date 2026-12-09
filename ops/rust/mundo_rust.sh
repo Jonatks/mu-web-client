@@ -25,7 +25,7 @@ memoria() {
 
 case "${1:?subir|medir|memoria|quitar}" in
 subir)
-  git -C ~/mu-assets fetch -q origin mu-rs-dist
+  GIT_SSH_COMMAND="ssh -i ~/.ssh/mu_assets -o IdentitiesOnly=yes" git -C ~/mu-assets fetch -q origin mu-rs-dist
   T=$(mktemp -d)
   git -C ~/mu-assets archive FETCH_HEAD | tar x -C "$T"
   (cd "$T" && sha256sum -c SHA256SUMS)
