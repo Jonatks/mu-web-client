@@ -25,7 +25,9 @@ memoria() {
 
 case "${1:?subir|medir|memoria|quitar}" in
 subir)
-  GIT_SSH_COMMAND="ssh -i ~/.ssh/mu_assets -o IdentitiesOnly=yes" git -C ~/mu-assets fetch -q origin mu-rs-dist
+  # mu-assets es un clon parcial: el archive tambien baja blobs, asi que la llave va para los dos.
+  export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/mu_assets -o IdentitiesOnly=yes"
+  git -C ~/mu-assets fetch -q origin mu-rs-dist
   T=$(mktemp -d)
   git -C ~/mu-assets archive FETCH_HEAD | tar x -C "$T"
   (cd "$T" && sha256sum -c SHA256SUMS)
