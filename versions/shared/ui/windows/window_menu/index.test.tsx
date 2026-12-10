@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { runInAction } from 'mobx';
+import { readFileSync } from 'node:fs';
 
 vi.hoisted(() => {
   const g = globalThis as Record<string, unknown>;
@@ -59,5 +60,13 @@ describe('the window menu', () => {
     chooseWindowMenu(4);
     expect(MuWindows.isOpen('minimap')).toBe(true);
     expect(MuWindows.isOpen(WINDOW_MENU)).toBe(false);
+  });
+
+  // The shield only guards the world: over a window it ate every click and wheel on Move and the inventory.
+  it('keeps its shield under the windows', async () => {
+    const { WINDOW_Z_BASE } = await import('@/controllers/interface/windowManager');
+    const css = readFileSync(new URL('./style.less', import.meta.url), 'utf8');
+    const z = Number(/\.window-menu-shield\s*\{[^}]*z-index:\s*(\d+)/.exec(css)?.[1]);
+    expect(z).toBeLessThan(WINDOW_Z_BASE);
   });
 });

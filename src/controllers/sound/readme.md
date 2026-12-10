@@ -88,6 +88,7 @@ never which skill or item asks for it.
 - `monsterEffects.test.ts`: `AttackEffect` rows, the tick queue, Kalima casters.
 - `monsters.test.ts`: voice table keys, Devias yetis, Kalima bosses, silent slots.
 - `music.test.ts`: map and town tracks, Kanturu state, warps, the music slider at 0.
+- `musicGuard.test.ts`: a track that starts sounding while another (or none) is wanted is paused.
 - `npcVoices.test.ts`: the `PlayMonsterSoundGlobal` voices and their range.
 - `objectLoops.test.ts`: the loop table and how copies are handed between sources.
 - `packetSounds.test.ts`: traps, meteorite storm, spawns, swirl, Nightmare, santa emotes.
@@ -137,7 +138,11 @@ never which skill or item asks for it.
   `channels` per sound; a row's `when` gate can mute it (Elbeland's rows in the safe zone).
   Lorencia to Icarus have no such hook in `ZzzObject.cpp`.
 - `soundsManager.ts`: music keys are created `streaming` (an `<audio>` element) and always loop,
-  so a 2 MB track is never decoded into a 30 MB buffer. Effects are decoded buffers. The two track
+  so a 2 MB track is never decoded into a 30 MB buffer. Each track's element is guarded
+  (`musicGuard.ts`): Babylon replays a streaming `<audio>` on the next audio unlock when its
+  `play()` was rejected, and a `pause()` right after `play()` (a warp, a death, a character change)
+  rejects it, so a stopped track came back and the tracks piled up. The element is paused whenever
+  it starts sounding and is not the track the mixer wants. Effects are decoded buffers. The two track
   gains are the only gains it owns; `setTrackGains` is their one writer.
 - `instruments/index.ts`: the graph is voice (with makeup gain) -> performer limiter -> performer
   gain (distance) -> performer pan -> instruments bus -> limiter -> `Engine.audioEngine.masterGain`,
