@@ -29,6 +29,7 @@ export default {
   'mobile.pickHint': 'Toca una habilidad para ponerla en la posición elegida.',
   'mobile.move': 'Mover',
   'mobile.use': 'Usar',
+  'mobile.unequip': 'Quitar',
   'mobile.teleport': 'Teletransporte',
   'mobile.lv': 'Nv.{n}',
   'mobile.cmd.points': 'Asignar puntos',
