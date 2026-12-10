@@ -3,6 +3,7 @@ import { Sound } from '@babylonjs/core/Audio/sound';
 import { SoundTrack } from '@babylonjs/core/Audio/soundTrack';
 import { Engine, PointerEventTypes, type Scene } from '../render/babylon/exports';
 import { isMusicKey, soundUrl, type Sounds } from './recipes';
+import { guardMusicElement } from './musicGuard';
 
 /** Dev switch: false keeps the background music silent. */
 const ENABLE_BG_MUSIC = true;
@@ -102,6 +103,9 @@ const createSound = (key: Sounds, scene: Scene, track: SoundTrack) => {
 
   track.addSound(s);
   sounds.set(key, s);
+  // A stopped track must stay stopped (musicGuard.ts): Babylon can replay its <audio> on its own.
+  const element = (s as unknown as { _htmlAudioElement?: HTMLAudioElement })._htmlAudioElement;
+  if (music && element) guardMusicElement(element, key, () => SoundsManager.currentMusic);
   SoundsManager.syncTrackGains();
 
   return s;

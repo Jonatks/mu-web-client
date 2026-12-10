@@ -1,12 +1,14 @@
 @import (reference) '@/controllers/interface/components/mu_text/style.less';
 
-// Over the world and the windows, under the menu and clear of the main frame (set inline).
+// Over the world, under the windows (WINDOW_Z_BASE is 100) and the menu, clear of the main frame (set inline).
+// The original also blocks the windows, but here that left the Move list, the inventory and the world dead
+// to the mouse for as long as the menu stayed up after choosing Move.
 .window-menu-shield {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 999;
+  z-index: 99;
   pointer-events: auto;
 }
 
