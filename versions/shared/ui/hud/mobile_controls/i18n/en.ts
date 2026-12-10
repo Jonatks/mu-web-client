@@ -27,6 +27,7 @@ const en = {
   'mobile.pickHint': 'Tap a skill to place it in the selected slot.',
   'mobile.move': 'Move',
   'mobile.use': 'Use',
+  'mobile.unequip': 'Take off',
   'mobile.teleport': 'Teleport',
   'mobile.lv': 'Lv.{n}',
   'mobile.cmd.points': 'Allocate points',

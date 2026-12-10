@@ -225,6 +225,11 @@ const EquipmentSlot = observer(
           onHover(item ? { item, slot, x: event.clientX, y: event.clientY } : null)
         }
         onPointerLeave={() => onHover(null)}
+        // Right click takes the piece off into the first free square.
+        onContextMenu={event => {
+          event.preventDefault();
+          if (item && !picked) Bag.autoMoveItem(StorageKind.Inventory, slot, StorageKind.Inventory);
+        }}
         onPointerDown={event => {
           if (event.button !== 0) return;
           event.stopPropagation();
@@ -236,7 +241,14 @@ const EquipmentSlot = observer(
               return;
             }
             if (item && isMobileDevice()) {
-              openItemSheet({ item, slot, context: 'inventory', move: () => Bag.pickInventoryItem(slot) });
+              openItemSheet({
+                item,
+                slot,
+                context: 'inventory',
+                move: () => Bag.pickInventoryItem(slot),
+                use: () => Bag.autoMoveItem(StorageKind.Inventory, slot, StorageKind.Inventory),
+                useLabel: 'mobile.unequip',
+              });
               return;
             }
             if (item) Bag.pickInventoryItem(slot);
