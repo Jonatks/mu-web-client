@@ -55,6 +55,17 @@
   }
 }
 
+// Mouse: the unframed log draws no box, so only its rows and the way back down take the pointer; the empty space
+// between and around them belongs to the world.
+html:not(.mu-mobile) .chat-log:not(.framed) {
+  pointer-events: none;
+
+  .chat-line,
+  .chat-log-latest {
+    pointer-events: auto;
+  }
+}
+
 // The log hangs above the input box's position (`m_WndPos.y - m_WndSize.cy`).
 .chat-log {
   position: absolute;
