@@ -45,6 +45,15 @@ publicar() {
   echo "publicado: wss://rs.$HOST (el certificado puede tardar un minuto la primera vez)"
 }
 
+# Con tiempo para guardar a quien este jugando (SIGTERM; `rm -f` lo cortaba en seco).
+parar() {
+  if sudo docker ps -a --format '{{.Names}}' | grep -qx $NAME; then
+    sudo docker stop -t 25 $NAME >/dev/null
+    sudo docker logs --tail 3 $NAME 2>&1
+    sudo docker rm $NAME >/dev/null
+  fi
+}
+
 case "${1:?subir|medir|memoria|quitar}" in
 subir)
   # mu-assets es un clon parcial: el archive tambien baja blobs, asi que la llave va para los dos.
@@ -54,7 +63,7 @@ subir)
   git -C ~/mu-assets archive FETCH_HEAD | tar x -C "$T"
   (cd "$T" && sha256sum -c SHA256SUMS)
   sudo mkdir -p $DIR/data
-  if sudo docker ps -a --format '{{.Names}}' | grep -qx $NAME; then sudo docker rm -f $NAME >/dev/null; fi
+  parar
   for p in $PORTS; do
     if ss -ltn | awk '{print $4}' | grep -q ":$p\$"; then echo "el puerto $p ya esta en uso"; exit 1; fi
   done
@@ -103,7 +112,7 @@ quitar)
     sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
     echo "ruta wss://rs.$HOST quitada"
   fi
-  sudo docker rm -f $NAME 2>/dev/null || true
+  parar
   echo "mu-rs quitado; los datos quedan en $DIR/data"
   ;;
 esac
