@@ -86,6 +86,9 @@ const TITLE: Readonly<Record<number, TextKey>> = {
   [MIX_TYPE.option380]: 'chaos.option',
   [MIX_TYPE.chaosCard]: 'chaos.card',
   [MIX_TYPE.trainer]: 'chaos.trainer',
+  [MIX_TYPE.osbourne]: 'chaos.smelt',
+  [MIX_TYPE.jerridon]: 'chaos.restore',
+  [MIX_TYPE.elpis]: 'chaos.gemstone',
   [MIX_TYPE.extractSeed]: 'chaos.extraction',
   [MIX_TYPE.seedSphere]: 'chaos.assembly',
   [MIX_TYPE.attachSocket]: 'chaos.application',
@@ -165,9 +168,9 @@ const SOURCE_COLOR = { yes: '#ffff30', partly: '#d2e6ff', no: '#ff3214' } as con
 const RecipeText = observer(({ check, type }: { check: MixCheck; type: number }) => {
   const ready = !!check.recipe;
   const names = check.recipe ? recipeNameLines(check.recipe, check.firstItemType) : [t('chaos.improper')];
-  // The rate shows for the goblin and the Seed Master; the zen for them and the Seed Researcher too.
+  // The rate shows for the goblin and the Seed Master; the zen for them, the Seed Researcher and Jerridon.
   const rated = isGoblin(type) || type === MIX_TYPE.extractSeed || type === MIX_TYPE.seedSphere;
-  const priced = rated || isSocketTray(type);
+  const priced = rated || isSocketTray(type) || type === MIX_TYPE.jerridon;
   const taxed = Math.trunc(check.requiredZen + (check.requiredZen * Economy.chaosTaxRate) / 100);
   const potion = ready && check.recipe?.zenType === 'C';
   const similar = check.similar;

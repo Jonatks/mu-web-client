@@ -24,7 +24,8 @@ const SOCKET_RECORD = 104;
 const ADD_OPTION_RECORD = 16;
 const MAX_ITEM = 16 * 512;
 
-export type HarmonyOption = { readonly name: string; readonly values: readonly number[] };
+/** `zen`: what taking the option off costs, by its level. */
+export type HarmonyOption = { readonly name: string; readonly values: readonly number[]; readonly zen?: readonly number[] };
 export type SocketOption = {
   /** `m_iOptionID`: the `SOPT_*` / `SBOPT_*` it raises (SocketSystem.h:33-82). */
   readonly id: number;
@@ -60,8 +61,12 @@ export function parseHarmonyOptions(bytes: Uint8Array): (HarmonyOption | null)[]
         continue;
       }
       const values: number[] = [];
-      for (let level = 0; level < 14; level++) values.push(view.getInt32(at + 68 + level * 4, true));
-      row.push({ name: repairPackText(decodeLocalText(data, at + 4, 60)), values });
+      const zen: number[] = [];
+      for (let level = 0; level < 14; level++) {
+        values.push(view.getInt32(at + 68 + level * 4, true));
+        zen.push(view.getInt32(at + 124 + level * 4, true));
+      }
+      row.push({ name: repairPackText(decodeLocalText(data, at + 4, 60)), values, zen });
     }
     out.push(row);
   }

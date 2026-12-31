@@ -163,7 +163,7 @@ describe('the tray storage byte', () => {
       runInAction(() => (Economy.mixInventoryType = type));
       return Economy.mixWireStorage;
     };
-    expect([0, 1, 2, 8, 10, 11, 12, 13].map(storage)).toEqual([3, 3, 3, 9, 11, 12, 13, 14]);
+    expect([0, 1, 2, 5, 6, 7, 8, 10, 11, 12, 13].map(storage)).toEqual([3, 3, 3, 7, 8, 6, 9, 11, 12, 13, 14]);
   });
 });
 

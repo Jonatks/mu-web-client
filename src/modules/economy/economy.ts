@@ -21,6 +21,7 @@ import {
   CHAOS_CARD_WIRE_STORAGE,
   LUCKY_REFINE_WIRE_STORAGE,
   PET_TRAINER_WIRE_STORAGE,
+  REFINERY_WIRE_STORAGE,
   SEED_WIRE_STORAGES,
   MIX_SLOTS,
   PERSONAL_SHOP_SLOTS,
@@ -95,6 +96,10 @@ export const MIX_TYPE = {
   option380: 2,
   /** `MIXTYPE_TRAINER`, the Pet Trainer's Dark Horse / Dark Raven. */
   trainer: 4,
+  /** `MIXTYPE_OSBOURNE` / `_JERRIDON` / `_ELPIS`: smelting, taking a harmony option off, refining a gemstone. */
+  osbourne: 5,
+  jerridon: 6,
+  elpis: 7,
   chaosCard: 8,
   extractSeed: 10,
   seedSphere: 11,
@@ -112,6 +117,9 @@ const MIX_STORAGE: Readonly<Record<number, number>> = {
   [MIX_TYPE.chaosCard]: CHAOS_CARD_WIRE_STORAGE,
   [MIX_TYPE.luckyRefine]: LUCKY_REFINE_WIRE_STORAGE,
   [MIX_TYPE.trainer]: PET_TRAINER_WIRE_STORAGE,
+  [MIX_TYPE.osbourne]: REFINERY_WIRE_STORAGE.osbourne,
+  [MIX_TYPE.jerridon]: REFINERY_WIRE_STORAGE.jerridon,
+  [MIX_TYPE.elpis]: REFINERY_WIRE_STORAGE.elpis,
   [MIX_TYPE.extractSeed]: SEED_WIRE_STORAGES[0],
   [MIX_TYPE.seedSphere]: SEED_WIRE_STORAGES[1],
   [MIX_TYPE.attachSocket]: SEED_WIRE_STORAGES[2],
@@ -555,16 +563,8 @@ export const Economy = new (class _Economy {
   // =========================================================================
 
   /** `NpcWindowResponse(ChaosMachine / ChaosCardCombination)` → `OpeningProcess`. */
-  openMix(kind: 'chaosMachine' | 'chaosCard' | 'petTrainer' | 'lucky' = 'chaosMachine'): void {
-    this.openTray(
-      kind === 'chaosCard'
-        ? MIX_TYPE.chaosCard
-        : kind === 'petTrainer'
-          ? MIX_TYPE.trainer
-          : kind === 'lucky'
-            ? MIX_TYPE.luckyRefine
-            : MIX_TYPE.regular
-    );
+  openMix(kind: 'regular' | 'chaosCard' | 'trainer' | 'luckyRefine' | 'osbourne' | 'jerridon' | 'elpis' = 'regular'): void {
+    this.openTray(MIX_TYPE[kind]);
   }
 
   /** `SetMixType` + `Show(INTERFACE_MIXINVENTORY)` + `OpeningProcess` (NewUIMixInventory.cpp:118-128). */

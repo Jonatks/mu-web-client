@@ -48,12 +48,25 @@ export function installNet(): void {
       // The Pet Trainer's Dark Horse / Dark Raven tray.
       case NpcWindowResponseNpcWindowEnum.PetTrainer:
         Merchant.dropNpcTalk();
-        Economy.openMix('petTrainer');
+        Economy.openMix('trainer');
         break;
       // David's Lucky Item refinery.
       case NpcWindowResponseNpcWindowEnum.CombineLuckyItem:
         Merchant.dropNpcTalk();
-        Economy.openMix('lucky');
+        Economy.openMix('luckyRefine');
+        break;
+      // The harmony refineries (ReceiveTalk 0x11-0x13, WSclient.cpp).
+      case NpcWindowResponseNpcWindowEnum.ElphisRefinery:
+        Merchant.dropNpcTalk();
+        Economy.openMix('elpis');
+        break;
+      case NpcWindowResponseNpcWindowEnum.RefineStoneMaking:
+        Merchant.dropNpcTalk();
+        Economy.openMix('osbourne');
+        break;
+      case NpcWindowResponseNpcWindowEnum.RemoveJohOption:
+        Merchant.dropNpcTalk();
+        Economy.openMix('jerridon');
         break;
       case NpcWindowResponseNpcWindowEnum.ChaosCardCombination:
         Merchant.dropNpcTalk();
@@ -93,7 +106,7 @@ export function installNet(): void {
         // A legacy quest NPC (Sebina, Marlon, Apostle Devin…): the dialog is
         // client-side, from Quest_eng.bmd (modules/quests/legacyQuests.ts).
         if (quests.openNpcWindow(p.Window, Merchant.pendingNpcType)) return;
-        // The refineries and the rest: not ported yet.
+        // The rest: not ported yet.
         console.warn(`NpcWindowResponse: window ${p.Window} is not supported yet`);
         Merchant.dropNpcTalk();
         addNotification(t('notify.npcNothingYet'), 'info');

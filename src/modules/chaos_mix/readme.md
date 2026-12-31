@@ -27,7 +27,8 @@ in the `Economy` store ([../economy/readme.md](../economy/readme.md)); this fold
   the Chaos Card Master is type 8, the Seed Master's trays 10 and 11, the Seed Researcher's 12 and 13 (their
   menus are `Economy.seedMenu`). The type picks the recipes and the storage byte; the mix id goes out.
 - `checkMix` keeps the recipes' 'H' and 'I' options: a weapon takes a fire, ice or lightning sphere, armour a
-  water, wind or earth one (`CheckRecipeSub`, MixMgr.cpp:370-371). The refinery's 'G' is not ported.
+  water, wind or earth one (`CheckRecipeSub`, MixMgr.cpp:370-371). The refinery's 'G' takes no ancient or
+  harmony piece, and a low one only from +4; zen type 'D' is the price of the harmony option taken off.
 - Recipe names and texts are `Text.bmd` lines, so they are English in every language (every pack ships the
   same English file).
 

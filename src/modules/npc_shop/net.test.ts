@@ -118,6 +118,21 @@ describe('Lahap', () => {
   });
 });
 
+// The harmony refineries: Elpis, Osbourne and Jerridon open the chaos machine's window as their own mix type.
+describe('the refineries', () => {
+  it.each([
+    [NpcWindowResponseNpcWindowEnum.ElphisRefinery, 7, 6],
+    [NpcWindowResponseNpcWindowEnum.RefineStoneMaking, 5, 7],
+    [NpcWindowResponseNpcWindowEnum.RemoveJohOption, 6, 8],
+  ])('window %i opens mix type %i over storage %i', (window, type, storage) => {
+    npcWindow(window);
+    expect(Economy.mixOpen).toBe(true);
+    expect([Economy.mixInventoryType, Economy.mixWireStorage]).toEqual([type, storage]);
+    expect(sent).not.toContain(CloseNpcRequestPacket.Code);
+    Economy.closeMix(false);
+  });
+});
+
 // ReceiveTalk 0x17 / 0x18 (WSclient.cpp:6503-6511): the Seed Master's and the Seed Researcher's menus.
 describe('the seed NPCs', () => {
   it('open their menus and keep the dialog open', () => {

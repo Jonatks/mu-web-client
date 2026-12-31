@@ -8,8 +8,8 @@ import { StorageKind, TRADE_COLUMNS, TRADE_ROWS, TRADE_SLOTS } from './storageKi
  * `STORAGE_TYPE` (_define.h:168): the `FromStorage` / `ToStorage` byte of
  * `ItemMoveRequest` and the `TargetStorageType` of `ItemMoved`. Only the
  * five the client can actually open are listed; the mix variants beyond
- * `ChaosMachine` (trainer, Elpis, Osbourne…) all reuse the same window in
- * the original and are not ported.
+ * `ChaosMachine` (trainer, Elpis, Osbourne…) all reuse the same window, and
+ * are `TRAY_WIRE_STORAGES` below.
  *
  * Defined in `storageKind.ts`, together with the trade grid, so the headless
  * marketplace bot can import them without the item database this module
@@ -44,6 +44,21 @@ export const SEED_WIRE_STORAGES: readonly number[] = [11, 12, 13, 14];
  * grid here like the card one.
  */
 export const LUCKY_REFINE_WIRE_STORAGE = 16;
+
+/**
+ * `STORAGE_TYPE::REFINARY_MIX_ELPIS` .. (_define.h) / OpenMU `Storages.Refinery` .. `ItemRestore`: the trays of
+ * Elpis, Osbourne and Jerridon, the chaos machine's grid here.
+ */
+export const REFINERY_WIRE_STORAGE = { elpis: 6, osbourne: 7, jerridon: 8 } as const;
+
+/** The wire storages that are the chaos machine's grid here, besides its own. */
+export const TRAY_WIRE_STORAGES: readonly number[] = [
+  CHAOS_CARD_WIRE_STORAGE,
+  PET_TRAINER_WIRE_STORAGE,
+  LUCKY_REFINE_WIRE_STORAGE,
+  ...Object.values(REFINERY_WIRE_STORAGE),
+  ...SEED_WIRE_STORAGES,
+];
 
 /** `COLUMN_*_INVENTORY` / `ROW_*_INVENTORY` (_define.h:150-155). */
 export const VAULT_COLUMNS = InventoryConstants.RowSize;

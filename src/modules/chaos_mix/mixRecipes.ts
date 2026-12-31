@@ -1,12 +1,11 @@
 import type { Item } from '@/ecs/world';
 import { globalText, itemOptionTables, type MixRecipe, type MixSource } from '@/controllers/assets';
-import { harmonyOf, hasGuardianOption, isOptionWing, itemStats, itemValue } from '@/controllers/item_rules';
+import { harmonyKindOf, harmonyOf, hasGuardianOption, isOptionWing, itemStats, itemValue } from '@/controllers/item_rules';
 import { t, type TextKey } from '@/i18n';
 
 /**
  * `CMixRecipes` (MixMgr.cpp): which `Mix.bmd` recipe the items in the tray make, how likely it is to
- * succeed and what it costs, and how close the tray is to the recipe it looks most like. The refinery
- * option ('G') is left out: Osbourne is not ported.
+ * succeed and what it costs, and how close the tray is to the recipe it looks most like.
  */
 
 /** `MAX_ITEM_INDEX`: an item code is `group * 512 + number`. */
@@ -44,6 +43,37 @@ const MIX_VALUE: Readonly<Record<number, number>> = {
   [code(14, 22)]: 450000,
   [code(14, 16)]: 0,
 };
+
+/** The low gear Osbourne takes from +4 only (the server's `HarmonyItem_Smelt.xml`), by group. */
+const LOW_ARMOUR = [0, 2, 4, 5, 6, 7, 8, 10, 11, 12];
+const LOW_GEAR: readonly (readonly number[])[] = [
+  [0, 1, 2, 4],
+  [0, 1, 2],
+  [0, 1, 2],
+  [1, 2, 3, 5],
+  [0, 1, 2, 3, 8, 9, 10, 11],
+  [0, 1, 2],
+  [0, 1, 2, 3, 4, 6, 7, 9, 10],
+  LOW_ARMOUR,
+  LOW_ARMOUR,
+  LOW_ARMOUR,
+  LOW_ARMOUR,
+  LOW_ARMOUR,
+];
+
+/** The refinery's 'G': no ancient piece, none with a harmony option, no low one under +4. */
+function smeltable(mix: MixItem): boolean {
+  if (mix.special & (SP.set | SP.harmony)) return false;
+  return mix.level >= 4 || !LOW_GEAR[Math.trunc(mix.type / STRIDE)]?.includes(mix.type % STRIDE);
+}
+
+/** Zen type 'D': what taking off the harmony option of the piece in the tray costs. */
+function restoreZen(tray: readonly (Item | null)[]): number {
+  const item = tray.find(entry => entry && harmonyOf(entry));
+  const harmony = item && harmonyOf(item);
+  if (!item || !harmony) return 0;
+  return itemOptionTables()?.harmony[harmonyKindOf(item.group)]?.[harmony.option - 1]?.zen?.[harmony.level] ?? 0;
+}
 
 /** `CMixItem`: one kind of item in the tray, its count summed over the stacks of it. */
 export type MixItem = {
@@ -306,7 +336,7 @@ export function checkMix(recipes: readonly MixRecipe[], tray: readonly (Item | n
     rate = Math.min(rate, recipe.maxRate);
     if (recipe.charmOption === 'A') rate += charmBonus;
     check.successRate = Math.min(rate, 100);
-    check.requiredZen = recipe.zenType === 'A' || recipe.zenType === 'C' ? recipe.zen : recipe.zenType === 'B' ? check.successRate * recipe.zen : 0;
+    check.requiredZen = recipe.zenType === 'A' || recipe.zenType === 'C' ? recipe.zen : recipe.zenType === 'B' ? check.successRate * recipe.zen : recipe.zenType === 'D' ? restoreZen(tray) : 0;
     break;
   }
 
@@ -343,6 +373,7 @@ export function isMixSource(recipes: readonly MixRecipe[], item: Item, check: Mi
       if (recipe.mixOption === 'B' && CHAOS_WEAPONS.has(mix.type)) continue;
       if (recipe.mixOption === 'C' && mix.guardianOption) continue;
       if (recipe.mixOption === 'D' && mix.fenrirOption) continue;
+      if (recipe.mixOption === 'G' && !smeltable(mix)) continue;
       if (recipe.mixOption === 'E' && !(mix.equipment || mix.wing || mix.upgradedWing || mix.thirdWing)) continue;
       return true;
     }

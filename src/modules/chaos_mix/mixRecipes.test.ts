@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Item } from '@/ecs/world';
-import { loadMixRecipes, mixRecipes } from '@/controllers/assets';
+import { loadMixRecipes, mixRecipes, type MixRecipe } from '@/controllers/assets';
+import { loadItemOptionTables } from '@/controllers/assets/mu/itemOptionFiles';
+import { convertBux } from '@/controllers/terrain/mapFileEncryption';
 import { checkMix, isMixSource, sourceStatus } from './mixRecipes';
 
 const MIX = 'Data/Local/mix.bmd';
@@ -70,5 +72,39 @@ describe.skipIf(!existsSync(MIX))('the seed sphere application recipes', () => {
 
   it('refuses a water sphere on a weapon', () => {
     expect(checkMix(attach, [socketSword, sphere(101), chaos, creation]).recipe).toBeNull();
+  });
+});
+
+// Osbourne's 'G' and Jerridon's zen type 'D', on recipes shaped like Mix.bmd's.
+describe('the harmony refineries', () => {
+  const recipe = (more: Partial<MixRecipe>): MixRecipe => ({
+    index: 0, mixId: 34, names: [0, 0, 0], descriptions: [], advice: [], width: 1, height: 1, requiredLevel: 1,
+    zenType: 'A', zen: 0, rate: [{ op: 32, value: 0 }], maxRate: 50, mixOption: 'G', charmOption: 'U', chaosCharmOption: 'U',
+    sources: [{ typeMin: 0, typeMax: 6143, levelMin: 0, levelMax: 255, optionMin: 0, optionMax: 255, durabilityMin: 0, durabilityMax: 255, countMin: 1, countMax: 1, special: 0 }],
+    ...more,
+  });
+  const harmony = 0x12;
+  const withHarmony = (group: number): Item => ({ group, num: 9, lvl: 9, durability: 20, raw: [9, 0, 20, 0, 0, group << 4, harmony], socketBonus: harmony });
+
+  it('Osbourne takes no ancient or harmony piece, and a low one from +4', () => {
+    const osbourne = [recipe({})];
+    const takes = (item: Item) => isMixSource(osbourne, item, checkMix(osbourne, []));
+    expect(takes({ group: 0, num: 0, lvl: 3, durability: 20 })).toBe(false);
+    expect(takes({ group: 0, num: 0, lvl: 4, durability: 20 })).toBe(true);
+    expect(takes({ group: 0, num: 9, lvl: 0, durability: 20 })).toBe(true);
+    expect(takes({ group: 0, num: 9, lvl: 9, durability: 20, ancientDiscriminator: 1 })).toBe(false);
+    expect(takes(withHarmony(0))).toBe(false);
+  });
+
+  it('Jerridon asks for the zen of the option and its level', () => {
+    const bytes = new Uint8Array(3 * 10 * 180);
+    const view = new DataView(bytes.buffer);
+    // Armour (list 2), option 1: present, and 120000 zen at level 2.
+    view.setInt32(20 * 180, 1, true);
+    view.setInt32(20 * 180 + 124 + 2 * 4, 120000, true);
+    convertBux(bytes, bytes.length);
+    loadItemOptionTables(bytes, new Uint8Array(0), new Uint8Array(0));
+    const jerridon = [recipe({ mixId: 35, zenType: 'D', mixOption: 'A', maxRate: 100, sources: [{ ...recipe({}).sources[0], special: 8 }] })];
+    expect(checkMix(jerridon, [withHarmony(7)])).toMatchObject({ recipe: { mixId: 35 }, requiredZen: 120000 });
   });
 });
