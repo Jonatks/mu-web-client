@@ -308,6 +308,8 @@ ACCIONES = {
     'aplicar_s12': 'ops/faseS/s12_apply.sh en `sha` (mapas nuevos). `args`: MAPA=91, PROD=1, UNDO=1, RESTORE=1.',
     'aplicar_s16': 'ops/faseS/s16_apply.sh en `sha` (Lucky Items y sus sets). `args`: PROD=1, UNDO=1, RESTORE=1.',
     'reiniciar_openmu': 'Reinicia el contenedor openmu.',
+    'apagar_openmu': 'Para openmu (guarda antes de cerrar) y los dos del editor que usan su red; sigue apagado al reiniciar la VM. La base sigue.',
+    'encender_openmu': 'Vuelve a encender openmu, mu-gate y mu-kick.',
     'respaldar_base': 'Copia de todas las bases (mu-db-backup run).',
     'actualizar_mu_assets': 'git pull de mu-assets.',
     'base_openmu': 'Pone como base el OpenMU con nuestros cambios (openmu/fork, release de GitHub) y guarda la anterior; '
@@ -327,7 +329,7 @@ ACCIONES = {
 def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: bool = False) -> str:
     """Una accion de la lista cerrada; corre en segundo plano y devuelve el id para trabajo(). Lista:
     desplegar_plugins, volver_plugins, publicar_cliente, copiar_assets_s19, aplicar_s10, aplicar_s12,
-    aplicar_s16, reiniciar_openmu, respaldar_base, actualizar_mu_assets, base_openmu, ajustar_postgres, medir_bot, diagnosticar_memoria, ajustar_swappiness, ajustar_pool, mundo_rust, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
+    aplicar_s16, reiniciar_openmu, apagar_openmu, encender_openmu, respaldar_base, actualizar_mu_assets, base_openmu, ajustar_postgres, medir_bot, diagnosticar_memoria, ajustar_swappiness, ajustar_pool, mundo_rust, actualizar_mcp. Las que tocan produccion piden confirmar_produccion=true."""
     if nombre not in ACCIONES:
         return 'acciones: ' + '; '.join(f'{k}: {v}' for k, v in ACCIONES.items())
     env = {}
@@ -336,7 +338,7 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
         if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'WARP', 'PUERTO', 'BORRAR', 'SWAPPINESS', 'POOL', 'MEDIR', 'MEMORIA', 'rollback') or not re.match(r'^\w*$', v):
             return f'argumento no permitido: {kv}'
         env[k] = v
-    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'ajustar_postgres', 'medir_bot', 'ajustar_swappiness', 'ajustar_pool') \
+    prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'apagar_openmu', 'encender_openmu', 'ajustar_postgres', 'medir_bot', 'ajustar_swappiness', 'ajustar_pool') \
         or env.get('PROD') == '1'
     if prod and not confirmar_produccion:
         return f'{nombre} cambia lo que usan los jugadores: repetir con confirmar_produccion=true'
@@ -349,6 +351,10 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
         'aplicar_s12': lambda: f'{fetch(sha, "ops/faseS/s12_apply.sh")} && SHA={sha} bash "$F"',
         'aplicar_s16': lambda: f'{fetch(sha, "ops/faseS/s16_apply.sh")} && SHA={sha} bash "$F"',
         'reiniciar_openmu': lambda: 'sudo docker restart openmu',
+        # unless-stopped: con otra politica, Docker lo volveria a levantar al reiniciar la VM.
+        'apagar_openmu': lambda: 'sudo docker update --restart unless-stopped openmu mu-gate mu-kick && sudo docker stop -t 120 openmu '
+                                 '&& sudo docker stop mu-gate mu-kick; sudo docker ps -a --format "{{.Names}} {{.Status}}"; free -m',
+        'encender_openmu': lambda: 'sudo docker start openmu && sleep 5 && sudo docker start mu-gate mu-kick; sudo docker ps --format "{{.Names}} {{.Status}}"',
         'respaldar_base': lambda: '/usr/local/bin/mu-db-backup run',
         'actualizar_mu_assets': lambda: PULL,
         'base_openmu': lambda: f'{fetch(sha, "openmu/fork/apply-vm.sh")} && bash "$F" '
