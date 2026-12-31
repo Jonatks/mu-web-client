@@ -4,6 +4,8 @@
 # Despues: git add release/mu-web-update.zip && git commit && git push origin HEAD:release
 set -eu
 cd "$(dirname "$0")/../.."
+# node_modules viejo publicaba otro Babylon que el de bun.lock.
+bun install --frozen-lockfile >/dev/null
 rm -rf dist
 APP_ENV=prod NODE_OPTIONS=--max-old-space-size=6144 node_modules/.bin/vite build >/dev/null
 cp release/vm/server.json release/vm/serverlist.md dist/
