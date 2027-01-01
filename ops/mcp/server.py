@@ -320,7 +320,8 @@ ACCIONES = {
     'ajustar_swappiness': 'vm.swappiness persistente (ops/fase0/swappiness.sh). `args`: SWAPPINESS=10, o UNDO=1 para volver a 60.',
     'ajustar_pool': 'DB_MAX_POOL de openmu en el compose y recrea openmu (ops/fase0/pool_openmu.sh). `args`: POOL=10, o UNDO=1 para quitarlo.',
     'mundo_rust': 'Servidor Rust como mundo aparte en 127.0.0.1 (ops/rust/mundo_rust.sh), sin tocar OpenMU. `args`: '
-                  'MEDIR=1 mide con el bot, MEMORIA=1 solo lee la memoria, UNDO=1 lo quita; sin args sube o reinicia.',
+                  'MEDIR=1 mide con el bot, MEMORIA=1 solo lee la memoria y lista las copias de su base, '
+                  'RESTAURAR=20270101 (o antes_de_v7) vuelve a la copia mu-20270101.db (pide confirmar_produccion=true), UNDO=1 lo quita; sin args sube o reinicia.',
     'actualizar_mcp': 'Este mismo servidor y su servicio desde ops/mcp en `sha` (install.sh; guarda server.py.prev).',
 }
 
@@ -335,11 +336,11 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
     env = {}
     for kv in args.split():
         k, _, v = kv.partition('=')
-        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'WARP', 'PUERTO', 'BORRAR', 'SWAPPINESS', 'POOL', 'MEDIR', 'MEMORIA', 'rollback') or not re.match(r'^\w*$', v):
+        if k not in ('PROD', 'UNDO', 'RESTORE', 'MAPA', 'CONEXIONES', 'WARP', 'PUERTO', 'BORRAR', 'SWAPPINESS', 'POOL', 'MEDIR', 'MEMORIA', 'RESTAURAR', 'rollback') or not re.match(r'^\w*$', v):
             return f'argumento no permitido: {kv}'
         env[k] = v
     prod = nombre in ('desplegar_plugins', 'volver_plugins', 'base_openmu', 'publicar_cliente', 'copiar_assets_s19', 'reiniciar_openmu', 'apagar_openmu', 'encender_openmu', 'ajustar_postgres', 'medir_bot', 'ajustar_swappiness', 'ajustar_pool') \
-        or env.get('PROD') == '1'
+        or env.get('PROD') == '1' or 'RESTAURAR' in env
     if prod and not confirmar_produccion:
         return f'{nombre} cambia lo que usan los jugadores: repetir con confirmar_produccion=true'
     script = {
@@ -366,7 +367,8 @@ def accion(nombre: str, sha: str = '', args: str = '', confirmar_produccion: boo
         'ajustar_pool': lambda: f'{fetch(sha, "ops/fase0/pool_openmu.sh")} && sh "$F" {"quitar" if env.get("UNDO") else env.get("POOL", "")}',
         'mundo_rust': lambda: f'{fetch(sha, "ops/rust/mundo_rust.sh")} && sh "$F" '
                               + ('quitar' if env.get('UNDO') else f'medir {need_sha(sha)}' if env.get('MEDIR')
-                                 else 'memoria' if env.get('MEMORIA') else 'subir'),
+                                 else 'memoria' if env.get('MEMORIA') else 'restaurar ' + env['RESTAURAR'] if env.get('RESTAURAR')
+                                 else 'subir'),
         'actualizar_mcp': lambda: f'{fetch(sha, "ops/mcp/server.py")} && /opt/mu-mcp/venv/bin/python -m py_compile "$F" '
                                   f'&& cp /opt/mu-mcp/server.py /opt/mu-mcp/server.py.prev '
                                   f'&& curl -fsSL {REPO}/{need_sha(sha)}/ops/mcp/install.sh -o ~/mcp-install.sh '

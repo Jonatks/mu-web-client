@@ -3,7 +3,7 @@
 # (connect 44415, juego 55911, websocket 8191) y guarda en su propia SQLite en /opt/mu-rs/data.
 # El binario y los datos vienen de la rama mu-rs-dist de mu-assets (compilados fuera: la VM no compila Rust).
 # Al subir copia de OpenMU solo login y hash de cada cuenta (misma clave) y publica wss://rs.<host> en Caddy.
-# Uso: sh mundo_rust.sh subir | medir <sha de mu-web-client> | memoria | quitar
+# Uso: sh mundo_rust.sh subir | medir <sha de mu-web-client> | memoria | restaurar <dia> | quitar
 set -eu
 HOST=155-181-133-84.sslip.io
 CADDY=/opt/caddy/Caddyfile
@@ -20,6 +20,7 @@ memoria() {
   if [ "$P" != 0 ]; then
     echo "== proceso mu-host (KB)"; sudo grep -E 'VmRSS|VmHWM|VmSwap|Threads' /proc/$P/status
   fi
+  echo "== copias de la base"; sudo ls -l $DIR/data/copias 2>/dev/null || echo ninguna
   O=$(pgrep -f MUnique.OpenMU.Startup | head -1 || true)
   if [ -n "$O" ]; then
     echo "== proceso OpenMU, para comparar (KB)"; sudo grep -E 'VmRSS|VmHWM|VmSwap|Threads' /proc/$O/status
@@ -54,7 +55,14 @@ parar() {
   fi
 }
 
-case "${1:?subir|medir|memoria|quitar}" in
+arrancar() {
+  sudo docker run -d --name $NAME --restart unless-stopped --network host --memory 192m \
+    -e MALLOC_ARENA_MAX=2 -e MU_TRAZA=1 -v $DIR:/srv -w /srv $IMG \
+    ./mu-host --datos s19.bin --base data/mu.db --host 127.0.0.1 --escuchar 127.0.0.1 \
+    --puerto-connect 44415 --puerto-juego 55911 --puerto-ws 8191 >/dev/null
+}
+
+case "${1:?subir|medir|memoria|restaurar|quitar}" in
 subir)
   # mu-assets es un clon parcial: el archive tambien baja blobs, asi que la llave va para los dos.
   export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/mu_assets -o IdentitiesOnly=yes"
@@ -71,10 +79,7 @@ subir)
   sudo install -m 644 "$T/s19.bin" $DIR/s19.bin
   sudo install -m 644 "$T/VERSION" $DIR/VERSION
   rm -rf "$T"
-  sudo docker run -d --name $NAME --restart unless-stopped --network host --memory 192m \
-    -e MALLOC_ARENA_MAX=2 -e MU_TRAZA=1 -v $DIR:/srv -w /srv $IMG \
-    ./mu-host --datos s19.bin --base data/mu.db --host 127.0.0.1 --escuchar 127.0.0.1 \
-    --puerto-connect 44415 --puerto-juego 55911 --puerto-ws 8191 >/dev/null
+  arrancar
   sleep 3
   echo "== cuentas de OpenMU (solo login y hash, nada se imprime)"
   sudo docker exec database psql -U postgres -d openmu -At -F "$(printf '\t')" \
@@ -105,6 +110,20 @@ medir)
   ;;
 memoria)
   memoria
+  ;;
+restaurar)
+  # 20270101 es mu-20270101.db y antes_de_v7 es mu-antes-de-v7.db: solo nombres de esa carpeta, nunca una ruta.
+  echo "${2:?copia (memoria las lista)}" | grep -Eqx '[A-Za-z0-9_]+' || { echo "nombre no valido: $2"; exit 1; }
+  C="mu-$(echo "$2" | tr _ -).db"
+  sudo test -f "$DIR/data/copias/$C" || { echo "no existe la copia $C"; exit 1; }
+  parar
+  R=0
+  sudo docker run --rm -v $DIR:/srv -w /srv $IMG ./mu-host --base data/mu.db --restaurar "data/copias/$C" || R=$?
+  # El mundo vuelve aunque la copia no sirva: entonces la base sigue como estaba.
+  arrancar
+  sleep 3
+  sudo docker logs $NAME 2>&1 | tail -5
+  exit $R
   ;;
 quitar)
   if sudo grep -q '^# mu-rs inicio' $CADDY; then
